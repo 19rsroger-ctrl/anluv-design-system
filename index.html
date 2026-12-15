@@ -10,7 +10,7 @@
   <link rel="preload" href="/assets/brand/security.webp" as="image">
   <link rel="icon" href="/assets/brand/favicon.svg?v=2">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
-  <link rel="stylesheet" href="/assets/store.css?v=studio">
+  <link rel="stylesheet" href="/assets/store.css?v=filters2">
 </head>
 <body>
 
@@ -71,39 +71,35 @@
         <div class="poster-head"><h2 id="catalog-title">Todos los productos</h2></div>
         <div class="catalogo-layout">
           <!-- Filtros -->
-          <aside class="filtros" id="filtros" data-od-id="filtros">
-            <button class="filtros-toggle" type="button" id="filtros-toggle" aria-expanded="false">
-              Filtros
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          <aside class="filtros" id="filtros" aria-label="Filtros del catálogo">
+            <button class="filtros-toggle" type="button" id="filtros-toggle" aria-haspopup="dialog" aria-controls="filter-sheet">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+              <span>Filtros</span>
             </button>
-            <div class="filtros-body">
-              <div class="filtro-grupo">
-                <h4>Categoría</h4>
-                <div id="f-categorias"></div>
+            <dialog id="filter-sheet" aria-label="Filtros"></dialog>
+            <div class="filter-panel">
+              <div class="filter-heading"><strong>Filtros</strong>
+                <button type="button" id="f-limpiar">Limpiar</button>
+                <button type="button" id="filter-close" aria-label="Cerrar filtros">×</button>
               </div>
-              <div class="filtro-grupo">
-                <h4>Precio máximo</h4>
-                <input type="range" id="f-precio" min="80" max="5300" step="10" value="5300" aria-label="Precio máximo en soles">
-                <div class="rango-salida" id="f-precio-out">Hasta S/ 5,300.00</div>
+              <div class="filter-scroll">
+                <label class="check stock-check"><input type="checkbox" id="f-stock"> Solo disponibles</label>
+                <details open><summary>Categorías</summary><div id="f-categorias"></div></details>
+                <details open><summary>Precio (S/)</summary>
+                  <div class="price-pair">
+                    <label>Desde<input id="f-min" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+                    <label>Hasta<input id="f-max" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Sin límite"></label>
+                  </div>
+                  <p id="price-error" role="status"></p>
+                </details>
+                <details open><summary>Condición</summary><div id="f-condiciones"></div></details>
+                <details><summary>Marca</summary>
+                  <input type="search" id="brand-query" placeholder="Buscar marca" aria-label="Buscar marca">
+                  <div id="f-marcas"></div><p id="no-brand" hidden>Sin coincidencias</p>
+                </details>
+                <details><summary>Tipo de producto</summary><div id="f-tipos"></div></details>
               </div>
-              <div class="filtro-grupo">
-                <h4>Condición</h4>
-                <label class="check"><input type="checkbox" class="f-cond" value="nuevo"> Nuevo</label>
-                <label class="check"><input type="checkbox" class="f-cond" value="reacondicionado"> Reacondicionado</label>
-                <label class="check"><input type="checkbox" class="f-cond" value="usado"> Usado</label>
-                <label class="check"><input type="checkbox" class="f-cond" value="openbox"> Open Box</label>
-              </div>
-              <div class="filtro-grupo">
-                <h4>Tipo</h4>
-                <label class="check"><input type="checkbox" class="f-tipo" value="fisico"> Físico</label>
-                <label class="check"><input type="checkbox" class="f-tipo" value="digital"> Digital</label>
-              </div>
-              <div class="filtro-grupo">
-                <h4>Marca</h4>
-                <div id="f-marcas"></div>
-              </div>
-              <label class="check"><input type="checkbox" id="f-stock"> Solo con stock</label>
-              <button class="filtros-limpiar" type="button" id="f-limpiar">Limpiar filtros</button>
+              <button type="button" id="filter-results">Ver resultados</button>
             </div>
           </aside>
 
@@ -118,7 +114,7 @@
             <div id="chip-busqueda"></div>
 
             <div class="catalogo-head">
-              <span class="contador" id="contador"></span>
+              <span class="contador" id="contador" aria-live="polite"></span>
               <label class="orden">Ordenar
                 <select id="orden" aria-label="Ordenar productos">
                   <option value="relevancia">Relevancia</option>
@@ -311,12 +307,6 @@
       /* — Filtros: opciones dinámicas — */
       const categoryName = slug => slug.replace(/-/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
       const categoriasCatalogo = [...new Set(PRODUCTOS.map(p => p.cat))].sort().map(id => ({ id, nombre: window.ANLUV_CATEGORY_NAMES?.[id] || (CATEGORIAS.find(c => c.id === id) || {}).nombre || categoryName(id) }));
-      $('#f-categorias').innerHTML = categoriasCatalogo.map(c =>
-        '<label class="check visual-filter"><input type="checkbox" class="f-cat" value="' + c.id + '"><img src="' + safe((PRODUCTOS.find(p => p.cat === c.id) || {}).img) + '" loading="lazy" alt=""><span>' + safe(c.nombre) + '</span></label>').join('');
-      const marcas = [...new Set(PRODUCTOS.map(p => p.marca))].sort();
-      $('#f-marcas').innerHTML = marcas.map(m =>
-        '<label class="check"><input type="checkbox" class="f-marca" value="' + m + '"> ' + m + '</label>').join('');
-
       /* — Descubrimiento visual: agrupa subcategorías para no obligar a adivinar dónde buscar — */
       const groupDefinitions = [
         {id:'perifericos',name:'Periféricos',match:/mouse|teclad|webcam/},
@@ -358,17 +348,61 @@
       });
 
       /* — Estado de filtros — */
-      const maxCatalogo = Math.max(5300, ...PRODUCTOS.map(p => Number(p.precio) || 0));
-      const estado = { q: '', cats: new Set(), conds: new Set(), tipos: new Set(), marcas: new Set(), max: maxCatalogo, stock: false, orden: 'relevancia' };
+      const estado = {q:'', cats:new Set(), conds:new Set(), tipos:new Set(), marcas:new Set(), min:0, max:Infinity, stock:false, orden:'relevancia'};
+      const filters = $('.filter-panel');
+      const sheet = $('#filter-sheet');
+      const mobile = matchMedia('(max-width:940px)');
+      function mountFilters() {
+        if (!mobile.matches && sheet.open) sheet.close();
+        (mobile.matches ? sheet : $('#filtros')).append(filters);
+      }
+      mobile.addEventListener('change', mountFilters);
+      mountFilters();
+      if (mobile.matches) $('#f-categorias').parentElement.open = false;
+      $('#filtros-toggle').onclick = () => sheet.showModal();
+      $('#filter-close').onclick = () => sheet.close();
+      $('#filter-results').onclick = () => {
+        sheet.close();
+        $('#catalogo').scrollIntoView({block:'start'});
+      };
+      sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
+
+      const families = [...groupedCategories];
+      const licensesCats = categoriasCatalogo.filter(c => !assignedCategories.has(c.id) && /^(antivirus|licencias?|software)$/i.test(c.id));
+      if (licensesCats.length) families.unshift({name:'Licencias', categories:licensesCats});
+      const option = (kind, value, name) => '<label class="check"><input type="checkbox" class="f-' + kind +
+        '" value="' + safe(value) + '"><span>' + safe(name) + '</span><small></small></label>';
+      $('#f-categorias').innerHTML = families.map((group,i) => {
+        const nested = group.categories.length > 1 || group.name !== group.categories[0].nombre;
+        return '<div class="family-line">' + option('family',String(i),group.name) +
+          (nested ? '<button type="button" aria-expanded="false" aria-label="Subcategorías de ' + safe(group.name) +
+          '" aria-controls="sub-' + i + '"></button>' : '') + '</div><div class="subcats" id="sub-' + i + '" hidden>' +
+          group.categories.map(c => option('cat',c.id,c.nombre)).join('') + '</div>';
+      }).join('');
+      $$('.family-line button').forEach(button => button.onclick = () => {
+        const list = document.getElementById(button.getAttribute('aria-controls'));
+        list.hidden = !list.hidden;
+        button.setAttribute('aria-expanded',String(!list.hidden));
+      });
+      const names = {nuevo:'Nuevo',usado:'Usado',reacondicionado:'Reacondicionado',openbox:'Open Box',repuestos:'Para repuestos',digital:'Digital',fisico:'Físico'};
+      for (const [id,kind,key] of [['condiciones','cond','condicion'],['tipos','tipo','tipo'],['marcas','marca','marca']]) {
+        const values = [...new Set(PRODUCTOS.map(p => p[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+        $('#f-'+id).innerHTML = values.map(v => option(kind,v,kind==='marca'?v:names[v]||v)).join('');
+      }
+      const brandQuery = $('#brand-query');
+      brandQuery.oninput = () => {
+        const q = normalize(brandQuery.value.trim());
+        updateClear();
+        $$('#f-marcas label').forEach(el => el.hidden = !normalize($('input',el).value).includes(q));
+        $('#no-brand').hidden = !!$('#f-marcas label:not([hidden])');
+      };
 
       $$('[data-browse-categories]').forEach(link => link.addEventListener('click', event => {
         event.preventDefault();
         const categories = link.dataset.browseCategories.split('|');
-        $('#f-limpiar').click();
+        resetFilters();
         $('#busca-catalogo').value = '';
         estado.q = ''; estado.cats = new Set(categories);
-        $('#catalog-title').textContent = link.textContent;
-        $$('.f-cat').forEach(input => { input.checked = categories.includes(input.value); });
         aplicar(); $('#catalogo').scrollIntoView({behavior:'smooth', block:'start'});
       }));
 
@@ -441,20 +475,23 @@
       function aplicar() {
         const {words, max} = interpretar(estado.q);
         const maxEfectivo = Math.min(estado.max, max);
-        let lista = PRODUCTOS.filter(p => {
-          if (p.precio > maxEfectivo) return false;
-          if (estado.cats.size && !estado.cats.has(p.cat)) return false;
-          if (estado.conds.size && !estado.conds.has(p.condicion)) return false;
-          if (estado.tipos.size && !estado.tipos.has(p.tipo)) return false;
-          if (estado.marcas.size && !estado.marcas.has(p.marca)) return false;
-          if (estado.stock && p.stock === 0) return false;
-          if (words.length) {
-            const haystack = normalize([p.nombre, p.marca, p.cat, p.model, p.sku, p.resumen, p.tipo,
-              isLicense(p) ? 'licencia' : '', ...Object.values(p.specs || {})].join(' '));
-            if (!words.every(w => haystack.includes(w))) return false;
-          }
-          return true;
+        const candidates = PRODUCTOS.filter(p => {
+          if (!words.length) return true;
+          const haystack = normalize([p.nombre,p.marca,p.cat,p.model,p.sku,p.resumen,p.tipo,
+            isLicense(p) ? 'licencia' : '', ...Object.values(p.specs || {})].join(' '));
+          return words.every(w => haystack.includes(w));
         });
+        const matches = (p,skip) => {
+          if (p.precio < estado.min || p.precio > maxEfectivo) return false;
+          if (skip !== 'cats' && estado.cats.size && !estado.cats.has(p.cat)) return false;
+          if (skip !== 'conds' && estado.conds.size && !estado.conds.has(p.condicion)) return false;
+          if (skip !== 'tipos' && estado.tipos.size && !estado.tipos.has(p.tipo)) return false;
+          if (skip !== 'marcas' && estado.marcas.size && !estado.marcas.has(p.marca)) return false;
+          if (estado.stock && p.stock <= 0) return false;
+          return true;
+        };
+        const lista = candidates.filter(p => matches(p));
+        renderFilters(matches, lista.length, candidates);
         if (estado.orden === 'precio-asc') lista.sort((a, b) => a.precio - b.precio);
         else if (estado.orden === 'precio-desc') lista.sort((a, b) => b.precio - a.precio);
         else if (estado.orden === 'relevancia') {
@@ -471,12 +508,66 @@
         if (!lista.length) {
           $('#vacio-wa').href = Anluv.waLink('Hola ANLUV, busco «' + (estado.q || 'un producto') + '» y no lo encontré en el catálogo. ¿Me ayudan a cotizarlo?');
         }
-        const chip = $('#chip-busqueda');
-        chip.innerHTML = estado.q
-          ? '<span class="chip-activo">Resultados para «' + safe(estado.q) + '» <button type="button" id="chip-quitar" aria-label="Quitar búsqueda"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>'
-          : '';
-        const quitar = $('#chip-quitar');
-        if (quitar) quitar.addEventListener('click', limpiarBusqueda);
+      }
+
+      function renderFilters(matches,total,candidates) {
+        const chips = $('#chip-busqueda');
+        chips.replaceChildren();
+        function chip(label,remove) {
+          const b = document.createElement('button');
+          b.type='button';
+          b.textContent = label + ' ×';
+          b.setAttribute('aria-label','Quitar ' + label);
+          b.onclick = () => { remove(); aplicar(); };
+          chips.append(b);
+        }
+        if (estado.stock) chip('Solo disponibles',()=>estado.stock=false);
+        if (estado.min || estado.max !== Infinity) {
+          const label = estado.max === Infinity ? 'Desde S/ '+estado.min : estado.min ? 'S/ '+estado.min+' – '+estado.max : 'Hasta S/ '+estado.max;
+          chip(label,resetPrice);
+        }
+        $('#f-stock').checked = estado.stock;
+        for (const [kind,key,field] of [['cat','cats','cat'],['cond','conds','condicion'],['tipo','tipos','tipo'],['marca','marcas','marca']]) {
+          const counts = new Map();
+          for (const p of candidates) if (matches(p,key)) counts.set(p[field],(counts.get(p[field])||0)+1);
+          const selected = estado[key];
+          const covered = new Set();
+          if (key==='cats') {
+            $$('.f-family').forEach((input,i) => {
+              const group = families[i];
+              const ids = group.categories.map(c=>c.id);
+              input.checked = ids.every(id=>selected.has(id));
+              input.indeterminate = !input.checked && ids.some(id=>selected.has(id));
+              const count = ids.reduce((n,id)=>n+(counts.get(id)||0),0);
+              $('small',input.parentElement).textContent = count;
+              input.disabled = !count && !input.checked && !input.indeterminate;
+              if (input.checked) {
+                ids.forEach(id=>covered.add(id));
+                chip(group.name,()=>ids.forEach(id=>selected.delete(id)));
+              }
+            });
+          }
+          $$('.f-'+kind).forEach(input => {
+            input.checked = selected.has(input.value);
+            const count = counts.get(input.value)||0;
+            $('small',input.parentElement).textContent = count;
+            input.disabled = !count && !input.checked;
+            if (input.checked && !covered.has(input.value)) chip($('span',input.parentElement).textContent,()=>selected.delete(input.value));
+          });
+        }
+        const n = chips.childElementCount;
+        updateClear();
+        $('#filtros-toggle span').textContent = n ? 'Filtros ('+n+')' : 'Filtros';
+        $('#filter-results').textContent = total ? 'Ver '+total+(total===1?' producto':' productos') : 'Sin resultados · Volver';
+        const group = families.find(g=>g.categories.length===estado.cats.size && g.categories.every(c=>estado.cats.has(c.id)));
+        $('#catalog-title').textContent = group?.name || (n || estado.q ? 'Resultados' : 'Todos los productos');
+        if (estado.q) chip('«'+estado.q+'»',limpiarBusqueda);
+        if (n) {
+          const clear = document.createElement('button');
+          clear.type='button'; clear.className='clear-all'; clear.textContent='Limpiar filtros';
+          clear.onclick = () => { resetFilters(); aplicar(); };
+          chips.append(clear);
+        }
       }
 
       /* — Comparador: conserva la selección mientras navegas por categorías y filtros — */
@@ -512,14 +603,15 @@
       function limpiarBusqueda() {
         estado.q = '';
         $$('input[type="search"]').forEach(i => { i.value = ''; });
-        aplicar();
-        Anluv.toast('Búsqueda limpiada. El catálogo completo está aquí.');
+        brandQuery.oninput();
       }
 
       /* Eventos de filtros */
       document.addEventListener('change', e => {
         const t = e.target;
-        if (t.classList.contains('f-cat')) t.checked ? estado.cats.add(t.value) : estado.cats.delete(t.value);
+        if (t.classList.contains('f-family')) {
+          families[t.value].categories.forEach(c=>t.checked ? estado.cats.add(c.id) : estado.cats.delete(c.id));
+        } else if (t.classList.contains('f-cat')) t.checked ? estado.cats.add(t.value) : estado.cats.delete(t.value);
         else if (t.classList.contains('f-cond')) t.checked ? estado.conds.add(t.value) : estado.conds.delete(t.value);
         else if (t.classList.contains('f-tipo')) t.checked ? estado.tipos.add(t.value) : estado.tipos.delete(t.value);
         else if (t.classList.contains('f-marca')) t.checked ? estado.marcas.add(t.value) : estado.marcas.delete(t.value);
@@ -528,33 +620,39 @@
         else return;
         aplicar();
       });
-      const rango = $('#f-precio');
-      rango.max = maxCatalogo;
-      rango.value = maxCatalogo;
-      $('#f-precio-out').textContent = 'Hasta ' + Anluv.precio(maxCatalogo);
-      rango.addEventListener('input', () => {
-        estado.max = +rango.value;
-        $('#f-precio-out').textContent = 'Hasta ' + Anluv.precio(estado.max);
+      const low = $('#f-min'), high = $('#f-max');
+      function updateClear() {
+        $('#f-limpiar').disabled = !(estado.stock || estado.cats.size || estado.marcas.size ||
+          estado.tipos.size || estado.conds.size || brandQuery.value || low.value || high.value || $('#price-error').textContent);
+      }
+      function resetPrice() {
+        low.value = high.value = '';
+        $('#price-error').textContent = '';
+        $('#filter-results').disabled = false;
+        estado.min=0; estado.max=Infinity;
+      }
+      function updatePrice() {
+        const min = low.valueAsNumber || 0;
+        const max = high.value === '' ? Infinity : high.valueAsNumber;
+        const error = !low.validity.valid || !high.validity.valid ? 'Usa precios desde cero con hasta dos decimales.' :
+          min > max ? 'El mínimo supera al máximo.' : '';
+        $('#price-error').textContent = error;
+        $('#filter-results').disabled = Boolean(error);
+        if (error) { $('#f-limpiar').disabled=false; return; }
+        estado.min=min; estado.max=max;
         aplicar();
-      });
-      $('#f-limpiar').addEventListener('click', () => {
-        $('#catalog-title').textContent = 'Todos los productos';
+      }
+      low.oninput = high.oninput = updatePrice;
+      function resetFilters() {
         estado.cats.clear(); estado.conds.clear(); estado.tipos.clear(); estado.marcas.clear();
-        estado.max = maxCatalogo; estado.stock = false;
-        $$('#filtros input[type="checkbox"]').forEach(c => { c.checked = false; });
-        rango.value = maxCatalogo;
-        $('#f-precio-out').textContent = 'Hasta ' + Anluv.precio(maxCatalogo);
-        aplicar();
-      });
-      $('#filtros-toggle').addEventListener('click', () => {
-        const f = $('#filtros');
-        f.classList.toggle('open');
-        $('#filtros-toggle').setAttribute('aria-expanded', f.classList.contains('open'));
-      });
+        resetPrice(); estado.stock = false;
+        brandQuery.value=''; brandQuery.oninput();
+      }
+      $('#f-limpiar').onclick = () => { resetFilters(); aplicar(); };
 
       /* Búsqueda desde cualquier buscador */
       document.addEventListener('anluv:buscar', e => {
-        $('#f-limpiar').click();
+        resetFilters();
         estado.q = e.detail.q || '';
         const cat = $('#busca-catalogo');
         if (cat) cat.value = estado.q;
@@ -574,7 +672,7 @@
         link.onclick = () => {
           estado.q = '';
           $$('input[type="search"]').forEach(input => input.value = '');
-          $('#f-limpiar').click();
+          resetFilters(); aplicar();
         };
       });
 
