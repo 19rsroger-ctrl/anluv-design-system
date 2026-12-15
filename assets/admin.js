@@ -98,6 +98,62 @@
     $('#inventory-query').value = '';
     filterInventory();
   };
+  function inventoryCells(p) {
+      const visibility = !p.active ? 'Oculto' : p.stock ? 'Publicado' : 'Agotado';
+      const color = !p.active ? '' : p.stock ? 'live' : 'empty';
+      const photo = p.image_url ? '<img loading="lazy" alt="" src="' + esc(p.image_url) + '">' : '';
+      const info = [p.brand, p.sku || (p.category || '').replaceAll('-', ' ')].filter(Boolean).join(' · ');
+      const link = p.active ? '<a href="producto.html?id=' + encodeURIComponent(p.slug) +
+        '" target="_blank" rel="noopener" aria-label="Ver ficha de ' + esc(p.name) +
+        '" title="Ver ficha pública"><svg viewBox="0 0 24 24"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>' : '';
+      return '<td class="name"><div class="item">' + photo + '<div><b>' + esc(p.name) +
+        '</b><small>' + esc(info) + '</small></div></div></td><td>' + money(p.price) +
+        '</td><td>' + p.stock + '</td><td><span class="pill ' + color + '">' + visibility +
+        '</span></td><td><div class="row-actions"><button class="secondary" data-edit="' + p.id +
+        '">Editar</button><button type="button" class="secondary" data-visibility="' + p.id +
+        '" aria-label="' + (p.active ? 'Ocultar ' : 'Publicar ') + esc(p.name) + '">' +
+        (p.active ? 'Ocultar' : 'Publicar') + '</button>' + link + '</div></td>';
+  }
+  let noticeTimer;
+  function notifyVisibility(message) {
+    const notice = $('#visibility-notice');
+    notice.textContent = message;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { notice.textContent = ''; }, 4000);
+  }
+  $('#products').addEventListener('click', async event => {
+    const button = event.target.closest('button[data-edit], button[data-visibility]');
+    if (!button || button.disabled) return;
+    const product = products.find(p => p.id === (button.dataset.edit || button.dataset.visibility));
+    if (!product) return;
+    if (button.dataset.edit) return edit(product);
+    const row = button.closest('tr');
+    const active = !product.active;
+    const original = button.textContent;
+    row.querySelectorAll('button').forEach(b => b.disabled = true);
+    button.textContent = 'Guardando…';
+    try {
+      const {data,error} = await db.from('products').update({active})
+        .eq('id',product.id).eq('active',product.active).select('active').single();
+      if (error || data?.active !== active) throw new Error();
+    } catch {
+      button.textContent = original;
+      row.querySelectorAll('button').forEach(b => b.disabled = false);
+      notifyVisibility('No se pudo cambiar la visibilidad. Actualiza el inventario e inténtalo de nuevo.');
+      return;
+    }
+    const restoreFocus = row.contains(document.activeElement);
+    product.active = active;
+    if (row.isConnected) {
+      row.innerHTML = inventoryCells(product);
+      labelCells();
+      filterInventory();
+      if (restoreFocus) (row.hidden ? $('#inventory-filter') : row.querySelector('[data-visibility]')).focus({preventScroll:true});
+    } else {
+      await loadProducts();
+    }
+    notifyVisibility(active ? 'Producto publicado en la tienda.' : 'Producto oculto. Puedes volver a publicarlo desde Ocultos.');
+  });
   let financeReady = false;
   async function loadProducts() {
     const { data, error } = await db.from('products').select('*').order('created_at', {ascending:false});
@@ -106,25 +162,9 @@
       return;
     }
     products = data;
-    $('#products').innerHTML = products.map(p => {
-      const visibility = !p.active ? 'Oculto' : p.stock ? 'Publicado' : 'Agotado';
-      const color = !p.active ? '' : p.stock ? 'live' : 'empty';
-      const photo = p.image_url ? '<img loading="lazy" alt="" src="' + esc(p.image_url) + '">' : '';
-      const info = [p.brand, p.sku || (p.category || '').replaceAll('-', ' ')].filter(Boolean).join(' · ');
-      const link = p.active ? '<a href="producto.html?id=' + encodeURIComponent(p.slug) +
-        '" target="_blank" rel="noopener" aria-label="Ver ficha de ' + esc(p.name) +
-        '" title="Ver ficha pública"><svg viewBox="0 0 24 24"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>' : '';
-      return '<tr><td class="name"><div class="item">' + photo + '<div><b>' + esc(p.name) +
-        '</b><small>' + esc(info) + '</small></div></div></td><td>' + money(p.price) +
-        '</td><td>' + p.stock + '</td><td><span class="pill ' + color + '">' + visibility +
-        '</span></td><td><div class="row-actions"><button class="secondary" data-edit="' + p.id +
-        '">Editar</button>' + link + '</div></td></tr>';
-    }).join('') || '<tr><td colspan="5">Aún no hay productos cargados.</td></tr>';
+    $('#products').innerHTML = products.map(p => '<tr>' + inventoryCells(p) + '</tr>').join('') || '<tr><td colspan="5">Aún no hay productos cargados.</td></tr>';
     filterInventory();
     labelCells();
-    document.querySelectorAll('[data-edit]').forEach(button => {
-      button.onclick = () => edit(products.find(p => p.id === button.dataset.edit));
-    });
     const sorted = products.slice().sort((a,b) => a.name.localeCompare(b.name,'es'));
     for (const id of ['order-product','sale-product','lot-product']) {
       const select = document.getElementById(id);

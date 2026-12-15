@@ -174,3 +174,19 @@ td button {min-height:40px}
   button,.button {transition:none}
   button:active {transform:none}
 }
+
+#visibility-notice:not(:empty) {
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;
+  width:max-content;max-width:90vw;padding:13px 18px;background:#101e22;
+  color:white;border-radius:12px;pointer-events:none;
+}
+.row-actions {flex-wrap:wrap}
+.row-actions button {padding-inline:12px}
+.row-actions [data-visibility] {color:var(--accent)}
+@media(max-width:1080px) {
+  #visibility-notice:not(:empty) {bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(max-width:365px) {
+  .row-actions a::before {display:none}
+  .row-actions a {width:36px;justify-content:center}
+}

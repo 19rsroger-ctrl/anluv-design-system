@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>Administración · ANLUV</title>
-  <link rel="stylesheet" href="assets/admin.css?v=studio">
+  <link rel="stylesheet" href="assets/admin.css?v=visibility1">
   <link rel="icon" href="assets/brand/favicon.svg?v=2">
 </head>
 <body>
@@ -51,7 +51,7 @@
             <label class="visibility-toggle"><input id="active" type="checkbox" checked><span><b>Visible en el catálogo</b><small>Los clientes podrán verlo inmediatamente.</small></span></label><div class="form-action"><button type="submit">Guardar producto</button></div>
           </form><p id="form-status" class="status" aria-live="polite"></p>
         </section>
-<div id="inventory" class="card"><p id="inventory-status" role="status"></p>
+<div id="visibility-notice" role="status"></div><div id="inventory" class="card"><p id="inventory-status" role="status"></p>
 <div class="tools"><label class="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M16 16l6 6"/></svg><input type="search" id="inventory-query" aria-label="Buscar productos" placeholder="Buscar por nombre, marca o SKU"></label>
 <select id="inventory-filter" aria-label="Filtrar inventario">
 <option value="">Todos</option><option value="active">Publicados</option><option value="hidden">Ocultos</option><option value="empty">Sin stock</option><option value="licenses">Licencias</option></select>
@@ -79,6 +79,6 @@
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=studio"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=visibility1"></script>
 </body>
 </html>
