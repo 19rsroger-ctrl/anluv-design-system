@@ -94,7 +94,7 @@
     save() { localStorage.setItem('anluv:carrito', JSON.stringify(this.items)); },
     add(id, qty) {
       const p = PRODUCTOS.find(x => x.id === id);
-      if (!p) return;
+      if (!p || p.stock <= 0) return;
       const found = this.items.find(i => i.id === id);
       if (found) found.qty = Math.min(found.qty + (qty || 1), p.stock);
       else this.items.push({ id, qty: qty || 1 });
@@ -287,7 +287,13 @@
     if (btn) btn.style.display = n === 1 ? '' : 'none';
   }
 
+  function available(items) {
+    if (items.every(item => PRODUCTOS.some(p => p.id === item.id && p.stock >= item.qty))) return true;
+    toast('Revisa el stock y las cantidades del carrito.');
+    return false;
+  }
   function abrirQuickBuy(items) {
+    if (!available(items)) return;
     QB.items = items;
     QB.comprobante = 'Boleta';
     const doc = $('#qb-doc');
@@ -378,6 +384,7 @@
   const cartWa = $('#cart-whatsapp');
   if (cartWa) cartWa.addEventListener('click', () => {
     if (!Cart.items.length) { toast('Tu carrito está vacío'); return; }
+    if (!available(Cart.items)) return;
     window.open(waLink(mensajePedido(Cart.items)), '_blank', 'noopener');
   });
 
@@ -606,5 +613,6 @@
   window.AnluvWish = Wish;
 
   pintarCarrito();
+  document.addEventListener('anluv:catalogo-listo', pintarCarrito);
   document.addEventListener('anluv:moneda', () => { pintarCarrito(); });
 })();

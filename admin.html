@@ -42,7 +42,7 @@
             <label class="visibility-toggle"><input id="active" type="checkbox" checked><span><b>Visible en el catálogo</b><small>Los clientes podrán verlo inmediatamente.</small></span></label><div class="form-action"><button type="submit">Guardar producto</button></div>
           </form><p id="form-status" class="status" aria-live="polite"></p>
         </section>
-        <section class="card panel"><div class="panel-head"><div><p class="panel-kicker">Inventario</p><h2>Productos</h2><p class="muted" id="product-count"></p></div><button id="refresh" class="secondary" type="button">Actualizar</button></div><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr></thead><tbody id="products"></tbody></table></div></section>
+        <section class="card panel"><div class="panel-head"><div><p class="panel-kicker">Inventario</p><h2>Productos</h2><p class="muted" id="product-count"></p></div><button id="refresh" class="secondary" type="button">Actualizar</button></div><label>Buscar en inventario<input type="search" id="inventory-query" placeholder="Nombre, marca, modelo o SKU"></label><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr></thead><tbody id="products"></tbody></table></div></section>
       </section>
       <section class="admin-panel" data-panel="bulk" role="tabpanel">
         <section class="card panel"><div class="panel-head"><div><p class="panel-kicker">Importación</p><h2>Carga masiva</h2><p class="muted">Importa varios productos desde un archivo CSV.</p></div></div><p class="import-note">Columnas requeridas: <code>name,category,type,condition,price,stock</code>. Opcionales: <code>brand,shipping,summary,image_url,model_3d_url,model_3d_ios_url,model,sku,gtin,mpn,warranty,image_alt,seo_title,seo_description,active,specs</code>. En <code>specs</code> usa <code>Procesador: Ryzen 5 | Memoria: 16 GB</code>.</p><label class="file-input">Archivo CSV<input id="csv" type="file" accept=".csv,text/csv"></label><div class="actions"><button id="import-csv" type="button">Validar e importar CSV</button></div><div id="csv-preview" class="preview"></div><p id="csv-status" class="status" aria-live="polite"></p></section>
@@ -61,6 +61,6 @@
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=pedidos1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=pedidos2"></script>
 </body>
 </html>

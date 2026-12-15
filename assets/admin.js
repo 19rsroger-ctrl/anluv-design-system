@@ -37,12 +37,27 @@
   function showActivation(isRecovery) { $('#login-card').classList.add('hidden'); $('#activate-card').classList.remove('hidden'); if (isRecovery) { $('#activate-card h2').textContent='Crea tu nueva contraseña'; $('#activate-card .muted').textContent='Elige una contraseña nueva y segura para recuperar el acceso al panel.'; } }
   async function loadCategories(){const {data,error}=await db.from('categories').select('slug,name').order('name');if(error)return status('#category-status','Ejecuta primero la migración de categorías.',true);categories=data||[];$('#category-list').innerHTML=categories.map(c=>'<option value="'+esc(c.name)+'">').join('');}
   async function ensureCategory(value){const name=(value||'').trim();if(!name)throw new Error('Indica una categoría.');const slug=slugify(name);const {error}=await db.from('categories').upsert({slug,name},{onConflict:'slug'});if(error)throw error;return slug;}
+  function filterInventory() {
+    const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const terms = normalize($('#inventory-query').value.trim()).split(/\s+/);
+    let count = 0;
+    document.querySelectorAll('#products tr').forEach((row,index) => {
+      const p = products[index];
+      if (!p) return;
+      const text = normalize([p.name,p.brand,p.model,p.sku,p.category].join(' '));
+      row.hidden = !terms.every(term => text.includes(term));
+      if (!row.hidden) count++;
+    });
+    $('#product-count').textContent = count + ' de ' + products.length + ' productos';
+  }
+  $('#inventory-query').addEventListener('input', filterInventory);
   async function loadProducts() {
     const { data, error } = await db.from('products').select('*').order('created_at', {ascending:false});
     if (error) return status('#form-status', error.message, true);
     products = data; $('#product-count').textContent = products.length + (products.length === 1 ? ' producto' : ' productos');
     const tabCount = $('#tab-product-count'); if (tabCount) tabCount.textContent = products.length;
     $('#products').innerHTML = products.map(p => '<tr><td class="name"><b>'+esc(p.name)+'</b><br><span class="muted">'+esc(p.brand || 'Sin marca')+'</span></td><td>S/ '+Number(p.price).toFixed(2)+'</td><td>'+p.stock+'</td><td>'+ (p.active ? 'Visible' : 'Oculto') +'</td><td><button class="secondary" data-edit="'+p.id+'" type="button">Editar</button></td></tr>').join('') || '<tr><td colspan="5" class="muted">Aún no hay productos cargados.</td></tr>';
+    filterInventory();
     for (const button of document.querySelectorAll('[data-edit]')) {
       const product = products.find(p => p.id === button.dataset.edit);
       if (!product?.active) continue;
@@ -64,7 +79,12 @@
     }
     if (error) return status('#order-status','No se pudo leer pedidos. Comprueba la conexión y la migración de pedidos.',true);
     $('#order-list').replaceChildren();
-    if (!data.length) $('#order-list').textContent = 'Aún no hay pedidos registrados.';
+    const summary = document.createElement('p');
+    summary.textContent = stages.map(stage => {
+      const count = data.filter(order => order.stage === stage).length;
+      return count ? count + ' · ' + stage : '';
+    }).filter(Boolean).join('  |  ') || 'Aún no hay pedidos registrados.';
+    $('#order-list').append(summary);
     for (const order of data) {
       const label = document.createElement('label');
       label.textContent = order.reference + ' · ' + (order.products?.name || 'Producto');

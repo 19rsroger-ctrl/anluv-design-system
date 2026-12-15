@@ -325,7 +325,7 @@
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/catalogo-supabase.js?v=dec15"></script>
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js?v=dec15"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {
       const $ = (s, c) => (c || document).querySelector(s);
@@ -477,6 +477,14 @@
       /* Cantidad — stepper − / + con stock visible */
       const qty = $('#qty');
       qty.max = p.stock;
+      if (p.stock <= 0) {
+        for (const button of [qty, $('#qty-menos'), $('#qty-mas'), $('#ficha-comprar'),
+          $('#ficha-anadir'), $('#cta-movil-comprar'), $('#cta-movil-anadir')]) {
+          button.disabled = true;
+        }
+        $('#ficha-comprar').textContent = 'Agotado';
+        $('#cta-movil-comprar').textContent = 'Agotado';
+      }
       $('#qty-stock').textContent = 'Máximo ' + p.stock + ' unidades disponibles';
       const qtyValida = () => Math.max(1, Math.min(+qty.value || 1, p.stock));
       function setQty(n) { qty.value = Math.max(1, Math.min(n, p.stock)); }

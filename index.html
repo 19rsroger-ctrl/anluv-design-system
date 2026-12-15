@@ -164,7 +164,7 @@
 
   <main id="inicio">
     <section id="licencias" class="shop-licenses">
-      <div class="wrap"><h1>Licencias digitales</h1><div id="license-products" class="shop-grid"><!-- digital-products --></div></div>
+      <div class="wrap"><h1>Licencias y antivirus</h1><div id="license-products" class="shop-grid"><!-- digital-products --></div></div>
     </section>
 
     <!-- ============ Navegación visual ============ -->
@@ -175,17 +175,6 @@
           <button class="family-arrow family-arrow-prev" type="button" aria-label="Ver familias anteriores" data-family-scroll="prev">‹</button>
           <div id="visual-categories" class="visual-categories" aria-label="Familias de productos"></div>
           <button class="family-arrow family-arrow-next" type="button" aria-label="Ver más familias" data-family-scroll="next">›</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="store-section store-help" id="ayuda" data-od-id="seccion-ayuda">
-      <div class="wrap">
-        <div class="store-section-head"><div><span class="eyebrow">Aquí para ayudarte</span><h2>Compra con una persona, no a ciegas.</h2></div><p>Elige tu producto, recibe orientación y deja lista tu compra sin tener que saber de tecnología.</p></div>
-        <div class="help-grid">
-          <a class="help-card" href="https://wa.me/51906186548?text=Hola%20ANLUV%2C%20necesito%20ayuda%20para%20elegir%20un%20producto." target="_blank" rel="noopener"><span class="help-icon">↗</span><b>Habla con ANLUV</b><p>Cuéntanos para qué lo necesitas y te orientamos por WhatsApp.</p><span>Escribir ahora →</span></a>
-          <a class="help-card" href="#catalogo"><span class="help-icon">⌕</span><b>Encuentra el producto correcto</b><p>Busca, filtra y compara con precios y stock claros.</p><span>Explorar catálogo →</span></a>
-          <a class="help-card" href="#confianza"><span class="help-icon">✓</span><b>Recibe ayuda después de comprar</b><p>Garantía escrita, coordinación de entrega y acompañamiento.</p><span>Conocer cómo compramos →</span></a>
         </div>
       </div>
     </section>
@@ -278,6 +267,17 @@
 
     <aside id="compare-tray" class="compare-tray" aria-live="polite" hidden><div><span id="compare-count">0 productos</span><b>listos para comparar</b></div><button id="open-compare" class="btn btn-accent btn-sm" type="button" disabled>Comparar</button><button id="clear-compare" class="compare-clear" type="button">Limpiar</button></aside>
     <dialog id="compare-dialog" class="compare-dialog"><div class="compare-dialog-head"><div><span class="eyebrow">Comparador</span><h2>Elige con claridad</h2></div><button id="close-compare" class="icon-btn" type="button" aria-label="Cerrar comparador">×</button></div><div id="compare-table" class="compare-table"></div></dialog>
+
+    <section class="store-section store-help" id="ayuda" data-od-id="seccion-ayuda">
+      <div class="wrap">
+        <div class="store-section-head"><div><span class="eyebrow">Aquí para ayudarte</span><h2>¿Necesitas ayuda?</h2></div><p>Elige tu producto, recibe orientación y deja lista tu compra sin tener que saber de tecnología.</p></div>
+        <div class="help-grid">
+          <a class="help-card" href="https://wa.me/51906186548?text=Hola%20ANLUV%2C%20necesito%20ayuda%20para%20elegir%20un%20producto." target="_blank" rel="noopener"><span class="help-icon">↗</span><b>Habla con ANLUV</b><p>Cuéntanos para qué lo necesitas y te orientamos por WhatsApp.</p><span>Escribir ahora →</span></a>
+          <a class="help-card" href="#catalogo"><span class="help-icon">⌕</span><b>Encuentra el producto correcto</b><p>Busca, filtra y compara con precios y stock claros.</p><span>Explorar catálogo →</span></a>
+          <a class="help-card" href="#confianza"><span class="help-icon">✓</span><b>Recibe ayuda después de comprar</b><p>Garantía escrita, coordinación de entrega y acompañamiento.</p><span>Conocer cómo compramos →</span></a>
+        </div>
+      </div>
+    </section>
 
     <!-- ============ Confianza: comprar sin miedo (compacta) ============ -->
     <section class="poster" id="confianza" data-od-id="seccion-confianza">
@@ -471,7 +471,7 @@
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/catalogo-supabase.js?v=dec15"></script>
-  <script src="assets/app.js?v=20261006-catalog-fix2"></script>
+  <script src="assets/app.js?v=dec15"></script>
   <script>
     /* ============ Portada: licencias + catálogo ============ */
     window.AnluvCatalogReady.then(() => (function () {
@@ -577,7 +577,7 @@
           : '<div class="card-disponibilidad agotado">Agotado</div>';
         return (
           '<article class="card' + (esDigital ? ' es-digital' : '') + '" data-od-id="card-' + p.id + '">' +
-            media + badges +
+            '<a href="' + productPath(p.id) + '" tabindex="-1" aria-hidden="true">' + media + '</a>' + badges +
             '<button class="wish" type="button" data-wish="' + p.id + '" aria-label="Guardar en favoritos">' +
               '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.4 12 21 12 21Z"/></svg>' +
             '</button>' +
