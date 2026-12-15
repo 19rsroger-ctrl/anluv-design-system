@@ -18,6 +18,11 @@
     document.querySelectorAll('[data-panel]').forEach(panel => panel.classList.toggle('active', panel.dataset.panel === name));
   }
   document.querySelectorAll('[data-panel-target]').forEach(button => button.addEventListener('click', () => selectPanel(button.dataset.panelTarget)));
+  document.querySelectorAll('[data-method]').forEach(button => button.onclick = () => {
+    const method = button.dataset.method;
+    if (method === 'manual') $('#manual-entry').classList.remove('hidden');
+    else selectPanel(method);
+  });
   const esc = value => String(value || '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   const slugify = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   const specsToObject = text => (text || '').split(/\n|\|/).reduce((out, line) => { const i = line.indexOf(':'); if (i > 0) out[line.slice(0, i).trim()] = line.slice(i + 1).trim(); return out; }, {});
@@ -27,7 +32,7 @@
     const { data:{ user } } = await db.auth.getUser(); if (!user) return false;
     const { data, error } = await db.from('profiles').select('role').eq('id', user.id).single();
     if (error || data.role !== 'admin') { await db.auth.signOut(); status('#login-status', 'Esta cuenta no tiene rol administrador.', true); return false; }
-    $('#login-card').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#logout').classList.remove('hidden'); await loadCategories(); await loadProducts(); await loadProfitability(); return true;
+    $('#login-card').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#logout').classList.remove('hidden'); await loadCategories(); await loadProducts(); await Promise.all([loadProfitability(), loadOrders()]); return true;
   }
   function showActivation(isRecovery) { $('#login-card').classList.add('hidden'); $('#activate-card').classList.remove('hidden'); if (isRecovery) { $('#activate-card h2').textContent='Crea tu nueva contraseña'; $('#activate-card .muted').textContent='Elige una contraseña nueva y segura para recuperar el acceso al panel.'; } }
   async function loadCategories(){const {data,error}=await db.from('categories').select('slug,name').order('name');if(error)return status('#category-status','Ejecuta primero la migración de categorías.',true);categories=data||[];$('#category-list').innerHTML=categories.map(c=>'<option value="'+esc(c.name)+'">').join('');}
@@ -38,9 +43,56 @@
     products = data; $('#product-count').textContent = products.length + (products.length === 1 ? ' producto' : ' productos');
     const tabCount = $('#tab-product-count'); if (tabCount) tabCount.textContent = products.length;
     $('#products').innerHTML = products.map(p => '<tr><td class="name"><b>'+esc(p.name)+'</b><br><span class="muted">'+esc(p.brand || 'Sin marca')+'</span></td><td>S/ '+Number(p.price).toFixed(2)+'</td><td>'+p.stock+'</td><td>'+ (p.active ? 'Visible' : 'Oculto') +'</td><td><button class="secondary" data-edit="'+p.id+'" type="button">Editar</button></td></tr>').join('') || '<tr><td colspan="5" class="muted">Aún no hay productos cargados.</td></tr>';
+    for (const button of document.querySelectorAll('[data-edit]')) {
+      const product = products.find(p => p.id === button.dataset.edit);
+      if (!product?.active) continue;
+      const link = document.createElement('a');
+      link.textContent = 'Ver ficha pública';
+      link.href = 'producto.html?id=' + encodeURIComponent(product.slug);
+      button.after(' ', link);
+    }
     document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => edit(products.find(p => p.id === b.dataset.edit))));
-    const options='<option value="">Selecciona un producto</option>' + products.map(p => '<option value="'+p.id+'">'+esc(p.name)+' · S/ '+Number(p.price).toFixed(2)+'</option>').join(''); $('#sale-product').innerHTML=options; $('#lot-product').innerHTML=options;
+    const options='<option value="">Selecciona un producto</option>' + products.map(p => '<option value="'+p.id+'">'+esc(p.name)+' · S/ '+Number(p.price).toFixed(2)+'</option>').join(''); $('#order-product').innerHTML=options; $('#sale-product').innerHTML=options; $('#lot-product').innerHTML=options;
   }
+  const stages = ['Pendiente de pago','Pagado','Por activar','Por enviar','Entregado','Cancelado'];
+  async function loadOrders() {
+    const {data,error} = await db.from('store_orders').select('id,reference,stage,products(name)').order('created_at',{ascending:false});
+    if (error?.code === 'PGRST205' || error?.code === '42P01') {
+      $('[data-panel-target="orders"]').hidden = true;
+      selectPanel('products');
+      return;
+    }
+    if (error) return status('#order-status','No se pudo leer pedidos. Comprueba la conexión y la migración de pedidos.',true);
+    $('#order-list').replaceChildren();
+    if (!data.length) $('#order-list').textContent = 'Aún no hay pedidos registrados.';
+    for (const order of data) {
+      const label = document.createElement('label');
+      label.textContent = order.reference + ' · ' + (order.products?.name || 'Producto');
+      const select = document.createElement('select');
+      stages.forEach(stage => select.add(new Option(stage,stage,false,stage === order.stage)));
+      select.onchange = async () => {
+        select.disabled = true;
+        const result = await db.from('store_orders').update({stage:select.value}).eq('id',order.id).eq('stage',order.stage).select('id').single();
+        if (result.error) status('#order-status','No se guardó el estado. Revisa el pedido actualizado.',true);
+        await loadOrders();
+      };
+      label.append(select);
+      $('#order-list').append(label);
+    }
+  }
+  $('#order-form').onsubmit = async event => {
+    event.preventDefault();
+    const button = event.submitter;
+    button.disabled = true;
+    try {
+      const {error} = await db.from('store_orders').insert({product_id:$('#order-product').value,reference:$('#order-reference').value.trim()});
+      if (error) throw error;
+      event.target.reset();
+      status('#order-status','Pedido registrado.');
+      await loadOrders();
+    } catch (error) { status('#order-status',error.message,true); }
+    finally { button.disabled = false; }
+  };
   const money = value => 'S/ ' + Number(value || 0).toFixed(2);
   async function loadProfitability() {
     const [{data:financeRows,error:financeError},{data:saleRows,error:saleError},{data:lotRows,error:lotError}] = await Promise.all([db.from('product_finances').select('*'),db.from('sales').select('*').order('sold_at',{ascending:false}),db.from('purchase_lots').select('*').order('purchased_at',{ascending:true})]);
@@ -56,7 +108,7 @@
     $('#lots').innerHTML=lots.map(l=>{const p=products.find(x=>x.id===l.product_id);return '<tr><td class="name"><b>'+esc(p?.name||'Producto')+'</b><br><span class="muted">'+l.purchased_at+' · US$ '+Number(l.unit_cost_usd).toFixed(2)+' × '+Number(l.exchange_rate).toFixed(4)+'</span></td><td>'+l.quantity_remaining+' / '+l.quantity_received+'</td><td>'+money(l.unit_landed_pen)+'</td></tr>';}).join('')||'<tr><td colspan="3" class="muted">Aún no hay lotes registrados.</td></tr>';
   }
   function resetForm() { $('#product-form').reset(); $('#product-id').value=''; $('#active').checked=true; ['#cost-price','#packaging-cost','#default-shipping-cost','#payment-fee-percent','#marketing-cost'].forEach(id=>$(id).value=0); selectedImage=null; selectedModel3d=null; selectedModel3dIos=null; $('#image-preview').innerHTML=''; $('#model-3d-preview').innerHTML=''; $('#model-3d-ios-preview').innerHTML=''; $('#form-title').textContent='Agregar producto'; $('#cancel-edit').classList.add('hidden'); status('#form-status',''); }
-  function edit(p) { selectPanel('products'); $('#product-id').value=p.id; $('#name').value=p.name; $('#brand').value=p.brand||''; $('#category').value=p.category; $('#type').value=p.type; $('#condition').value=p.condition; $('#price').value=p.price; $('#stock').value=p.stock; $('#shipping').value=p.shipping||''; $('#summary').value=p.summary||''; $('#specs').value=specsToText(p.specs); $('#model').value=p.model||''; $('#sku').value=p.sku||''; $('#gtin').value=p.gtin||''; $('#mpn').value=p.mpn||''; $('#warranty').value=p.warranty||''; $('#image-alt').value=p.image_alt||''; $('#seo-title').value=p.seo_title||''; $('#seo-description').value=p.seo_description||''; $('#active').checked=p.active; const finance=finances.find(f=>f.product_id===p.id)||{}; $('#cost-price').value=finance.cost_price||0; $('#packaging-cost').value=finance.packaging_cost||0; $('#default-shipping-cost').value=finance.shipping_cost||0; $('#payment-fee-percent').value=finance.payment_fee_percent||0; $('#marketing-cost').value=finance.marketing_cost||0; selectedModel3d=null; selectedModel3dIos=null; $('#image-preview').innerHTML=p.image_url?'<img src="'+esc(p.image_url)+'" alt="Foto actual">':''; $('#model-3d-preview').innerHTML=p.model_3d_url?'<span class="muted">Modelo 3D publicado</span>':''; $('#model-3d-ios-preview').innerHTML=p.model_3d_ios_url?'<span class="muted">Versión para iPhone publicada</span>':''; $('#form-title').textContent='Editar producto'; $('#cancel-edit').classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
+  function edit(p) { $("#manual-entry").classList.remove("hidden"); selectPanel('products'); $('#product-id').value=p.id; $('#name').value=p.name; $('#brand').value=p.brand||''; $('#category').value=p.category; $('#type').value=p.type; $('#condition').value=p.condition; $('#price').value=p.price; $('#stock').value=p.stock; $('#shipping').value=p.shipping||''; $('#summary').value=p.summary||''; $('#specs').value=specsToText(p.specs); $('#model').value=p.model||''; $('#sku').value=p.sku||''; $('#gtin').value=p.gtin||''; $('#mpn').value=p.mpn||''; $('#warranty').value=p.warranty||''; $('#image-alt').value=p.image_alt||''; $('#seo-title').value=p.seo_title||''; $('#seo-description').value=p.seo_description||''; $('#active').checked=p.active; const finance=finances.find(f=>f.product_id===p.id)||{}; $('#cost-price').value=finance.cost_price||0; $('#packaging-cost').value=finance.packaging_cost||0; $('#default-shipping-cost').value=finance.shipping_cost||0; $('#payment-fee-percent').value=finance.payment_fee_percent||0; $('#marketing-cost').value=finance.marketing_cost||0; selectedModel3d=null; selectedModel3dIos=null; $('#image-preview').innerHTML=p.image_url?'<img src="'+esc(p.image_url)+'" alt="Foto actual">':''; $('#model-3d-preview').innerHTML=p.model_3d_url?'<span class="muted">Modelo 3D publicado</span>':''; $('#model-3d-ios-preview').innerHTML=p.model_3d_ios_url?'<span class="muted">Versión para iPhone publicada</span>':''; $('#form-title').textContent='Editar producto'; $('#cancel-edit').classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}); }
   function uniqueUploadId() {
     if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
     if (globalThis.crypto?.getRandomValues) {
@@ -91,7 +143,7 @@
   $('#sale-form').addEventListener('submit',async e=>{e.preventDefault();const product=products.find(p=>p.id===$('#sale-product').value);if(!product)return;const existing=sales.find(s=>s.id===$('#sale-id').value);const f=finances.find(x=>x.product_id===product.id)||{};const qty=Number($('#sale-quantity').value);const price=Number($('#sale-price').value);const payment=Number($('#sale-payment-fee').value||price*qty*Number(f.payment_fee_percent||0)/100);const payload={product_id:product.id,quantity:qty,unit_sale_price:price,unit_cost:existing?.unit_cost??(Number(f.cost_price||0)+Number(f.packaging_cost||0)),shipping_cost:Number($('#sale-shipping-cost').value||f.shipping_cost||0),payment_fee:payment,marketing_cost:Number($('#sale-marketing-cost').value||f.marketing_cost||0),sold_at:$('#sale-date').value,notes:$('#sale-notes').value.trim()||null};const {error}=existing?await db.from('sales').update(payload).eq('id',existing.id):await db.from('sales').insert(payload);if(error)return status('#sale-status',error.message,true);const message=existing?'Venta corregida. La ganancia ya fue recalculada.':'Venta registrada.';resetSaleForm();status('#sale-status',message);await loadProfitability();});
   $('#sale-date').value=new Date().toISOString().slice(0,10);
   $('#lot-date').value=new Date().toISOString().slice(0,10);
-  $('#product-form').addEventListener('submit', async e => { e.preventDefault(); const button=e.submitter; button.disabled=true; status('#form-status','Guardando…'); try { let imageUrl, model3dUrl, model3dIosUrl; const existing=products.find(p=>p.id===$('#product-id').value); if(selectedImage) imageUrl=await uploadImage(selectedImage); if(selectedModel3d) model3dUrl=await uploadModel3d(selectedModel3d,'glb'); if(selectedModel3dIos) model3dIosUrl=await uploadModel3d(selectedModel3dIos,'usdz'); const product=row({id:$('#product-id').value,name:$('#name').value,brand:$('#brand').value,category:await ensureCategory($('#category').value),type:$('#type').value,condition:$('#condition').value,price:$('#price').value,stock:$('#stock').value,shipping:$('#shipping').value,summary:$('#summary').value,specs:$('#specs').value,model_3d_url:model3dUrl || existing?.model_3d_url || '',model_3d_ios_url:model3dIosUrl || existing?.model_3d_ios_url || '',model:$('#model').value,sku:$('#sku').value,gtin:$('#gtin').value,mpn:$('#mpn').value,warranty:$('#warranty').value,image_alt:$('#image-alt').value,seo_title:$('#seo-title').value,seo_description:$('#seo-description').value,active:$('#active').checked}); if(imageUrl) product.image_url=imageUrl; else if(existing && existing.image_url) product.image_url=existing.image_url; const isEditing=Boolean(product.id); if(!isEditing) delete product.id; const {error}= isEditing ? await db.from('products').update(product).eq('id',product.id) : await db.from('products').insert(product); if(error) throw error; status('#form-status',product.active?'Producto guardado y visible en el catálogo.':'Producto guardado como oculto.'); resetForm(); await loadCategories(); await loadProducts(); } catch(err) {status('#form-status',err.message||'No se pudo guardar.',true);} finally {button.disabled=false;} });
+  $('#product-form').addEventListener('submit', async e => { e.preventDefault(); const button=e.submitter; button.disabled=true; status('#form-status','Guardando…'); try { let imageUrl, model3dUrl, model3dIosUrl; const existing=products.find(p=>p.id===$('#product-id').value); if(selectedImage) imageUrl=await uploadImage(selectedImage); if(selectedModel3d) model3dUrl=await uploadModel3d(selectedModel3d,'glb'); if(selectedModel3dIos) model3dIosUrl=await uploadModel3d(selectedModel3dIos,'usdz'); const product=row({id:$('#product-id').value,slug:existing?.slug,name:$('#name').value,brand:$('#brand').value,category:await ensureCategory($('#category').value),type:$('#type').value,condition:$('#condition').value,price:$('#price').value,stock:$('#stock').value,shipping:$('#shipping').value,summary:$('#summary').value,specs:$('#specs').value,model_3d_url:model3dUrl || existing?.model_3d_url || '',model_3d_ios_url:model3dIosUrl || existing?.model_3d_ios_url || '',model:$('#model').value,sku:$('#sku').value,gtin:$('#gtin').value,mpn:$('#mpn').value,warranty:$('#warranty').value,image_alt:$('#image-alt').value,seo_title:$('#seo-title').value,seo_description:$('#seo-description').value,active:$('#active').checked}); if(imageUrl) product.image_url=imageUrl; else if(existing && existing.image_url) product.image_url=existing.image_url; const isEditing=Boolean(product.id); if(!isEditing) delete product.id; const {error}= isEditing ? await db.from('products').update(product).eq('id',product.id) : await db.from('products').insert(product); if(error) throw error; status('#form-status',product.active?'Producto guardado y visible en el catálogo.':'Producto guardado como oculto.'); resetForm(); await loadCategories(); await loadProducts(); } catch(err) {status('#form-status',err.message||'No se pudo guardar.',true);} finally {button.disabled=false;} });
   function parseCSV(text) { const rows=[]; let row=[], cell='', quote=false; for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];if(ch==='"'&&quote&&next==='"'){cell+='"';i++;}else if(ch==='"'){quote=!quote;}else if(ch===','&&!quote){row.push(cell.trim());cell='';}else if((ch==='\n'||ch==='\r')&&!quote){if(ch==='\r'&&next==='\n')i++;row.push(cell.trim());if(row.some(Boolean))rows.push(row);row=[];cell='';}else cell+=ch;}if(cell||row.length){row.push(cell.trim());rows.push(row);}const headers=rows.shift().map(h=>h.replace(/^\uFEFF/,'').toLowerCase());return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]||''])));}
   $('#import-csv').addEventListener('click', async () => { const file=$('#csv').files[0]; if(!file)return status('#csv-status','Elige un archivo CSV primero.',true); const rows=parseCSV(await file.text()); const required=['name','category','type','condition','price','stock']; const invalid=rows.filter(r=>required.some(k=>!r[k])||!['fisico','digital'].includes(r.type)||!['nuevo','reacondicionado','usado','openbox','repuestos'].includes(r.condition)||Number(r.price)<0||Number(r.stock)<0); $('#csv-preview').textContent=rows.length+' filas detectadas'+(invalid.length?' · '+invalid.length+' con errores':' · listas para importar')+'.'; if(invalid.length)return status('#csv-status','Corrige las filas inválidas antes de importar.',true); status('#csv-status','Creando categorías e importando…'); try { for(const category of [...new Set(rows.map(r=>r.category))]) await ensureCategory(category); const payload=rows.map(r=>({slug:slugify(r.slug||r.name),name:r.name,brand:r.brand||null,category:slugify(r.category),type:r.type,condition:r.condition,price:Number(r.price),stock:Number(r.stock),shipping:r.shipping||null,summary:r.summary||null,image_url:r.image_url||null,model_3d_url:r.model_3d_url||null,model_3d_ios_url:r.model_3d_ios_url||null,model:r.model||null,sku:r.sku||null,gtin:r.gtin||null,mpn:r.mpn||null,warranty:r.warranty||null,image_alt:r.image_alt||null,seo_title:r.seo_title||null,seo_description:r.seo_description||null,active:!['false','0','no'].includes((r.active||'true').toLowerCase()),specs:specsToObject(r.specs)})); const {error}=await db.from('products').upsert(payload,{onConflict:'slug'}); if(error)throw error; status('#csv-status',payload.length+' productos importados correctamente.'); await loadCategories(); await loadProducts(); } catch(err) {status('#csv-status',err.message||'No se pudo importar.',true);} });
   $('#add-category').addEventListener('click',async()=>{try{await ensureCategory($('#new-category').value);$('#new-category').value='';await loadCategories();status('#category-status','Categoría creada.');}catch(err){status('#category-status',err.message||'No se pudo crear.',true)}});

@@ -2,20 +2,21 @@
 window.AnluvCatalogReady = (async function () {
   'use strict';
   const config = window.ANLUV_SUPABASE || {};
-  if (!config.url || !config.anonKey || !window.supabase) return;
-
-  const client = window.supabase.createClient(config.url, config.anonKey);
-  window.AnluvSupabase = client;
-  const [{ data, error }, { data: categoryRows }] = await Promise.all([
-    client.from('products').select('*').eq('active', true).order('created_at', { ascending: false }),
-    client.from('categories').select('slug,name')
-  ]);
-
-  if (error) {
-    console.warn('ANLUV: no se pudo cargar el catálogo de Supabase.', error.message);
-    return;
+  if (!config.url || !config.anonKey) return;
+  window.PRODUCTOS.length = 0;
+  async function read(path) {
+    const response = await fetch(config.url + '/rest/v1/' + path, {
+      headers: {apikey: config.anonKey}, signal: AbortSignal.timeout(6000)
+    });
+    if (!response.ok) throw new Error('Error de catálogo ' + response.status);
+    return response.json();
   }
-  if (!data || !data.length) return;
+  const [data, categoryRows] = await Promise.all([
+    read('products?select=*&active=eq.true&order=created_at.desc')
+      .catch(() => fetch('assets/catalog-snapshot.json').then(r => r.json()).catch(() => null)),
+    read('categories?select=slug,name').catch(() => [])
+  ]);
+  if (!data) return;
 
   window.ANLUV_CATEGORY_NAMES = Object.fromEntries((categoryRows || []).map(c => [c.slug, c.name]));
 
@@ -29,7 +30,7 @@ window.AnluvCatalogReady = (async function () {
     precio: Number(p.price),
     stock: Number(p.stock),
     img: p.image_url || '',
-    envio: p.shipping || (p.type === 'digital' ? 'Entrega inmediata' : 'Envío por coordinar'),
+    envio: p.shipping || (p.type === 'digital' ? 'Entrega digital por coordinar' : 'Envío por coordinar'),
     vendidos: 0,
     resumen: p.summary || '',
     specs: p.specs || {},

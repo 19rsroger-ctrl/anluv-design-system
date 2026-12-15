@@ -321,10 +321,10 @@
     </div>
   </aside>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
-  <script src="assets/catalogo-supabase.js?v=20260815-3d"></script>
+  <script src="assets/catalogo-supabase.js?v=dec15"></script>
   <script src="assets/app.js"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {
@@ -333,14 +333,20 @@
 
       /* — Producto actual — */
       const params = new URLSearchParams(location.search);
-      const id = params.get('id') || 'lap-air-14';
-      const p = PRODUCTOS.find(x => x.id === id) || PRODUCTOS[0];
+      const id = params.get('id');
+      const p = PRODUCTOS.find(x => x.id === id);
+      if (!p) {
+        $('#contenido').innerHTML = '<p>Producto no disponible. <a href="/#catalogo">Volver al catálogo</a></p>';
+        return;
+      }
       const c = CONDICIONES[p.condicion];
       const esDigital = p.tipo === 'digital';
 
       const seoTitle = p.seoTitle || (p.nombre + ' | Compra en ANLUV Lima');
       const seoDescription = p.seoDescription || p.resumen;
-      const canonicalUrl = new URL('producto.html?id=' + encodeURIComponent(p.id), location.href).href;
+      const canonicalUrl = window.staticProductIds?.includes(p.id)
+        ? new URL('/p/' + encodeURIComponent(p.id) + '/', location.href).href
+        : new URL('producto.html?id=' + encodeURIComponent(p.id), location.href).href;
       document.title = seoTitle;
       $('#canonical-producto').href = canonicalUrl;
       $('#miga-nombre').textContent = p.nombre.split('·')[0].trim();
