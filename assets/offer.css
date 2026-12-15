@@ -1,0 +1,30 @@
+* {box-sizing:border-box}
+body {margin:0;font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#101619;background:#fff}
+a {color:#006d63;text-decoration:none;font-weight:550}
+a:hover {text-decoration:underline}
+header,main {width:min(1160px,92%);margin:auto}
+header,.logo {display:flex;align-items:center}
+header {justify-content:space-between;height:76px;border-bottom:1px solid #e5e9eb;font-size:.9rem}
+.logo {font-size:1.42rem;letter-spacing:-.055em;color:inherit;font-weight:800;gap:7px}
+.product {display:grid;grid-template-columns:1.1fr 1fr;gap:6%;padding:5vw 0;overflow-wrap:anywhere}
+.visual {background:#f6f7f8;border-radius:24px;display:grid;place-items:center;padding:7%;align-self:start}
+.visual img {width:100%;height:auto;max-height:60vh;object-fit:contain;mix-blend-mode:multiply}
+.eyebrow {color:#006d63;font-weight:600;text-transform:capitalize}
+h1 {font-size:clamp(1.8rem,3.5vw,3rem);letter-spacing:-.045em;line-height:1.08;margin:14px 0 24px}
+p {color:#4c565b}
+.price {font-size:1.7rem;font-weight:600;letter-spacing:-.04em}
+.stock {font-size:.93rem}
+.button {display:block;background:#091a1c;color:white;padding:15px;border-radius:30px;text-align:center;margin:24px 0 14px}
+.button:hover {background:#006d63;text-decoration:none}
+.button+p {text-align:center;font-size:.94rem}
+section {margin-top:36px}
+h2 {font-size:1.2rem;letter-spacing:-.02em}
+dl div {display:grid;grid-template-columns:1fr 1fr;padding:12px 0;border-top:1px solid #e5e9eb;gap:12px}
+dd {margin:0}
+@media(max-width:720px){
+  header {height:64px}
+  .product {grid-template-columns:1fr;gap:24px;padding:20px 0 42px}
+  .visual {padding:16px}
+  .visual img {max-height:32vh}
+  h1 {margin:8px 0 16px}
+}

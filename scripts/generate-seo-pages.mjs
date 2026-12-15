@@ -50,8 +50,14 @@ for (const product of products) {
 <title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${escapeHtml(url)}">
 <meta property="og:type" content="product"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:image" content="${escapeHtml(image)}"><meta property="og:url" content="${escapeHtml(url)}">
 <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
-<style>:root{font-family:system-ui,sans-serif;color:#123044;background:#f5f8f9}body{margin:0}.wrap{width:min(980px,calc(100% - 40px));margin:auto;padding:34px 0 70px}a{color:#087c8c}.back{display:inline-block;margin-bottom:28px}.product{overflow-wrap:anywhere;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:38px;background:white;border:1px solid #dce7ea;border-radius:20px;padding:28px}.visual img{width:100%;max-height:480px;object-fit:contain;border-radius:14px;background:#f5f8f9}.eyebrow{font-size:14px;color:#5e7580;text-transform:uppercase;letter-spacing:.08em}.price{font-size:32px;font-weight:750;margin:18px 0 8px}.stock{color:#257345;font-weight:650}.button{display:inline-block;background:#087483;color:white;text-decoration:none;border-radius:999px;padding:13px 20px;font-weight:700;margin-top:22px}section{margin-top:24px;border-top:1px solid #dce7ea;padding-top:18px}h1{font-size:clamp(28px,5vw,43px);line-height:1.08;margin:8px 0 16px}h2{font-size:20px}p{line-height:1.6;color:#405b68}dl{margin:0}dl div{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #edf2f3}dt{font-weight:700}dd{margin:0}@media(max-width:700px){.product{grid-template-columns:1fr;padding:20px}.wrap{width:min(100% - 28px,980px)}}</style></head>
-<body><main class="wrap"><a class="back" href="../../">← Volver al catálogo ANLUV</a><article class="product" data-slug="${escapeHtml(product.slug)}" data-price="${Number(product.price)}" data-stock="${Number(product.stock)}" data-updated="${escapeHtml(product.updated_at)}"><div class="visual">${imageMarkup}</div><div><div class="eyebrow">${escapeHtml(product.brand || 'ANLUV')} · ${escapeHtml(product.category || 'Producto')}</div><h1>${escapeHtml(product.name)}</h1><p>${escapeHtml(description)}</p><div class="price">${escapeHtml(money(product.price))}</div><div class="stock">${Number(product.stock) > 0 ? 'Disponible' : 'Agotado temporalmente'}</div><p>${escapeHtml(product.shipping || (/^(antivirus|licencias?|software)$/i.test(product.category) ? 'Entrega por coordinar' : product.type === 'digital' ? 'Entrega digital por coordinar' : 'Envío por coordinar'))}${product.warranty ? ` · Garantía: ${escapeHtml(product.warranty)}` : ''}</p><a class="button" href="${escapeHtml(orderLink)}">${available ? 'Pedir por WhatsApp' : 'Consultar disponibilidad'}</a><p><a href="../../producto.html?id=${encodeURIComponent(slug)}&amp;vista=completa">Más opciones y carrito</a></p>${details}</div></article></main>
+<link rel="icon" href="/assets/brand/favicon.svg?v=2">
+<link rel="stylesheet" href="/assets/offer.css">
+</head>
+<body>
+<header><a class="logo" href="/"><img src="/assets/brand/logo-mark.svg?v=2" alt="" width="33" height="28">ANLUV</a>
+<a href="/#catalogo">Ver catálogo →</a></header>
+<main>
+<article class="product" data-slug="${escapeHtml(product.slug)}" data-price="${Number(product.price)}" data-stock="${Number(product.stock)}" data-updated="${escapeHtml(product.updated_at)}"><div class="visual">${imageMarkup}</div><div><div class="eyebrow">${escapeHtml(product.brand || 'ANLUV')} · ${escapeHtml((product.category || 'Producto').replaceAll('-', ' '))}</div><h1>${escapeHtml(product.name)}</h1>${product.summary ? '<p>' + escapeHtml(product.summary) + '</p>' : ''}<div class="price">${escapeHtml(money(product.price))}</div><div class="stock">${Number(product.stock) > 0 ? 'Disponible' : 'Agotado temporalmente'}</div><p>${escapeHtml(product.shipping || (/^(antivirus|licencias?|software)$/i.test(product.category) ? 'Entrega por coordinar' : product.type === 'digital' ? 'Entrega digital por coordinar' : 'Envío por coordinar'))}${product.warranty ? ` · Garantía: ${escapeHtml(product.warranty)}` : ''}</p><a class="button" href="${escapeHtml(orderLink)}">${available ? 'Pedir por WhatsApp' : 'Consultar disponibilidad'}</a><p><a href="../../producto.html?id=${encodeURIComponent(slug)}&amp;vista=completa">Ver opciones de carrito →</a></p>${details}</div></article></main>
 <script src="/assets/supabase-config.js"></script>
 <script src="/assets/public-offer.js"></script></body></html>`;
   const directory = join(outputDir, slug);
@@ -61,10 +67,10 @@ for (const product of products) {
 
 const licenses = products.filter(product => product.type === 'digital' || /^(antivirus|licencias?|software)$/i.test(product.category))
   .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
-const cards = licenses.map(product => `<a class="shop-offer" href="${escapeHtml(productUrl(product))}">
-  ${product.image_url ? `<img src="${escapeHtml(absolute(product.image_url))}" alt="" width="130" height="144">` : ''}
-  <div><small>${escapeHtml(product.brand)}</small><strong>${escapeHtml(product.name)}</strong>
-  <b>${escapeHtml(money(product.price))}</b><small>${product.stock > 0 ? 'Disponible' : 'Agotado'}</small><span>Ver licencia</span></div></a>`).join('');
+const cards = licenses.map(product => `<a class="spotlight" href="${escapeHtml(productUrl(product))}">
+  <div class="offer-copy"><small>${escapeHtml(product.brand || 'ANLUV')} · Licencias</small>
+  <h2>${escapeHtml(product.name)}</h2><p>${escapeHtml(money(product.price))}${product.stock > 0 ? '' : ' · Agotado'}</p>
+  <span class="offer-action">Ver licencia</span></div></a>`).join('');
 const homePath = join(process.cwd(), 'index.html');
 const home = await readFile(homePath, 'utf8');
 await writeFile(homePath, home.replace('<!-- digital-products -->', () => cards || '<p>Actualmente no hay licencias publicadas.</p>')
