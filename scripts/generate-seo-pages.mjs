@@ -23,6 +23,9 @@ await writeFile(join(process.cwd(),'assets','catalog-snapshot.json'), JSON.strin
 const outputDir = join(process.cwd(), 'p');
 await rm(outputDir, { recursive:true, force:true });
 
+const legacyPath = join(process.cwd(), 'producto.html');
+const template = await readFile(legacyPath,'utf8');
+const published = JSON.stringify(products.map(p => p.slug)).replace(/</g,'\\u003c');
 for (const product of products) {
   const slug = slugify(product.slug || product.name);
   if (!slug) continue;
@@ -39,27 +42,28 @@ for (const product of products) {
     ...(product.model ? { model:product.model } : {}), ...(product.gtin ? { gtin:product.gtin } : {}), ...(product.mpn ? { mpn:product.mpn } : {}), ...(product.category ? { category:product.category } : {}),
     ...(specs.length ? { additionalProperty:specs.map(([name,value]) => ({ '@type':'PropertyValue', name, value:String(value) })) } : {})
   };
-  const details = specs.length ? `<section><h2>Especificaciones</h2><dl>${specs.map(([name,value]) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl></section>` : '';
-  const available = Number(product.stock) > 0;
-  const reference = product.sku || product.slug;
-  const message = `Hola ANLUV, ${available ? 'quiero pedir' : 'quisiera consultar disponibilidad de'} ${product.name} (${product.brand || reference}). Precio publicado: ${money(product.price)}. ${url}`;
-  const orderLink = 'https://wa.me/51906186548?text=' + encodeURIComponent(message);
-  const imageMarkup = product.image_url ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(product.image_alt || product.name)}">` : '';
-  const html = `<!doctype html>
-<html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${escapeHtml(url)}">
-<meta property="og:type" content="product"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:image" content="${escapeHtml(image)}"><meta property="og:url" content="${escapeHtml(url)}">
-<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
-<link rel="icon" href="/assets/brand/favicon.svg?v=2">
-<link rel="stylesheet" href="/assets/offer.css">
-</head>
-<body>
-<header><a class="logo" href="/"><img src="/assets/brand/logo-mark.svg?v=2" alt="" width="33" height="28">ANLUV</a>
-<a href="/#catalogo">Ver catálogo →</a></header>
-<main>
-<article class="product" data-slug="${escapeHtml(product.slug)}" data-price="${Number(product.price)}" data-stock="${Number(product.stock)}" data-updated="${escapeHtml(product.updated_at)}"><div class="visual">${imageMarkup}</div><div><div class="eyebrow">${escapeHtml(product.brand || 'ANLUV')} · ${escapeHtml((product.category || 'Producto').replaceAll('-', ' '))}</div><h1>${escapeHtml(product.name)}</h1>${product.summary ? '<p>' + escapeHtml(product.summary) + '</p>' : ''}<div class="price">${escapeHtml(money(product.price))}</div><div class="stock">${Number(product.stock) > 0 ? 'Disponible' : 'Agotado temporalmente'}</div><p>${escapeHtml(product.shipping || (/^(antivirus|licencias?|software)$/i.test(product.category) ? 'Entrega por coordinar' : product.type === 'digital' ? 'Entrega digital por coordinar' : 'Envío por coordinar'))}${product.warranty ? ` · Garantía: ${escapeHtml(product.warranty)}` : ''}</p><a class="button" href="${escapeHtml(orderLink)}">${available ? 'Pedir por WhatsApp' : 'Consultar disponibilidad'}</a><p><a href="../../producto.html?id=${encodeURIComponent(slug)}&amp;vista=completa">Ver opciones de carrito →</a></p>${details}</div></article></main>
-<script src="/assets/supabase-config.js"></script>
-<script src="/assets/public-offer.js"></script></body></html>`;
+  // The same storefront template serves both published URLs and newly added products.
+  const metadata = `<title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <link rel="canonical" id="canonical-producto" href="${escapeHtml(url)}">
+  <meta property="og:type" content="product"><meta property="og:site_name" content="ANLUV">
+  <meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:image" content="${escapeHtml(image)}"><meta property="og:url" content="${escapeHtml(url)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json" id="schema-producto">${JSON.stringify(jsonLd).replace(/</g,'\\u003c')}</script>
+  <script>window.staticProductIds=${published};</script>
+  `;
+  const rows = specs.map(([key,value]) => `<tr><th scope="row">${escapeHtml(key)}</th><td>${escapeHtml(value)}</td></tr>`).join('');
+  const html = template
+    .replace(/<title>[\s\S]*?(?=<link rel="icon")/, () => metadata)
+    .replace('<body class="pending">', () => `<body class="pending" data-slug="${escapeHtml(product.slug)}">`)
+    .replace('id="foto-principal" alt=""', () => `id="foto-principal" src="${escapeHtml(image)}" alt="${escapeHtml(product.image_alt || product.name)}"`)
+    .replace('id="ficha-badges">', () => 'id="ficha-badges">'+escapeHtml(product.brand))
+    .replace('id="ficha-nombre">', () => 'id="ficha-nombre">'+escapeHtml(product.name))
+    .replace('id="ficha-precio">', () => 'id="ficha-precio">'+escapeHtml(money(product.price)))
+    .replace('id="qty-stock" aria-live="polite">', () => 'id="qty-stock" aria-live="polite">'+(product.stock>0?'Disponible':'Agotado'))
+    .replace('id="ficha-resumen">', () => 'id="ficha-resumen">'+escapeHtml(product.summary))
+    .replace('id="specs-body">', () => 'id="specs-body">'+rows);
   const directory = join(outputDir, slug);
   await mkdir(directory, { recursive:true });
   await writeFile(join(directory, 'index.html'), html);
@@ -79,15 +83,14 @@ const homePath = join(process.cwd(), 'index.html');
 const home = await readFile(homePath, 'utf8');
 await writeFile(homePath, home.replace('<!-- digital-products -->', () => cards || '<p>Actualmente no hay licencias publicadas.</p>')
   .replace('</head>', () => '<script>window.staticProductIds=' + JSON.stringify(products.map(p => p.slug)).replace(/</g,'\\u003c') + ';</script></head>'));
-const legacyPath = join(process.cwd(), 'producto.html');
-const legacy = await readFile(legacyPath,'utf8');
-const published = JSON.stringify(products.map(p => p.slug)).replace(/</g,'\\u003c');
-await writeFile(legacyPath, legacy.replace('</head>', () => `<script>
+await writeFile(legacyPath, template.replace('</head>', () => `<script>
 window.staticProductIds = ${published};
 const query = new URLSearchParams(location.search);
 const slug = query.get('id');
-if (!query.has('vista') && !query.has('usd') && window.staticProductIds.includes(slug)) {
-  location.replace('/p/' + encodeURIComponent(slug) + '/' + location.hash);
+if (window.staticProductIds.includes(slug)) {
+  const target = new URL('/p/' + encodeURIComponent(slug) + '/', location.origin);
+  if (query.get('usd') === '1') target.searchParams.set('usd','1');
+  location.replace(target.href + location.hash);
 }
 </script></head>`));
 const urls = [

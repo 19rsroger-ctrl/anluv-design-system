@@ -16,17 +16,25 @@
   <link rel="icon" href="/assets/brand/favicon.svg?v=2">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
   <link rel="stylesheet" href="/assets/store.css?v=visual1">
+  <link rel="stylesheet" href="/assets/detail.css?v=1">
 </head>
-<body>
+<body class="pending">
   <a href="#contenido" class="skip-link">Saltar al contenido del producto</a>
 
   <!-- ============ Barra superior ============ -->
   <header class="topbar" data-od-id="topbar">
     <div class="wrap">
-      <a class="logo" href="index.html" data-od-id="logo" aria-label="ANLUV, volver al inicio"><img src="/assets/brand/logo-mark.svg?v=2" alt="" width="33" height="28">ANLUV</a>
+      <a class="logo" href="/#inicio" data-od-id="logo" aria-label="ANLUV, inicio"><img src="/assets/brand/logo-mark.svg?v=2" alt="" width="33" height="28">ANLUV</a>
+      <nav class="store-links" aria-label="Navegación global">
+        <a href="/#licencias">Licencias</a>
+        <a href="/#seleccion">Electrónicos</a>
+        <a href="/#catalogo">Catálogo</a>
+        <a href="/#ayuda">Ayuda</a>
+      </nav>
+
       <div class="searchbox-wrap searchbox" data-od-id="buscador-header">
         <svg class="s-lupa" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="search" placeholder="Busca otro producto…" aria-label="Buscar productos">
+        <input type="search" placeholder="Buscar licencias y productos" aria-label="Buscar productos">
         <div class="search-panel" aria-label="Sugerencias de búsqueda"><ul class="suggest-list"></ul></div>
       </div>
       <div class="topbar-actions">
@@ -39,29 +47,37 @@
     </div>
   </header>
 
+  <!-- Buscador móvil (debajo del topbar) -->
+  <div class="busca-movil wrap">
+    <div class="searchbox-wrap searchbox" data-od-id="buscador-movil">
+      <svg class="s-lupa" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" placeholder="Buscar licencias y productos" aria-label="Buscar productos">
+      <div class="search-panel" aria-label="Sugerencias de búsqueda"><ul class="suggest-list"></ul></div>
+      </div>
+  </div>
   <main class="ficha wrap" id="contenido" data-od-id="ficha">
     <nav class="miga" aria-label="Ruta de navegación">
-      <a href="index.html">Inicio</a><span>/</span>
-      <a href="index.html#catalogo">Catálogo</a><span>/</span>
+      <a href="/">Inicio</a><span>/</span>
+      <a href="/#catalogo">Catálogo</a><span>/</span>
       <span id="miga-nombre">Producto</span>
     </nav>
 
     <div class="ficha-grid">
-      <!-- Galería (60%) -->
+      <!-- Galería -->
       <div>
         <div class="galeria-principal" id="galeria-principal">
-          <img id="foto-principal" src="" alt="" fetchpriority="high">
+          <img id="foto-principal" alt="" fetchpriority="high">
           <model-viewer id="visor-3d" hidden camera-controls auto-rotate rotation-per-second="28deg" shadow-intensity="1" ar ar-modes="webxr scene-viewer quick-look" loading="lazy" reveal="auto"><button slot="ar-button" class="ar-button" type="button">Ver en tu espacio</button></model-viewer>
           <button class="viewer-toggle u-oculto" id="abrir-3d" type="button" aria-pressed="false">Ver producto en 3D</button>
-          <span class="galeria-contador" id="galeria-contador" aria-live="polite"></span>
+
           <button class="wish" type="button" id="ficha-wish" data-wish="" aria-label="Guardar en favoritos" aria-pressed="false" data-od-id="ficha-wish">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.4 12 21 12 21Z"/></svg>
           </button>
-          <span class="badge badge-gira" id="badge-gira">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
-            Vista 360° disponible en tienda
-          </span>
+          <button type="button" id="zoom" aria-label="Ampliar foto" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8m-4-4v8"/></svg>
+          </button>
         </div>
+        <dialog id="lightbox" aria-label="Foto ampliada"><button type="button" aria-label="Cerrar foto">×</button><img alt=""></dialog>
         <div class="thumbs" id="thumbs"></div>
       </div>
 
@@ -76,15 +92,8 @@
             <button type="button" data-moneda="USD">$</button>
           </div>
         </div>
-        <span class="ficha-precio-alt" id="ficha-precio-alt"></span>
-        <p class="ficha-precio-igv">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          Incluye IGV · comprobante formal · sin sorpresas al final
-        </p>
-        <p id="ficha-resumen" class="ficha-resumen"></p>
-
-        <div class="datos-clave" id="datos-clave"></div>
-
+        <div class="status"><span id="qty-stock" aria-live="polite"></span> · Incluye IGV</div>
+        <p id="license-info" hidden></p>
         <div class="campo">
           <label for="qty">Cantidad</label>
           <div class="qty-stepper">
@@ -92,89 +101,39 @@
             <input type="number" id="qty" min="1" value="1" inputmode="numeric" aria-label="Cantidad">
             <button type="button" id="qty-mas" aria-label="Añadir uno">+</button>
           </div>
-          <span class="qty-stock" id="qty-stock"></span>
+
         </div>
 
         <div class="ficha-acciones">
           <button class="btn btn-accent btn-block" type="button" id="ficha-comprar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7Z"/></svg>
             Comprar ahora
           </button>
-          <div class="fila2">
-            <button class="btn btn-primary" type="button" id="ficha-anadir">Añadir al carrito</button>
-            <a class="btn btn-wa" id="ficha-wa" target="_blank" rel="noopener">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2Z"/></svg>
-              Consultar
-            </a>
-          </div>
-          <button class="btn-compartir" type="button" id="ficha-compartir" data-od-id="btn-compartir">
+          <button class="btn" type="button" id="ficha-anadir">Añadir al carrito</button>
+          <a id="ficha-wa" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+          <button class="btn-compartir" type="button" id="ficha-compartir" aria-label="Compartir producto" title="Compartir" data-od-id="btn-compartir">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
             <span>Compartir</span>
           </button>
         </div>
-
+        <div id="datos-clave"></div>
+        <noscript>Activa JavaScript para comprobar el stock y comprar.</noscript>
       </div>
     </div>
 
-    <!-- Tabs -->
-    <div class="tabs" data-od-id="ficha-tabs">
-      <div class="tabs-nav" role="tablist" aria-label="Información del producto">
-        <button type="button" class="sel" data-tab="descripcion" role="tab" id="tab-descripcion" aria-selected="true" aria-controls="pane-descripcion">Descripción</button>
-        <button type="button" data-tab="specs" role="tab" id="tab-specs" aria-selected="false" aria-controls="pane-specs" tabindex="-1">Especificaciones</button>
-        <button type="button" data-tab="opiniones" role="tab" id="tab-opiniones" aria-selected="false" aria-controls="pane-opiniones" tabindex="-1">Opiniones</button>
-        <button type="button" data-tab="preguntas" role="tab" id="tab-preguntas" aria-selected="false" aria-controls="pane-preguntas" tabindex="-1">Preguntas</button>
-        <button type="button" data-tab="guia" role="tab" id="tab-guia" aria-selected="false" aria-controls="pane-guia" tabindex="-1">Guía de uso</button>
-      </div>
-
-      <div class="tabs-pane sel" data-pane="descripcion" id="pane-descripcion" role="tabpanel" aria-labelledby="tab-descripcion"></div>
-
-      <div class="tabs-pane" data-pane="specs" id="pane-specs" role="tabpanel" aria-labelledby="tab-specs">
+    <section class="more">
+      <h2 id="discover">Descubre el producto</h2>
+      <p id="ficha-resumen"></p>
+      <details id="technical"><summary>Especificaciones</summary>
         <table class="specs-tabla"><tbody id="specs-body"></tbody></table>
-      </div>
-
-      <div class="tabs-pane" data-pane="opiniones" id="pane-opiniones" role="tabpanel" aria-labelledby="tab-opiniones">
-        <div class="opiniones-vacias" data-od-id="opiniones-vacias">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z"/></svg>
-          <h4>Aquí no hay reseñas inventadas</h4>
-          <p>Este espacio se llena solo con opiniones de clientes que compraron de verdad y lo confirmamos con su pedido. Si tú ya compraste este producto, la primera reseña puede ser la tuya.</p>
-        </div>
-        <form class="form-resena" id="form-resena" data-od-id="form-resena">
-          <h4 class="titulo-form">¿Ya lo compraste? Deja tu opinión</h4>
-          <div class="campo">
-            <label id="estrellas-label">Tu valoración</label>
-            <div class="estrellas" id="estrellas" role="radiogroup" aria-labelledby="estrellas-label"></div>
-          </div>
-          <div class="campo">
-            <label for="resena-texto">Tu experiencia (opcional)</label>
-            <input type="text" id="resena-texto" placeholder="¿Cómo te fue con el producto y con la atención?" maxlength="240">
-          </div>
-          <p class="nota-menor">Verificamos tu compra con tu DNI o número de pedido antes de publicar. Sin compra verificada, la reseña no sale.</p>
-          <button class="btn btn-primary u-auto-inicio" type="submit">Enviar opinión</button>
-        </form>
-      </div>
-
-      <div class="tabs-pane" data-pane="preguntas" id="pane-preguntas" role="tabpanel" aria-labelledby="tab-preguntas">
-        <div class="preguntas-lista" id="preguntas-lista"></div>
-        <form class="form-resena" id="form-pregunta" data-od-id="form-pregunta">
-          <h4 class="titulo-form">Pregunta lo que necesites</h4>
-          <div class="campo">
-            <label for="pregunta-texto">Tu pregunta</label>
-            <input type="text" id="pregunta-texto" placeholder="Ej.: ¿sirve para editar video en 1080p?" maxlength="200" required>
-          </div>
-          <button class="btn btn-primary u-auto-inicio" type="submit">Publicar pregunta</button>
-          <p class="nota-menor">Cualquier visitante puede preguntar. Respondemos con claridad, sin tecnicismos innecesarios.</p>
-        </form>
-      </div>
-
-      <div class="tabs-pane" data-pane="guia" id="pane-guia" role="tabpanel" aria-labelledby="tab-guia"></div>
-    </div>
+      </details>
+      <details><summary>Preguntas frecuentes</summary><div id="faq"></div></details>
+    </section>
 
     <!-- Cross-sell: el guía muestra el siguiente paso -->
     <section class="relacionados" id="relacionados" data-od-id="relacionados" aria-labelledby="rel-titulo">
       <div class="relacionados-head">
         <div>
           <h2 id="rel-titulo">También te puede servir</h2>
-          <p>Si este no es exactamente lo que buscas, aquí hay opciones del mismo mundo. Y si ninguna encaja, escríbenos: te orientamos aunque no compres aquí.</p>
         </div>
       </div>
       <div class="relacionados-grid" id="relacionados-grid"></div>
@@ -188,10 +147,8 @@
       <span class="nombre-m" id="cta-movil-nombre"></span>
     </div>
     <button class="btn btn-accent" type="button" id="cta-movil-comprar">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7Z"/></svg>
-      Comprar
+      Comprar ahora
     </button>
-    <button class="btn btn-primary" type="button" id="cta-movil-anadir">Añadir</button>
   </div>
 
   <!-- ============ Overlay + Carrito pop-up ============ -->
@@ -247,7 +204,7 @@
       </div>
     </div>
     <div class="qb-body qb-screen" data-paso="2">
-      <p class="qb-intro">Transfiere o yapea el total y envíanos tu comprobante. En cuanto lo recibamos, preparamos tu pedido y emitimos tu comprobante SUNAT.</p>
+      <p class="qb-intro">Antes de pagar, confirma con ANLUV el costo de entrega si corresponde. Luego envíanos tu comprobante. En cuanto lo recibamos, preparamos tu pedido y emitimos tu comprobante SUNAT.</p>
       <div class="copiables">
         <div class="copiable">
           <div><span class="c-label">Plin / Yape</span><div class="c-valor">+51 906 186 548</div></div>
@@ -266,13 +223,6 @@
           <button class="copiar-btn" type="button" data-copiar="8983497563772"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
         </div>
       </div>
-      <div class="qr-caja">
-        <svg viewBox="0 0 128 128" fill="none" stroke="currentColor" stroke-width="2" aria-label="Código QR de pago">
-          <rect x="8" y="8" width="34" height="34" rx="4"/><rect x="86" y="8" width="34" height="34" rx="4"/><rect x="8" y="86" width="34" height="34" rx="4"/>
-          <path d="M58 8v20m0 8v12m28 16h20m-20 12h12m-40-4v16m12-16v28m-24-44h12m8 24h8m-8 12h20"/>
-        </svg>
-        <p>Escanea con tu app de banca o billetera. El QR real lo sube ANLUV desde su panel.</p>
-      </div>
       <button class="btn btn-wa btn-block" type="button" id="qb-confirmar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2Z"/></svg>
         Confirmar compra por WhatsApp
@@ -285,10 +235,10 @@
   </aside>
 
 
-  <script src="assets/supabase-config.js"></script>
-  <script src="assets/data.js"></script>
-  <script src="assets/catalogo-supabase.js?v=dec15"></script>
-  <script src="assets/app.js?v=visual1"></script>
+  <script src="/assets/supabase-config.js"></script>
+  <script src="/assets/data.js"></script>
+  <script src="/assets/catalogo-supabase.js?v=detail2"></script>
+  <script src="/assets/app.js?v=visual1"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {
       const $ = (s, c) => (c || document).querySelector(s);
@@ -296,23 +246,33 @@
 
       /* — Producto actual — */
       const params = new URLSearchParams(location.search);
-      const id = params.get('id');
+      const id = document.body.dataset.slug || params.get('id');
       const p = PRODUCTOS.find(x => x.id === id);
       if (!p) {
+        $('#cta-movil').remove();
+        if (!window.ANLUV_CATEGORY_NAMES && document.body.dataset.slug) {
+          $('.status').textContent = 'No se pudo verificar el stock. Recarga la página para comprar.';
+          return;
+        }
+        $('#schema-producto').textContent = '{}';
+        document.head.insertAdjacentHTML('beforeend','<meta name="robots" content="noindex">');
         $('#contenido').innerHTML = '<p>Producto no disponible. <a href="/#catalogo">Volver al catálogo</a></p>';
         return;
       }
-      const c = CONDICIONES[p.condicion];
-      const esDigital = p.tipo === 'digital';
+      const c = CONDICIONES[p.condicion] || {nombre:p.condicion || ''};
+      const license = x => x.tipo === 'digital' || /^(licencias?|antivirus|software)$/i.test(x.cat);
+      const isLicense = license(p);
+      const duration = isLicense && p.nombre.match(/\d+\s*(?:años?|meses|mes|días?)\b/i);
+      const clean = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
       const seoTitle = p.seoTitle || (p.nombre + ' | Compra en ANLUV Lima');
-      const seoDescription = p.seoDescription || p.resumen;
+      const seoDescription = p.seoDescription || p.resumen || 'Compra '+p.nombre+' en ANLUV.';
       const canonicalUrl = window.staticProductIds?.includes(p.id)
         ? new URL('/p/' + encodeURIComponent(p.id) + '/', location.href).href
-        : new URL('producto.html?id=' + encodeURIComponent(p.id), location.href).href;
+        : new URL('/producto.html?id=' + encodeURIComponent(p.id), location.href).href;
       document.title = seoTitle;
       $('#canonical-producto').href = canonicalUrl;
-      $('#miga-nombre').textContent = p.nombre.split('·')[0].trim();
+      $('#miga-nombre').textContent = window.ANLUV_CATEGORY_NAMES?.[p.cat] || p.cat.replaceAll('-', ' ');
 
       /* Favorito: hidratar id del producto y restaurar estado guardado */
       const wishBtn = $('#ficha-wish');
@@ -324,7 +284,7 @@
       $('#ficha-resumen').textContent = p.resumen;
 
       /* SEO social — OG + Twitter + Schema.org se hidratan por producto (brief §7) */
-      const abs = rel => new URL(rel, location.href).href;
+      const abs = rel => new URL(rel, location.origin).href;
       const pageUrl = canonicalUrl;
       const imgUrl = abs(p.img || 'assets/hero-oceano.jpg');
       const descMeta = document.querySelector('meta[name="description"]');
@@ -361,22 +321,24 @@
       if (p.specs && Object.keys(p.specs).length) ld.additionalProperty = Object.entries(p.specs).map(([name, value]) => ({ '@type': 'PropertyValue', name, value }));
       $('#schema-producto').textContent = JSON.stringify(ld, null, 2);
 
-      /* Badges */
-      $('#ficha-badges').innerHTML =
-        '<span class="badge ' + (esDigital ? 'badge-digital' : 'badge-flash') + '">' +
-          (esDigital
-            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7Z"/></svg>Digital · entrega inmediata'
-            : c.nombre + ' · ' + c.detalle) +
-        '</span>' +
-        '<span class="badge badge-neutro">' + p.envio + '</span>';
+      $('#ficha-badges').textContent = [p.marca, isLicense ? 'Licencia' : c.nombre].filter(Boolean).join(' · ');
+      if (isLicense) {
+        const features = Object.entries(p.specs).filter(([k])=>/vigencia|duraci|dispositivos|compatib|sistema operativo/i.test(k));
+        if (duration && !features.some(([k])=>/vigencia|duraci/i.test(k))) features.unshift(['Duración',duration[0]]);
+        $('#license-info').hidden = !features.length;
+        $('#license-info').textContent = features.map(([k,v])=>k+' · '+v).join('   /   ');
+        $('#ficha-comprar').textContent = $('#cta-movil-comprar').textContent = 'Comprar licencia';
+        $('#ficha-wa').textContent = '¿Es compatible con mi equipo?';
+        $('#discover').textContent = 'Sobre la licencia';
+      }
 
       /* Galería */
       const principal = $('#galeria-principal');
       const foto = $('#foto-principal');
       const visor3d = $('#visor-3d');
       const abrir3d = $('#abrir-3d');
-      $('#badge-gira').remove();
-      if (esDigital && !p.img) {
+
+      if (!p.img) {
         principal.classList.add('digital-art');
         foto.remove();
 
@@ -387,7 +349,18 @@
         principal.appendChild(logo);
         $('#thumbs').classList.add('u-oculto');
       } else {
-        foto.src = p.img;
+        foto.src = new URL(p.img,location.origin).href;
+        const lightbox = $('#lightbox');
+        const zoom = $('#zoom');
+        zoom.hidden = false;
+        zoom.onclick = foto.onclick = () => {
+          const image = $('img',lightbox);
+          image.src = foto.src;
+          image.alt = foto.alt;
+          lightbox.showModal();
+        };
+        lightbox.onclick = () => lightbox.close();
+        foto.onerror = () => { foto.onerror=null; zoom.hidden=true; foto.onclick=null; foto.src='/assets/brand/logo-mark.svg'; };
         foto.alt = p.imageAlt || p.nombre;
         if (p.model3d) {
           import('https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js');
@@ -399,7 +372,7 @@
           abrir3d.addEventListener('click', () => {
             const showing3d = visor3d.hidden;
             visor3d.hidden = !showing3d;
-            foto.hidden = showing3d;
+            foto.hidden = zoom.hidden = showing3d;
             abrir3d.textContent = showing3d ? 'Volver a las fotos' : 'Ver producto en 3D';
             abrir3d.setAttribute('aria-pressed', String(showing3d));
           });
@@ -409,39 +382,38 @@
 
       /* Precio + moneda (la ficha abre en USD si viene con ?usd=1) */
       if (params.get('usd') === '1') Anluv.setMoneda('USD');
-      const fmtAlt = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       function pintarPrecio() {
         $('#ficha-precio').textContent = Anluv.precio(p.precio);
-        $('#ficha-precio-alt').textContent = Anluv.moneda === 'USD'
-          ? 'Equivale a S/ ' + fmtAlt.format(p.precio)
-          : 'Equivale a $ ' + fmtAlt.format(p.precio / ANLUV.tipoCambio);
       }
       pintarPrecio();
       document.addEventListener('anluv:moneda', pintarPrecio);
 
       /* Datos clave */
-      const datos = [
-        { icono: '<path d="M20 7h-9m9 10h-9m-4-5H2m5-5H2m14 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-9 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>', b: 'Stock: ' + p.stock + ' disponibles', s: p.stock ? 'Disponible' : 'Agotado' },
-        { icono: '<path d="M10 17h4V5H2v12h3m10 0h2v-5l4-4h-6"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>', b: 'Entrega', s: p.envio },
-        { icono: '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>', b: 'Garantía', s: p.warranty || 'Consultar condiciones' },
-        { icono: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', b: 'Paga como prefieras', s: 'Transferencia · Plin/Yape · al recibir' },
-      ];
-      $('#datos-clave').innerHTML = datos.map(d =>
-        '<div class="dato-clave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d.icono + '</svg><div><b>' + d.b + '</b><span>' + String(d.s).replaceAll('&','&amp;').replaceAll('<','&lt;') + '</span></div></div>').join('');
+      const payment = 'Yape, Plin o transferencia';
+      const delivery = isLicense && p.envio === 'Envío por coordinar' ? 'Entrega por coordinar' : p.envio;
+      const datos = [['Entrega',delivery],['Garantía',p.warranty || 'Consultar condiciones'],['Pago',payment]];
+      $('#datos-clave').innerHTML = datos.map(([key,value]) =>
+        '<div><strong>'+key+'</strong><span>'+clean(value)+'</span></div>').join('');
 
       /* Cantidad — stepper − / + con stock visible */
       const qty = $('#qty');
       qty.max = p.stock;
       if (p.stock <= 0) {
         for (const button of [qty, $('#qty-menos'), $('#qty-mas'), $('#ficha-comprar'),
-          $('#ficha-anadir'), $('#cta-movil-comprar'), $('#cta-movil-anadir')]) {
+          $('#ficha-anadir'), $('#cta-movil-comprar')]) {
           button.disabled = true;
         }
         $('#ficha-comprar').textContent = 'Agotado';
         $('#cta-movil-comprar').textContent = 'Agotado';
       }
-      $('#qty-stock').textContent = 'Máximo ' + p.stock + ' unidades disponibles';
-      const qtyValida = () => Math.max(1, Math.min(+qty.value || 1, p.stock));
+      $('#qty-stock').textContent = p.stock > 0 ? p.stock + (p.stock === 1 ? ' unidad disponible' : ' unidades disponibles') : 'Agotado';
+      if (p.stock <= 1) qty.closest('.campo').hidden = true;
+      if (p.stock <= 0) {
+        $('#qty-stock').classList.add('sold');
+        $('#ficha-wa').textContent = 'Consultar disponibilidad';
+        $('#ficha-anadir').hidden = true;
+      }
+      const qtyValida = () => Math.max(1, Math.min(Math.floor(+qty.value) || 1, p.stock));
       function setQty(n) { qty.value = Math.max(1, Math.min(n, p.stock)); }
       $('#qty-menos').addEventListener('click', () => setQty(qtyValida() - 1));
       $('#qty-mas').addEventListener('click', () => setQty(qtyValida() + 1));
@@ -452,9 +424,9 @@
       /* Compartir: navigator.share si existe (móvil), si no, copiar enlace con feedback */
       $('#ficha-compartir').addEventListener('click', async () => {
         const btn = $('#ficha-compartir'), label = btn.querySelector('span');
-        const url = location.href, titulo = p.nombre + ' — ANLUV';
+        const url = canonicalUrl, titulo = p.nombre + ' — ANLUV';
         const texto = p.nombre + ' · ' + Anluv.precio(p.precio) + ' en ANLUV, tu orilla segura en el mar digital.';
-        const ok = () => { btn.classList.add('ok'); label.textContent = 'Enlace copiado'; setTimeout(() => { btn.classList.remove('ok'); label.textContent = 'Compartir'; }, 2200); };
+        const ok = () => { Anluv.toast('Enlace copiado'); btn.classList.add('ok'); label.textContent = 'Enlace copiado'; setTimeout(() => { btn.classList.remove('ok'); label.textContent = 'Compartir'; }, 2200); };
         if (navigator.share) {
           try { await navigator.share({ title: titulo, text: texto, url }); } catch (e) { /* usuario canceló: sin feedback */ }
         } else {
@@ -465,100 +437,28 @@
           }
         }
       });
-      $('#ficha-wa').href = Anluv.waLink('Hola ANLUV, me interesa «' + p.nombre + '» (' + Anluv.precio(p.precio) + '). ¿Me ayudan con una consulta?');
-
-      /* Tabs — patrón APG: aria-selected, roving tabindex, flechas */
-      const tabBtns = $$('.tabs-nav button');
-      function selTab(btn, focus) {
-        tabBtns.forEach(x => {
-          const on = x === btn;
-          x.classList.toggle('sel', on);
-          x.setAttribute('aria-selected', on);
-          x.tabIndex = on ? 0 : -1;
-        });
-        $$('.tabs-pane').forEach(pn => pn.classList.toggle('sel', pn.dataset.pane === btn.dataset.tab));
-        if (focus) btn.focus();
+      const question = p.stock <= 0 ? '¿Cuándo volverá a estar disponible?' : isLicense
+        ? '¿Me ayudan a verificar la compatibilidad y cómo se activa?' : '¿Me ayudan con una consulta?';
+      $('#ficha-wa').href = Anluv.waLink('Hola ANLUV, me interesa '+p.nombre+'. '+question+' '+canonicalUrl);
+      const specs = Object.entries(p.specs);
+      if (p.model) specs.push(['Modelo',p.model]);
+      if (p.sku) specs.push(['SKU',p.sku]);
+      if (p.marca && p.marca !== 'ANLUV') specs.push(['Marca',p.marca]);
+      if (isLicense && !specs.some(([k])=>/duraci|vigencia/i.test(k))) {
+        if (duration) specs.push(['Duración',duration[0]]);
       }
-      tabBtns.forEach((b, i) => {
-        b.addEventListener('click', () => selTab(b));
-        b.addEventListener('keydown', e => {
-          let n = null;
-          if (e.key === 'ArrowRight') n = (i + 1) % tabBtns.length;
-          else if (e.key === 'ArrowLeft') n = (i - 1 + tabBtns.length) % tabBtns.length;
-          else if (e.key === 'Home') n = 0;
-          else if (e.key === 'End') n = tabBtns.length - 1;
-          if (n !== null) { e.preventDefault(); selTab(tabBtns[n], true); }
-        });
-      });
-
-      /* Descripción */
-      $('#pane-descripcion').innerHTML =
-        '<p>' + p.resumen + '</p>' +
-        '<p>En ANLUV revisamos cada equipo antes de entregarlo y te lo explicamos sin tecnicismos: qué hace bien, para quién es y para quién no. Si buscas algo distinto, escríbenos y te orientamos aunque no compres aquí.</p>' +
-        '<p>Todo precio publicado incluye IGV y comprobante formal. Sin sorpresas al final, como debe ser.</p>';
-
-      /* Specs */
-      $('#specs-body').innerHTML = Object.entries(p.specs).map(([k, v]) =>
-        '<tr><th scope="row">' + k + '</th><td>' + v + '</td></tr>').join('') +
-        '<tr><th scope="row">Condición</th><td>' + (esDigital ? 'Licencia original nueva' : c.nombre + ' — ' + c.detalle) + '</td></tr>';
-
-      /* Guía de uso */
-      $('#pane-guia').innerHTML =
-        '<p>Cuando recibes tu producto, no te dejamos solo con la caja:</p>' +
-        '<p>1) Te ayudamos con la puesta en marcha por WhatsApp, paso a paso y en tu idioma.<br>' +
-        '2) Si es una licencia, la activamos contigo en línea y verificamos que todo quede funcionando.<br>' +
-        '3) Guardamos tu comprobante y tu garantía: si algo pasa, escribes y respondemos.</p>';
-
-      /* Opiniones — estrellas interactivas con hint, sin reseñas falsas */
-      let nota = 0;
-      const est = $('#estrellas');
-      const NOTAS = ['', 'Mala', 'Regular', 'Buena', 'Muy buena', 'Excelente'];
-      est.innerHTML = [1, 2, 3, 4, 5].map(n =>
-        '<button type="button" data-n="' + n + '" role="radio" aria-checked="false" aria-label="' + n + ' de 5 estrellas"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1Z"/></svg></button>').join('') +
-        '<span class="estrellas-hint" id="estrellas-hint">Toca las estrellas</span>';
-      const hint = $('#estrellas-hint');
-      $$('button', est).forEach(b => b.addEventListener('click', () => {
-        nota = +b.dataset.n;
-        $$('button', est).forEach(x => {
-          x.classList.toggle('on', +x.dataset.n <= nota);
-          x.setAttribute('aria-checked', +x.dataset.n === nota);
-        });
-        hint.textContent = NOTAS[nota];
-      }));
-      $('#form-resena').addEventListener('submit', e => {
-        e.preventDefault();
-        if (!nota) { Anluv.toast('Elige de 1 a 5 estrellas para tu valoración'); return; }
-        e.target.reset();
-        nota = 0;
-        $$('button', est).forEach(x => x.classList.remove('on'));
-        hint.textContent = 'Toca las estrellas';
-        Anluv.toast('Gracias. Verificaremos tu compra antes de publicar tu opinión.');
-      });
-
-      /* Preguntas — se guardan en localStorage por producto */
-      const key = 'anluv:preguntas:' + p.id;
-      const cargar = () => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) { return []; } };
-      function pintarPreguntas() {
-        const lista = cargar();
-        $('#preguntas-lista').innerHTML = lista.length
-          ? lista.map(q =>
-            '<div class="pregunta"><span class="pq-autor">Visitante <span class="pq-fecha">' + q.fecha + '</span></span><p>' + q.texto + '</p>' +
-            (q.resp ? '<div class="pq-resp"><b>ANLUV:</b> ' + q.resp + '</div>' : '<div class="pq-resp pq-resp-pend"><b>ANLUV:</b> Te respondemos en menos de un día hábil.</div>') +
-            '</div>').join('')
-          : '<p class="nota-menor">Todavía no hay preguntas sobre este producto. La primera puede ser la tuya: respondemos todo, sin importar si la duda parece básica.</p>';
-      }
-      pintarPreguntas();
-      $('#form-pregunta').addEventListener('submit', e => {
-        e.preventDefault();
-        const texto = $('#pregunta-texto').value.trim();
-        if (!texto) return;
-        const lista = cargar();
-        lista.unshift({ texto, fecha: new Date().toLocaleDateString('es-PE') });
-        localStorage.setItem(key, JSON.stringify(lista.slice(0, 10)));
-        $('#pregunta-texto').value = '';
-        pintarPreguntas();
-        Anluv.toast('Pregunta publicada. Te avisamos cuando la respondamos.');
-      });
+      if (!isLicense && c.nombre) specs.push(['Condición',c.nombre]);
+      $('#technical').hidden = !specs.length;
+      $('#specs-body').innerHTML = specs.map(([k,v]) =>
+        '<tr><th scope="row">'+clean(k)+'</th><td>'+clean(v)+'</td></tr>').join('');
+      $('#discover').hidden = !p.resumen;
+      $('#ficha-resumen').hidden = !p.resumen;
+      const faq = [
+        ['¿Cómo lo recibo?',delivery+'. Confirma los plazos y cualquier costo adicional antes de pagar.'],
+        ['¿Cómo puedo pagar?',payment+'. Elige el comprobante durante la compra.']
+      ];
+      if (isLicense) faq.unshift(['¿Cómo compruebo la compatibilidad?', 'Envíanos por WhatsApp el sistema operativo, la versión y cuántos equipos quieres proteger antes de comprar.']);
+      $('#faq').innerHTML = faq.map(([q,a])=>'<strong>'+q+'</strong><p>'+clean(a)+'</p>').join('');
 
       /* Búsqueda desde esta página → volver al catálogo */
       document.addEventListener('anluv:buscar', e => {
@@ -571,52 +471,38 @@
         AnluvQuickBuy(AnluvCart.items.slice());
       });
 
-      /* — Galería: contador de posición — */
-      const contador = $('#galeria-contador');
-      function actualizarContador(i, total) {
-        if (!contador) return;
-        contador.textContent = total > 1 ? (i + 1) + ' / ' + total : '';
-        contador.classList.toggle('u-oculto', total <= 1);
-      }
-
       /* — Cross-sell: relacionados del mismo mundo — */
-      const relacionados = PRODUCTOS.filter(x =>
-        x.id !== p.id && (x.cat === p.cat || x.tipo === p.tipo)
-      ).slice(0, 4);
+      const groups = [/laptop|macbook|mochila|cooler|camara|mouse|teclado|antivirus|limpieza/, /auricular|audio|parlante|microfono/, /cargador|bateria|cable-de-carga/];
+      const group = groups.find(pattern => pattern.test(p.cat+' '+p.id));
+      const relacionados = PRODUCTOS.filter(x => x.stock > 0 && x.id !== p.id &&
+        (x.cat === p.cat || (isLicense ? license(x) || /cubierta-de-plastico-para-la-camara|antirrobo/.test(x.id) : group?.test(x.cat+' '+x.id))))
+        .sort((a,b)=>Number(b.cat === p.cat)-Number(a.cat === p.cat)).slice(0,4);
       const gridRel = $('#relacionados-grid');
       if (!relacionados.length) {
         $('#relacionados').style.display = 'none';
       } else {
         gridRel.innerHTML = relacionados.map(r => {
-          const rc = CONDICIONES[r.condicion];
-          const badge = r.tipo === 'digital' ? 'Digital' : rc.nombre;
-          return '<a class="rel-card" href="producto.html?id=' + r.id + '" data-od-id="rel-' + r.id + '">' +
-            '<div class="rel-card-img"><img src="' + r.img + '" alt="' + r.nombre + '" loading="lazy"></div>' +
-            '<div class="rel-card-body">' +
-              '<span class="rel-card-badge">' + badge + '</span>' +
-              '<span class="rel-card-nombre">' + r.nombre + '</span>' +
-              '<span class="rel-card-precio">' + Anluv.precioDual(r.precio) + '</span>' +
-            '</div></a>';
+          const key = encodeURIComponent(r.id);
+          const href = window.staticProductIds?.includes(r.id) ? '/p/'+key+'/' : '/producto.html?id='+key;
+          return '<a class="rel-card" href="'+href+'">' +
+            '<div class="rel-card-img"><img src="'+clean(r.img || '/assets/brand/logo-mark.svg')+'" alt="" loading="lazy"></div>' +
+            '<div class="rel-card-body"><span class="rel-card-nombre">'+clean(r.nombre)+'</span>' +
+            '<span class="rel-card-precio">'+Anluv.precio(r.precio)+'</span></div></a>';
         }).join('');
       }
 
       /* — Barra CTA móvil sticky — */
-      const ctaMovil = $('#cta-movil');
+
       function pintarCtaMovil() {
-        $('#cta-movil-precio').textContent = Anluv.precio(p.precio);
-        $('#cta-movil-nombre').textContent = p.nombre.split('·')[0].trim();
+        $('#cta-movil-precio').textContent = Anluv.precio(p.precio * (p.stock > 0 ? qtyValida() : 1));
+        $('#cta-movil-nombre').textContent = qtyValida() > 1 ? qtyValida() + ' unidades' : p.nombre;
       }
       pintarCtaMovil();
       document.addEventListener('anluv:moneda', pintarCtaMovil);
       $('#cta-movil-comprar').addEventListener('click', () => AnluvQuickBuy([{ id: p.id, qty: qtyValida() }]));
-      $('#cta-movil-anadir').addEventListener('click', () => AnluvCart.add(p.id, qtyValida()));
-
-      /* Contador de galería al cambiar miniatura */
-      if (!esDigital) {
-        actualizarContador(0, 1);
-      } else {
-        contador.classList.add('u-oculto');
-      }
+      qty.addEventListener('input', pintarCtaMovil);
+      $$('.qty-stepper button').forEach(b => b.addEventListener('click', pintarCtaMovil));
+      document.body.classList.remove('pending');
     })());
   </script>
 </body>

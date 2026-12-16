@@ -13,7 +13,7 @@ window.AnluvCatalogReady = (async function () {
   }
   const [data, categoryRows] = await Promise.all([
     read('products?select=*&active=eq.true&order=created_at.desc')
-      .catch(() => fetch('assets/catalog-snapshot.json').then(r => r.json()).catch(() => null)),
+      .catch(() => fetch('/assets/catalog-snapshot.json').then(r => r.json()).catch(() => null)),
     read('categories?select=slug,name').catch(() => [])
   ]);
   if (!data) return;

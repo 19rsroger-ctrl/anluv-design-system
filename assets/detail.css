@@ -1,0 +1,78 @@
+:root:not([data-theme=dark]){--bg:#faf9f5;--fg:#182a26;--accent:#096655;--border:#dee1da;--surface-2:#efefea}
+.wrap{width:min(1210px,90%)}
+.topbar .searchbox input,.busca-movil .searchbox input{background:var(--surface);border:1px solid var(--border)}
+body .ficha [hidden]{display:none!important}
+.pending :is(.cta-movil,.ficha-acciones,.ficha-info .campo,.relacionados,.wish){display:none}
+.ficha{padding-bottom:70px}
+.ficha-grid{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:6%}
+.ficha-grid>*{min-width:0}
+.galeria-principal{background:white;border:1px solid var(--border);border-radius:22px;aspect-ratio:1;max-height:72svh;width:100%}
+#foto-principal{padding:6%;cursor:zoom-in}
+#zoom,#lightbox button,.ficha .wish{position:absolute;background:white;color:#16392f;border:1px solid #dce3de;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+#zoom{bottom:14px;right:14px}
+#lightbox{margin:auto;border:0;border-radius:18px;max-width:95vw;max-height:94dvh;background:white}
+#lightbox::backdrop{background:#031712bd}
+#lightbox img{width:min(90vw,1050px);height:88dvh;object-fit:contain;cursor:zoom-out}
+#lightbox button{right:10px;top:10px;font-size:24px}
+.ficha-info{position:static;gap:14px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.ficha-badges{color:var(--accent);text-transform:uppercase;letter-spacing:.1em;font-size:12px;font-weight:650}
+.ficha-info h1,.more h2,.relacionados h2{font:400 clamp(32px,3.15vw,46px)/1.06 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+.ficha-precio{align-items:center}
+.ficha-precio .precio{font-size:30px;color:var(--fg)}
+.status{font-size:14px;color:var(--muted);margin-top:-8px}
+#qty-stock{color:var(--accent);font-weight:600}
+#qty-stock.sold{color:var(--fg)}
+#license-info{font-size:15px;font-weight:550}
+.ficha-info .campo{display:flex;align-items:center;gap:20px}
+.ficha-info .campo label{margin:0}
+.ficha-acciones{grid-template-columns:1fr auto;align-items:center;gap:6px 10px}
+.ficha-acciones .btn{grid-column:1/-1;min-height:48px;width:100%;border-radius:12px}
+#ficha-comprar,#cta-movil-comprar{background:#095b4e;color:white;border-radius:12px}
+#ficha-comprar:hover,#cta-movil-comprar:hover{background:#06473d}
+#ficha-anadir{background:transparent;color:var(--accent);border:1px solid currentColor}
+#ficha-anadir:hover{background:var(--surface-2)}
+#ficha-wa{color:var(--accent);font-size:14px;font-weight:550;text-decoration:underline;text-underline-offset:4px;display:flex;align-items:center;min-height:44px}
+#ficha-compartir{padding:0;width:44px;height:44px;justify-content:center;border:0}
+#ficha-compartir svg{width:19px;height:19px}
+#ficha-compartir span{display:none}
+#datos-clave>div{display:grid;grid-template-columns:1fr 2fr;gap:12px;padding:12px 0;border-top:1px solid var(--border);font-size:14px}
+#datos-clave span{color:var(--muted);text-align:right}
+.more{margin-top:42px}
+.more h2,.relacionados h2{font-size:32px;margin-bottom:14px}
+.more p{white-space:pre-line;max-width:76ch;line-height:1.6;margin-bottom:18px;overflow-wrap:anywhere}
+.more details{border-top:1px solid var(--border)}
+.more details:last-child{border-bottom:1px solid var(--border)}
+.more summary{cursor:pointer;font-size:18px;font-weight:550;padding:21px 0;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary:after{content:'+';float:right;color:var(--accent)}
+.more details[open] summary:after{content:'−'}
+.rel-card-img{background:white;padding:10px}
+.rel-card-img img{object-fit:contain}
+.rel-card{border:1px solid var(--border);box-shadow:none}
+.rel-card-precio{color:var(--fg)}
+.cta-movil-precio .precio-m{color:var(--fg)}
+body:has(#lightbox[open]){overflow:hidden}
+@media(max-width:900px){
+  .ficha-grid{grid-template-columns:minmax(0,1fr);gap:22px}
+  .galeria-principal{height:clamp(220px,36svh,420px);aspect-ratio:auto}
+  .ficha-info{gap:12px}
+}
+@media(max-width:720px){
+  .ficha{padding:14px 0 calc(98px + env(safe-area-inset-bottom))}
+  .miga{font-size:12px;margin-bottom:14px;flex-wrap:wrap}
+  .ficha-info h1{font-size:clamp(27px,7.4vw,34px)}
+  .ficha-precio .precio{font-size:26px}
+  .ficha-acciones #ficha-comprar{display:none}
+  .cta-movil .btn{min-height:46px;padding:10px 14px}
+  .more{margin-top:22px}
+  .more h2,.relacionados h2{font-size:26px}
+}
+.cta-movil{z-index:65}
+.pending .more{display:block}
+.pending .more :is(details:last-child,#discover),.pending .more:has(#ficha-resumen:empty):has(#specs-body:empty){display:none}
+.ficha-info .moneda-toggle button.sel{background:var(--accent);color:var(--bg)}
+@media(max-width:720px){
+  .galeria-principal{height:clamp(192px,30svh,310px)}
+  .ficha-grid{gap:16px}
+  .ficha-info{gap:10px}
+}
