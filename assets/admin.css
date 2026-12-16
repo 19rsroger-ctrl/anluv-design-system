@@ -190,3 +190,8 @@ td button {min-height:40px}
   .row-actions a::before {display:none}
   .row-actions a {width:36px;justify-content:center}
 }
+#activity-report summary {font-size:1.08rem;font-weight:700;cursor:pointer}
+#activity-report label {max-width:260px;margin-top:18px}
+#activity-results {display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:16px}
+#activity-report td:first-child {min-width:140px;white-space:normal}
+#activity-report th {white-space:nowrap}

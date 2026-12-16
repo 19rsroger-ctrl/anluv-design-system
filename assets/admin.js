@@ -71,7 +71,7 @@
   function showActivation(isRecovery) { $('#login-card').classList.add('hidden'); $('#activate-card').classList.remove('hidden'); if (isRecovery) { $('#activate-card h2').textContent='Crea tu nueva contraseña'; $('#activate-card .muted').textContent='Elige una contraseña nueva y segura para recuperar el acceso al panel.'; } }
   async function loadCategories(){const {data,error}=await db.from('categories').select('slug,name').order('name');if(error)return status('#category-status','Ejecuta primero la migración de categorías.',true);categories=data||[];
     $('#categories-list').innerHTML = categories.map(c => '<span>' + esc(c.name) + '</span>').join('');
-    $('#category-list').innerHTML=categories.map(c=>'<option value="'+esc(c.name)+'">').join('');}
+    $('#category-list').innerHTML=[...new Set(['Licencias','Laptops','Celulares',...categories.map(c=>c.name)])].map(name=>'<option value="'+esc(name)+'">').join('');}
   async function ensureCategory(value){const name=(value||'').trim();if(!name)throw new Error('Indica una categoría.');const slug=slugify(name);const {error}=await db.from('categories').upsert({slug,name},{onConflict:'slug'});if(error)throw error;return slug;}
   function filterInventory() {
     const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -188,7 +188,51 @@
       stage ? 'Sin pedidos en este estado.' : 'Aún no hay pedidos registrados.';
   }
   $('#order-filter').onchange = filterOrders;
-  $('#refresh-orders').onclick = loadOrders;
+  async function loadActivity() {
+    const output = $('#activity-results');
+    output.textContent = 'Cargando actividad…';
+    const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima'}).format(new Date());
+    const shift = n=>new Date(Date.parse(today)+86400000*n).toISOString().slice(0,10);
+    const days = Number($('#activity-days').value);
+    const start = shift(1-days);
+    const [{data:events,error},{data:registered,error:failed}] = await Promise.all([
+      db.from('store_activity').select('action,item,hits').gte('day',start).order('day',{ascending:false}),
+      db.from('sales').select('product_id,sold_at,quantity').gte('sold_at',shift(-366)).lte('sold_at',today)
+    ]);
+    if (error) { output.textContent = 'No se pudo leer la actividad. Vuelve a intentarlo.'; return; }
+    const rows = new Map();
+    function row(id) {
+      if (!rows.has(id)) rows.set(id,{view:0,cart:0,checkout:0,whatsapp:0,inquiry:0,search:0,miss:0,units:0});
+      return rows.get(id);
+    }
+    for (const e of events) row(e.item)[e.action]+=Number(e.hits);
+    const renewals=[];
+    for (const sale of registered || []) {
+      const p = products.find(p=>p.id===sale.product_id);
+      if (!p) continue;
+      if (sale.sold_at>=start) row(p.slug).units+=sale.quantity;
+      if (p.slug!=='antivirus-1-ano') continue;
+      const date = new Date(sale.sold_at);
+      date.setUTCFullYear(date.getUTCFullYear()+1);
+      const estimate=date.toISOString().slice(0,10);
+      if (estimate>=today && estimate<=shift(30)) renewals.push(estimate+' · '+sale.quantity+' u.');
+    }
+    const records=[...rows].filter(([key])=>!key.startsWith('@')).sort((a,b)=>b[1].checkout-a[1].checkout || b[1].view-a[1].view);
+    const activity=records.map(([key,v])=>'<tr><td>'+esc(products.find(p=>p.slug===key)?.name || key)+'</td><td>'+v.view+'</td><td>'+v.cart+'</td><td>'+v.checkout+'</td><td>'+v.whatsapp+'</td><td>'+(failed?'—':v.units)+'</td></tr>').join('');
+    const search=['licencias','laptops','celulares','otros'].map(key=>{
+      const v=row('@'+key);
+      return '<tr><td>'+key+'</td><td>'+(v.search+v.miss)+'</td><td>'+v.miss+'</td><td>'+v.inquiry+'</td></tr>';
+    }).join('');
+    output.innerHTML = '<p class="muted">Desde '+start+' · Acciones por producto, no visitantes únicos. WhatsApp mide clics. Las unidades vendidas provienen de Rentabilidad y pueden incluir otros canales.</p>'+
+      (activity?'<div class="table-wrap"><table><thead><tr><th>Producto</th><th>Vistas</th><th>Al carrito</th><th>Pedidos iniciados</th><th>WhatsApp</th><th>Uds. vendidas</th></tr></thead><tbody>'+activity+'</tbody></table></div>':'<p>Sin actividad de productos en este periodo.</p>')+
+      '<div class="table-wrap"><table><thead><tr><th>Interés</th><th>Búsquedas</th><th>Sin resultados</th><th>Consultas en el asesor</th></tr></thead><tbody>'+search+'</tbody></table></div>'+
+      (failed?'<p>No se pudieron consultar las ventas.</p>':'<h4>Posibles renovaciones de ESET · próximos 30 días</h4><p class="muted">Estimación a un año de la venta. Verifica la fecha real de activación y el permiso de contacto.</p><p>'+(renewals.sort().join(' / ') || 'Sin renovaciones previstas.')+'</p>')+
+      (events.length>=1000 || registered?.length>=1000 ? '<p>Datos parciales por límite de filas.</p>':'');
+    labelCells();
+  }
+  $('#activity-days').onchange=loadActivity;
+  $('#activity-report').ontoggle=()=>{ if ($('#activity-report').open) loadActivity(); };
+  $('#refresh-orders').onclick = ()=>{loadOrders();if ($('#activity-report').open) loadActivity();};
   async function loadOrders() {
     const {data,error} = await db.from('store_orders').select('id,reference,stage,products(name)').order('created_at',{ascending:false});
     if (error?.code === 'PGRST205' || error?.code === '42P01') {

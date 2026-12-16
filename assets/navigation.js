@@ -22,7 +22,7 @@
     if (group) {
       const img = new Image(84,84);
       img.alt = '';
-      img.src = '/assets/brand/'+group.id+'.webp';
+      img.src = group.id==='celulares' ? (PRODUCTOS.find(p=>Anluv.department(p)==='celulares')?.img || '/assets/brand/logo-mark.svg') : '/assets/brand/'+group.id+'.webp';
       link.prepend(img);
     }
     link.onclick = event => {
@@ -36,8 +36,62 @@
       }
     };
   }
+  window.AnluvAdvice = (key,product)=>{
+    const license = key==='licencias';
+    const phone = key==='celulares';
+    body.replaceChildren();
+    menu.dataset.panelName='advice';
+    $('#menu-name').textContent = license ? 'Comprueba la compatibilidad' : phone ? 'Encuentra tu celular' : 'Elige tu laptop';
+    const form = add(body,'form','','advisor');
+    const fields = [];
+    function field(title,choices,placeholder) {
+      const label = add(form,'label',title);
+      const input = add(label,choices?'select':'input');
+      if (choices) choices.forEach(value=>input.add(new Option(value,value)));
+      else { input.placeholder=placeholder; input.maxLength=70; }
+      fields.push({title,input});
+    }
+    if (license) {
+      field('Sistema',['Windows','macOS','Android','iOS','Otro o no lo sé']);
+      field('Equipos',['1','2','3','4 o más']);
+      field('Necesito',['Una licencia nueva','Renovar mi licencia','Ayuda para elegir']);
+    } else {
+      field('Uso principal',phone?['Uso diario','Fotos y video','Juegos','Trabajo']:['Trabajo','Estudios','Diseño y edición','Juegos']);
+      field('Modelo preferido',null,'Cualquier modelo');
+      field('Presupuesto máximo (S/)',null,'Sin límite');
+      const budget=fields[2].input;
+      budget.type='number';budget.min='1';budget.step='any';
+    }
+    const result = add(form,'div');
+    const update=()=>{
+      result.replaceChildren();
+      const matches=PRODUCTOS.filter(p=>p.stock>0 && Anluv.department(p)===key &&
+        (license || ((!fields[2].input.value || p.precio<=Number(fields[2].input.value)) &&
+         [p.nombre,p.marca,p.model].join(' ').toLowerCase().includes(fields[1].input.value.trim().toLowerCase()))));
+      if (!license && matches.length) {
+        add(result,'small','Disponibles por modelo y presupuesto');
+        matches.slice(0,3).forEach(p=>result.append(AnluvSuggestion(p)));
+      } else add(result,'p',license?'ANLUV verificará la versión y la cobertura de tu equipo antes de que pagues.':'Sin coincidencias en stock. Consulta opciones por WhatsApp.');
+    };
+    form.oninput=update;
+    update();
+    add(form,'button','Consultar por WhatsApp →','btn btn-accent');
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const subject=product?Anluv.label(product):key;
+      const msg=['Hola ANLUV, quisiera consultar sobre '+subject,...fields.filter(f=>f.input.value.trim()).map(f=>f.title+': '+f.input.value.trim()),
+        license?'¿Me confirman compatibilidad, activación y entrega?':'¿Qué modelos tienen disponibles y a qué precio?'].join('\n');
+      Anluv.hit('inquiry','@'+key);
+      window.open(Anluv.waLink(msg),'_blank','noopener');
+    };
+    if (!menu.open) menu.showModal();
+    menu.scrollTop=0;
+    $('.menu-head button').focus();
+  };
   function assist() {
-    action('Elegir una licencia →',()=>open('licenses'));
+    action('Elegir o renovar una licencia →',()=>AnluvAdvice('licencias'));
+    action('Encontrar una laptop →',()=>AnluvAdvice('laptops'));
+    action('Encontrar un celular →',()=>AnluvAdvice('celulares'));
     action('Explorar por categoría →',()=>open('tech'));
     action('Buscar con una foto →',()=>{
       menu.close();
@@ -62,6 +116,7 @@
     if (panel==='tech') {
       const grid = add(body,'div','','menu-grid');
       for (const group of AnluvFamilies(AnluvCategories())) catalog(grid,group.name,group);
+      action('Consultar celulares →',()=>AnluvAdvice('celulares'));
       catalog(body,'Ver todo el catálogo →');
       return;
     }
@@ -85,7 +140,7 @@
       }
     }
     if (saved) catalog(body,'Ver todo el catálogo →');
-    else action('Necesito ayuda para elegir →',()=>open('help'));
+    else action('Verificar compatibilidad o renovar →',()=>AnluvAdvice('licencias'));
   }
   function open(panel) {
     menu.dataset.panelName = panel;
@@ -121,7 +176,7 @@
   window.AnluvCatalogReady.then(()=>{
     ready = true;
     count();
-    if (menu.open) render(menu.dataset.panelName);
+    if (menu.open && menu.dataset.panelName!=='advice') render(menu.dataset.panelName);
   });
   let last = scrollY;
   const home = $('.dock a');

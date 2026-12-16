@@ -92,9 +92,11 @@
       const p = PRODUCTOS.find(x => x.id === id);
       if (!p || p.stock <= 0) return;
       const found = this.items.find(i => i.id === id);
+      if (found && found.qty>=p.stock) { toast('Ya tienes todas las unidades disponibles en tu carrito.'); return; }
       if (found) found.qty = Math.min(found.qty + (qty || 1), p.stock);
       else this.items.push({ id, qty: qty || 1 });
       this.save(); pintarCarrito();
+      hit('cart',id);
       toast('Añadido a tu carrito');
     },
     setQty(id, qty) {
@@ -126,6 +128,7 @@
 
   function pintarCarrito() {
     const n = Cart.count();
+    $('#cart-checkout').disabled = !n;
     $$('.cart-count').forEach(c => {
       c.textContent = n;
       c.classList.toggle('show', n > 0);
@@ -171,7 +174,6 @@
     const sub = Cart.subtotal();
     const igv = sub - sub / (1 + A.igv);
     const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-    setTxt('#cart-subtotal', precio(sub));
     setTxt('#cart-igv', precio(igv));
     setTxt('#cart-total', precio(sub));
     const ivaNota = $('#cart-igv-nota');
@@ -247,92 +249,93 @@
     handle.addEventListener('pointercancel', terminarArrastre);
   });
 
-  /* ---------- Compra rápida (Comprar Ahora — 2 pantallas) ---------- */
-  const QB = { items: [], paso: 1, comprobante: 'Boleta' };
-
-  function qbResumenHTML() {
-    const total = QB.items.reduce((s, i) => {
-      const p = PRODUCTOS.find(x => x.id === i.id);
-      return s + (p ? p.precio * i.qty : 0);
-    }, 0);
-    const filas = QB.items.map(i => {
-      const p = PRODUCTOS.find(x => x.id === i.id);
-      if (!p) return '';
-      return (
-        '<div class="cart-item">' + thumbHTML(p) +
-        '<div><h4>' + p.nombre + '</h4><div class="ci-precio">' + i.qty + ' × ' + precio(p.precio) + '</div></div>' +
-        '</div>'
-      );
-    }).join('');
-    return filas +
-      '<div class="totales"><div class="fila"><span>Total a pagar (IGV incluido)</span><b class="precio">' + precio(total) + '</b></div></div>';
+  const isLicense = p => p.tipo === 'digital' || /^(licencias?|software|antivirus)$/i.test(p.cat);
+  const department = p => isLicense(p) ? 'licencias' :
+    /^(laptops?|notebooks?|macbooks?|portatiles|computadoras-portatiles)$/i.test(p.cat) ? 'laptops' :
+    /^(celular(es)?|smartphones?|telefonos(-moviles)?|moviles|iphones?)$/i.test(p.cat) ? 'celulares' : 'otros';
+  const label = p => isLicense(p) && p.marca && !p.nombre.toLowerCase().includes(p.marca.toLowerCase())
+    ? p.marca+' '+p.nombre : p.nombre;
+  function hit(kind,product_slug) {
+    const cfg = window.ANLUV_SUPABASE;
+    if (!cfg?.url || location.hostname !== 'anluv.com' || navigator.doNotTrack==='1') return;
+    fetch(cfg.url+'/rest/v1/rpc/store_hit',{method:'POST',keepalive:true,
+      headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
+      body:JSON.stringify({kind,product_slug})}).catch(()=>{});
   }
-
-  function qbTotal() {
-    return QB.items.reduce((s, i) => {
-      const p = PRODUCTOS.find(x => x.id === i.id);
-      return s + (p ? p.precio * i.qty : 0);
-    }, 0);
+  function recent() {
+    try {
+      const ids = JSON.parse(localStorage.getItem('anluv:recent') || '[]');
+      return Array.isArray(ids) ? ids.map(id=>PRODUCTOS.find(p=>p.id===id)).filter(Boolean) : [];
+    } catch { return []; }
   }
-
-  function qbPaso(n) {
-    QB.paso = n;
-    $$('.qb-screen').forEach(s => s.classList.toggle('sel', +s.dataset.paso === n));
-    $$('.qb-pasos i').forEach((bar, ix) => bar.classList.toggle('on', ix < n));
-    const btn = $('#qb-continuar');
-    if (btn) btn.style.display = n === 1 ? '' : 'none';
+  function viewed(p) {
+    hit('view',p.id);
+    const ids = [p.id,...recent().map(x=>x.id).filter(id=>id!==p.id)].slice(0,6);
+    try { localStorage.setItem('anluv:recent',JSON.stringify(ids)); } catch {}
   }
-
   function available(items) {
-    if (items.every(item => PRODUCTOS.some(p => p.id === item.id && p.stock >= item.qty))) return true;
+    if (items.length && items.every(i => Number.isInteger(i.qty) && i.qty>0 && PRODUCTOS.some(p => p.id===i.id && p.stock>=i.qty))) return true;
     toast('Revisa el stock y las cantidades del carrito.');
     return false;
   }
+  let order;
   function abrirQuickBuy(items) {
     if (!available(items)) return;
-    QB.items = items;
-    QB.comprobante = 'Boleta';
-    const doc = $('#qb-doc');
-    if (doc) { doc.value = ''; doc.closest('.campo').classList.remove('invalid'); }
-    $$('.comprobante-ops button').forEach(b => b.classList.toggle('sel', b.dataset.comp === 'Boleta'));
-    const res = $('#qb-resumen');
-    if (res) res.innerHTML = qbResumenHTML();
-    qbPaso(1);
+    const lines = items.map(i=>({p:PRODUCTOS.find(p=>p.id===i.id),qty:i.qty}));
+    const total = lines.reduce((sum,{p,qty})=>sum+p.precio*qty,0);
+    const physical = lines.some(({p})=>p.tipo!=='digital');
+    const license = lines.some(({p})=>isLicense(p));
+    const summary = $('#qb-resumen');
+    summary.replaceChildren();
+    for (const {p,qty} of lines) {
+      const row = productSuggestion(p);
+      $('span',row).textContent = qty+' × '+label(p);
+      $('strong',row).textContent = precio(p.precio*qty);
+      summary.append(row);
+      hit('checkout',p.id);
+    }
+    const amount = document.createElement('strong');
+    amount.textContent = 'Productos con IGV · '+precio(total);
+    summary.append(amount);
+    $('#qb-district').hidden = !physical;
+    $('#qb-system').hidden = !license;
+    const eset = lines.some(({p})=>p.id==='antivirus-1-ano');
+    $('#qb-activation').hidden = !eset;
+    $('#qb-activation select').selectedIndex = $('#activation')?.selectedIndex || 0;
+    $('#qb-delivery').textContent = [
+      eset ? 'Coordinamos por WhatsApp la instalación con AnyDesk u otra herramienta acordada, o el envío del código.' : license ? 'Confirma la compatibilidad y la forma de entrega de tu licencia.' : '',
+      physical ? 'Te confirmaremos el costo y el plazo de entrega por WhatsApp. El envío no está incluido en este subtotal.' : ''
+    ].join(' ').trim();
+    $('#qb-district input').value = $('#qb-system input').value = '';
+    $('#qb-receipt').selectedIndex = 0;
+    $('#payment-options').open = false;
+    order = {lines,total,physical,license};
+    if ($('#drawer-carrito').classList.contains('open')) cerrarDrawers();
     abrirDrawer('#drawer-quickbuy');
+    $('.qb-body').scrollTop = 0;
   }
   window.AnluvQuickBuy = abrirQuickBuy;
-
-  const qbDoc = $('#qb-doc');
-  if (qbDoc) {
-    qbDoc.addEventListener('input', () => {
-      qbDoc.value = qbDoc.value.replace(/\D/g, '').slice(0, 11);
-      qbDoc.closest('.campo').classList.remove('invalid');
-    });
-  }
-  $$('.comprobante-ops button').forEach(b => b.addEventListener('click', () => {
-    QB.comprobante = b.dataset.comp;
-    $$('.comprobante-ops button').forEach(x => x.classList.toggle('sel', x === b));
-  }));
-  const qbContinuar = $('#qb-continuar');
-  if (qbContinuar) qbContinuar.addEventListener('click', () => {
-    const doc = ($('#qb-doc') || {}).value || '';
-    const esDNI = /^\d{8}$/.test(doc);
-    const esRUC = /^10\d{9}$|^20\d{9}$/.test(doc);
-    if (!esDNI && !esRUC) {
-      $('#qb-doc').closest('.campo').classList.add('invalid');
-      $('#qb-doc').focus();
-      return;
-    }
-    if (QB.comprobante === 'Factura' && !esRUC) {
-      const err = $('#qb-doc-error');
-      err.textContent = 'Para Factura necesitas un RUC de 11 dígitos.';
-      $('#qb-doc').closest('.campo').classList.add('invalid');
-      return;
-    }
-    qbPaso(2);
+  $('#qb-confirmar').onclick = ()=>{
+    if (!order) return;
+    const {lines,total,physical,license} = order;
+    if (!available(lines.map(({p,qty})=>({id:p.id,qty})))) return;
+    const district = $('#qb-district input').value.trim();
+    const system = $('#qb-system input').value.trim();
+    const message = ['Hola ANLUV, quiero pedir:',
+      ...lines.map(({p,qty})=>'• '+label(p)+' × '+qty+' — '+precio(p.precio*qty)),
+      'Productos con IGV: '+precio(total),'Comprobante: '+$('#qb-receipt').value,
+      physical && district && 'Destino: '+district,
+      !$('#qb-activation').hidden && 'Activación de ESET: '+$('#qb-activation select').value,
+      license && system && 'Equipo: '+system,
+      license && '¿Me confirman la compatibilidad y la activación?',
+      '¿Cuál es el importe final y cuándo lo recibiría?'].filter(Boolean).join('\n');
+    lines.forEach(({p})=>hit('whatsapp',p.id));
+    window.open(waLink(message),'_blank','noopener');
+  };
+  document.addEventListener('click',e=>{
+    const button = e.target.closest('[data-buy]');
+    if (button) abrirQuickBuy([{id:button.dataset.buy,qty:1}]);
   });
-  const qbVolver = $('#qb-volver');
-  if (qbVolver) qbVolver.addEventListener('click', () => qbPaso(1));
 
   /* Copiar al portapapeles con feedback */
   function enlazarCopiables(ctx) {
@@ -355,34 +358,6 @@
     });
   }
   enlazarCopiables(document);
-
-  /* Confirmar por WhatsApp (compra rápida y carrito) */
-  function mensajePedido(items, doc, comprobante) {
-    const lineas = items.map(i => {
-      const p = PRODUCTOS.find(x => x.id === i.id);
-      return p ? '• ' + p.nombre + ' ×' + i.qty + ' — ' + precio(p.precio * i.qty) : '';
-    }).filter(Boolean);
-    const total = items.reduce((s, i) => {
-      const p = PRODUCTOS.find(x => x.id === i.id);
-      return s + (p ? p.precio * i.qty : 0);
-    }, 0);
-    let msg = 'Hola ANLUV, quiero confirmar mi compra:\n' + lineas.join('\n') +
-      '\nTotal: ' + precio(total) + ' (IGV incluido)';
-    if (doc) msg += '\nMi documento: ' + doc + ' · Comprobante: ' + comprobante;
-    return msg;
-  }
-  const qbConfirmar = $('#qb-confirmar');
-  if (qbConfirmar) qbConfirmar.addEventListener('click', () => {
-    const doc = $('#qb-doc').value;
-    window.open(waLink(mensajePedido(QB.items, doc, QB.comprobante)), '_blank', 'noopener');
-    toast('Abriendo WhatsApp con tu pedido');
-  });
-  const cartWa = $('#cart-whatsapp');
-  if (cartWa) cartWa.addEventListener('click', () => {
-    if (!Cart.items.length) { toast('Tu carrito está vacío'); return; }
-    if (!available(Cart.items)) return;
-    window.open(waLink(mensajePedido(Cart.items)), '_blank', 'noopener');
-  });
 
   /* ---------- Favoritos (wishlist) — persisten en localStorage ---------- */
   const Wish = {
@@ -450,7 +425,7 @@
     image.onerror = () => { image.onerror=null; image.src='/assets/brand/logo-mark.svg?v=4'; };
     image.src = p.img || '/assets/brand/logo-mark.svg?v=4';
     const name = document.createElement('span');
-    name.textContent = p.nombre;
+    name.textContent = label(p);
     const price = document.createElement('strong');
     price.textContent = precio(p.precio);
     if (!p.stock) {
@@ -586,7 +561,7 @@
         ul.replaceChildren();
         const q=input.value.trim();
         const query=plain(q);
-        const terms=query.split(/\s+/).filter(t=>!['de','para','un','una'].includes(t));
+        const terms=query.replace(/\b(?:smartphones?|celulares|moviles)\b/g,'celular').replace(/\b(?:laptops|notebooks?)\b/g,'laptop').split(/\s+/).filter(t=>!['de','para','un','una'].includes(t));
         function add(node) {
           const li=document.createElement('li');
           li.append(node);
@@ -601,13 +576,14 @@
         }
         if (!query) {
           PRODUCTOS.filter(p=>p.stock>0 && (p.tipo==='digital'||p.cat==='antivirus')).slice(0,2).forEach(p=>add(productSuggestion(p)));
-          [...new Set([...historialBusquedas(),'Antivirus','Mouse','Auriculares','Laptop'])].slice(0,5).forEach(t=>action(t,t));
+          [...new Set([...historialBusquedas(),'Antivirus','Laptop','Celular','Mouse'])].slice(0,5).forEach(t=>action(t,t));
           return;
         }
         const matches=[];
         for (const p of PRODUCTOS) {
+          if (terms.length===1 && ['celular','laptop','licencia'].includes(terms[0]) && department(p)!==terms[0]+(terms[0]==='celular'?'es':'s')) continue;
           const name=plain(p.nombre);
-          const text=plain([name,p.marca,p.cat,p.model,p.sku,p.tipo,p.tipo==='digital'||p.cat==='antivirus'?'licencia':'',p.resumen,...Object.values(p.specs||{})].join(' '));
+          const text=plain([name,department(p),p.marca,p.cat,p.model,p.sku,p.tipo,p.tipo==='digital'||p.cat==='antivirus'?'licencia':'',p.resumen,...Object.values(p.specs||{})].join(' '));
           if (terms.every(t=>text.includes(t))) matches.push({p,rank:(p.stock?0:4)+(name.startsWith(query)?0:name.includes(query)?1:2)});
         }
         matches.sort((a,b)=>a.rank-b.rank).slice(0,5).forEach(({p})=>add(productSuggestion(p)));
@@ -656,10 +632,11 @@
   };
   window.AnluvFamilies = function(categoriasCatalogo) {
       const groupDefinitions = [
-        {id:'perifericos',name:'Periféricos',match:/mouse|teclad|webcam/},
+        {id:'laptops',name:'Laptops',match:/^(laptops?|notebooks?|macbooks?|portatiles|computadoras-portatiles) /},
+        {id:'celulares',name:'Celulares',match:/^(celular(es)?|smartphones?|telefonos(-moviles)?|moviles|iphones?) /},
+        {id:'perifericos',name:'Periféricos',match:/mouse|teclad|webcam|para-laptop/},
         {id:'audio',name:'Audio',match:/audio|auricular|audifono|parlante|microfono|headset/},
-        {id:'laptops',name:'Laptops',match:/laptop|notebook/},
-        {id:'energia',name:'Energía',match:/cable|bateria|cargador|adaptador/},
+          {id:'energia',name:'Energía',match:/cable|bateria|cargador|adaptador/},
         {id:'movilidad',name:'Movilidad',match:/scooter|movilidad/},
         {id:'mochilas',name:'Mochilas',match:/mochila/},
         {id:'auto',name:'Para el auto',match:/auto|vehiculo|carro/}
@@ -678,13 +655,19 @@
 
   /* ---------- Utilidades exportadas ---------- */
   window.Anluv = {
-    precio, precioDual, simbolo, toast, waLink, I,
+    precio, precioDual, simbolo, toast, waLink, I, department, isLicense, label, recent, viewed, hit,
     setMoneda,
     get moneda() { return moneda; },
   };
   window.AnluvWish = Wish;
 
   pintarCarrito();
-  document.addEventListener('anluv:catalogo-listo', pintarCarrito);
+  window.AnluvCatalogReady.then(()=>{
+    if (!PRODUCTOS.length) return;
+    const count=Cart.items.length;
+    Cart.items=Cart.items.filter(i=>PRODUCTOS.some(p=>p.id===i.id));
+    if (Cart.items.length!==count) {Cart.save();toast('Se retiraron productos que ya no están publicados.');}
+    pintarCarrito();
+  });
   document.addEventListener('anluv:moneda', () => { pintarCarrito(); });
 })();

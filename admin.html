@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>Administración · ANLUV</title>
-  <link rel="stylesheet" href="assets/admin.css?v=visibility1">
+  <link rel="stylesheet" href="assets/admin.css?v=sales2">
   <link rel="icon" href="assets/brand/favicon.svg?v=4">
 </head>
 <body>
@@ -24,6 +24,11 @@
         <button data-panel-target="profit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18 M7 16v-4 M12 16V6 M17 16V9"/></svg>Ganancias</button>
       </nav>
       <section class="admin-panel" data-panel="orders"><div class="page-head"><h2>Pedidos</h2><div class="actions"><button id="refresh-orders" class="secondary icon" aria-label="Actualizar" title="Actualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7 M20 4v6h-6"/></svg></button><button data-toggle="order-entry" aria-expanded="false" aria-controls="order-entry">+ Nuevo pedido</button></div></div>
+        <details class="card" id="activity-report">
+          <summary>Actividad de la tienda y renovaciones</summary>
+          <label>Periodo<select id="activity-days"><option value="1">Hoy</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option></select></label>
+          <div id="activity-results" aria-live="polite"></div>
+        </details>
         <article class="card hidden" id="order-entry"><h3>Pedido de WhatsApp</h3>
         <form id="order-form" class="grid"><label>Producto<select required id="order-product"></select></label>
         <label>Referencia del pedido<input id="order-reference" required maxlength="100" placeholder="Referencia del chat"></label>
@@ -79,6 +84,6 @@
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=visibility1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=sales2"></script>
 </body>
 </html>

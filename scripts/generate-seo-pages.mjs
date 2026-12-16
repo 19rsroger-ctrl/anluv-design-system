@@ -29,14 +29,15 @@ const published = JSON.stringify(products.map(p => p.slug)).replace(/</g,'\\u003
 for (const product of products) {
   const slug = slugify(product.slug || product.name);
   if (!slug) continue;
-  const title = product.seo_title || `${product.name} | ANLUV Perú`;
-  const description = product.seo_description || product.summary || `Compra ${product.name} en ANLUV.`;
+  const displayName = product.category==='antivirus' && product.brand && !product.name.toLowerCase().includes(product.brand.toLowerCase()) ? product.brand+' '+product.name : product.name;
+  const title = product.seo_title || `${displayName} | ANLUV Perú`;
+  const description = product.seo_description || product.summary || (product.slug==='antivirus-1-ano'?'ESET Antivirus por un año en Perú. Elige instalación remota con asistencia o recibe el código de activación.':'') || `Compra ${displayName} en ANLUV. Consulta disponibilidad y entrega antes de pagar.`;
   const url = productUrl(product);
   const image = absolute(product.image_url);
   const condition = product.condition === 'nuevo' ? 'NewCondition' : product.condition === 'usado' ? 'UsedCondition' : 'RefurbishedCondition';
   const specs = Object.entries(product.specs || {});
   const jsonLd = {
-    '@context':'https://schema.org', '@type':'Product', name:product.name, description, image, sku:product.sku || slug,
+    '@context':'https://schema.org', '@type':'Product', name:displayName, description, image, sku:product.sku || slug,
     brand:{ '@type':'Brand', name:product.brand || 'ANLUV' },
     offers:{ '@type':'Offer', url, priceCurrency:'PEN', price:Number(product.price), availability:Number(product.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition:`https://schema.org/${condition}`, seller:{ '@type':'Organization', name:'ANLUV' } },
     ...(product.model ? { model:product.model } : {}), ...(product.gtin ? { gtin:product.gtin } : {}), ...(product.mpn ? { mpn:product.mpn } : {}), ...(product.category ? { category:product.category } : {}),
@@ -59,7 +60,7 @@ for (const product of products) {
     .replace('<body class="pending">', () => `<body class="pending" data-slug="${escapeHtml(product.slug)}">`)
     .replace('id="foto-principal" alt=""', () => `id="foto-principal" src="${escapeHtml(image)}" alt="${escapeHtml(product.image_alt || product.name)}"`)
     .replace('id="ficha-badges">', () => 'id="ficha-badges">'+escapeHtml(product.brand))
-    .replace('id="ficha-nombre">', () => 'id="ficha-nombre">'+escapeHtml(product.name))
+    .replace('id="ficha-nombre">', () => 'id="ficha-nombre">'+escapeHtml(displayName))
     .replace('id="ficha-precio">', () => 'id="ficha-precio">'+escapeHtml(money(product.price)))
     .replace('id="qty-stock" aria-live="polite">', () => 'id="qty-stock" aria-live="polite">'+(product.stock>0?'Disponible':'Agotado'))
     .replace('id="ficha-resumen">', () => 'id="ficha-resumen">'+escapeHtml(product.summary))
@@ -76,7 +77,7 @@ const annual = featured?.slug === 'antivirus-1-ano';
 const cards = featured ? `<a class="art dark" href="${escapeHtml(productUrl(featured))}">
   <div class="copy"><small>${annual ? 'LICENCIA ANUAL' : 'LICENCIA'}</small>
   <h2>${annual ? 'ESET<br>Antivirus' : escapeHtml(featured.name)}</h2>
-  ${annual ? '<p>Un año de protección para tu equipo.</p>' : ''}</div></a>
+  ${annual ? '<p>Instalación remota o envío del código. Tú eliges.</p>' : ''}</div></a>
   <div class="purchase"><div><b>${escapeHtml(money(featured.price))}</b><span>${featured.stock <= 0 ? 'Agotado' : annual ? 'Por 12 meses' : 'Por unidad'}</span></div>
   <a class="cta" href="${escapeHtml(productUrl(featured))}">Ver licencia →</a></div>` : '';
 const homePath = join(process.cwd(), 'index.html');

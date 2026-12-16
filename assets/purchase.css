@@ -1,0 +1,47 @@
+.ask-guide,.hero-links button,.hero-links a {font-weight:700;color:var(--accent);min-height:44px;display:inline-flex;align-items:center}
+.guide .paths {gap:10px}
+.guide .paths button {min-height:80px}
+.hero-links,.assurances,.card-secondary {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hero-links {border-top:1px solid var(--border);padding:2px 5%;font-size:14px}
+.assurances {justify-content:center;flex-wrap:wrap;gap:8px 28px;padding-top:26px;color:var(--muted);font-size:14px}
+.assurances span::before {content:'✓';color:var(--accent);margin-right:7px}
+.request-art {padding:clamp(24px,5vw,64px);background:var(--surface-2);color:var(--fg)}
+.request-art svg {width:48px;fill:none;stroke:var(--accent);stroke-width:1.4}
+.request-art h2 {font:500 clamp(30px,4vw,52px)/1.1 var(--font-display);margin-block:20px}
+.request-art p {max-width:42ch;margin-bottom:24px}
+.guide .equipment img {border-radius:12px;mix-blend-mode:normal}
+.guide .equipment h2 {font-size:clamp(23px,2.8vw,42px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.equipment small {letter-spacing:.05em}
+#recent {padding:22px 0}
+#recent-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;margin-top:16px}
+#recent-list a {background:var(--surface-2)}
+#recent h2 {font-size:23px}
+.card-cuerpo .card-secondary {justify-content:center;flex-wrap:wrap;gap:0 14px}
+.card-secondary button {font-size:13px;color:var(--accent);min-height:40px;font-weight:650}
+.condition,.equivalent {font-size:14px;font-weight:700;color:var(--accent)}
+.qb-body label:not([hidden]),.advisor label,.advisor {display:grid;gap:7px;font-size:14px;font-weight:700}
+.advisor {gap:16px;padding:8px}
+.advisor p,.qb-body p {font-size:14px;font-weight:400;line-height:1.45;color:var(--muted)}
+:is(.advisor,.qb-body) :is(select,input) {min-width:0;width:100%;height:46px;font:inherit;font-size:16px;font-weight:400;border-radius:12px;padding:8px 12px;background:var(--surface);color:var(--fg);border:1px solid var(--border)}
+#qb-resumen>strong {display:block;font-size:19px;padding-top:13px;margin-top:6px;border-top:1px solid var(--border)}
+#qb-resumen .search-product {padding-inline:0}
+#payment-options summary {font-weight:700;cursor:pointer;line-height:44px;font-size:14px}
+#payment-options p {margin-bottom:12px}
+.qb .drawer-foot {padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+body.no-scroll #cta-movil {visibility:hidden}
+@media(max-width:800px){
+  body:has(#inicio) :is(header.topbar,main#inicio){width:100%}
+  .guide .paths button {min-height:68px;font-size:14px}
+  .guide .purchase {padding:14px 4%}
+  .guide .purchase span {font-size:12px;max-width:155px;line-height:1.3}
+  .guide .equipment h2 {font-size:clamp(19px,5vw,29px)}
+  .guide .equipment small {font-size:10px}
+  .opening {display:flex;align-items:center;margin:8px 0 16px}
+  .opening .ask-guide {font-size:13px;text-align:right;max-width:90px}
+  .assurances {font-size:12px;gap:5px 12px;padding-top:16px}
+}
+@media(max-width:380px){.guide .purchase{gap:4px}.guide .cta{font-size:12px;padding-inline:9px}.guide .paths button{font-size:13px}}
+.activation:not([hidden]) {display:grid;gap:6px;font-weight:700;font-size:15px}
+.activation small {font-weight:400;line-height:1.45;color:var(--muted)}
+.activation select {width:100%;min-height:44px;padding:8px;border:1px solid var(--border);border-radius:12px;color:var(--fg);background:var(--surface);font:inherit}
+.qb-body [hidden]{display:none!important}

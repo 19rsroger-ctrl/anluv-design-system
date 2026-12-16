@@ -15,6 +15,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
+  <link rel="stylesheet" href="/assets/purchase.css?v=1">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -70,21 +71,29 @@
   <main id="inicio">
     <section id="licencias" class="wrap" aria-labelledby="guide-title">
       <div class="opening">
-        <h1 id="guide-title">¿Qué necesitas <i>hoy?</i></h1>
-        <p>Cuéntanos qué quieres hacer. Te ayudamos a elegir con tranquilidad.</p>
+        <h1 id="guide-title">Tu <i>tecnología.</i></h1>
+        <button class="ask-guide" data-panel="help">Ayúdame a elegir →</button>
       </div>
       <div class="guide">
-        <div class="paths" role="group" aria-label="Elige una necesidad">
-<button type="button" class="on" aria-pressed="true" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6z M8 12l3 3 5-6"/></svg><em>Proteger mi equipo</em><u>Proteger</u><span aria-hidden="true">→</span></button>
-<button type="button" aria-pressed="false" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v12H4z M2 20h20"/></svg><em>Trabajar con comodidad</em><u>Trabajar</u><span aria-hidden="true">→</span></button>
-<button type="button" aria-pressed="false" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 17v-6a9 9 0 0 1 18 0v6 M3 13h4v8H5q-2 0-2-2z M21 13h-4v8h2q2 0 2-2z"/></svg><em>Escuchar música</em><u>Audio</u><span aria-hidden="true">→</span></button>
-<button type="button" aria-pressed="false" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11z M9 4V2h6v2 M8 21v-7h8v7 M10 9h4"/></svg><em>Llevar mi laptop</em><u>Viajar</u><span aria-hidden="true">→</span></button>
-<button type="button" aria-pressed="false" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg><em>Cargar mis dispositivos</em><u>Cargar</u><span aria-hidden="true">→</span></button>
+        <div class="paths" role="group" aria-label="Elige una categoría">
+          <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
+            <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6"/></svg>
+            Licencias<span aria-hidden="true">→</span>
+          </button>
+          <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
+            <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16V5h16v11M2 16h20l-2 3H4Z"/></svg>
+            Laptops<span aria-hidden="true">→</span>
+          </button>
+          <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
+            <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4Q5 2 7 2Z M11 18h2"/></svg>
+            Celulares<span aria-hidden="true">→</span>
+          </button>
         </div>
         <div class="story" aria-live="polite" id="guide-result"><!-- digital-products --></div>
       </div>
     </section>
 
+    <div class="wrap assurances"><span>Boleta o factura</span><span>Yape, Plin o transferencia</span><span>Atención en Ate, Lima</span></div>
     <!-- ============ Navegación visual ============ -->
     <section class="visual-browse" id="seleccion" data-od-id="seccion-seleccion">
       <div class="wrap">
@@ -170,6 +179,7 @@
     <aside id="compare-tray" class="compare-tray" aria-live="polite" hidden><div><span id="compare-count">0 productos</span><b>listos para comparar</b></div><button id="open-compare" class="btn btn-accent btn-sm" type="button" disabled>Comparar</button><button id="clear-compare" class="compare-clear" type="button">Limpiar</button></aside>
     <dialog id="compare-dialog" class="compare-dialog"><div class="compare-dialog-head"><div><span class="eyebrow">Comparador</span><h2>Elige con claridad</h2></div><button id="close-compare" class="icon-btn" type="button" aria-label="Cerrar comparador">×</button></div><div id="compare-table" class="compare-table"></div></dialog>
 
+    <section class="wrap" id="recent" hidden><h2>Vistos recientemente</h2><div id="recent-list"></div></section>
     <section class="wrap help-line" id="ayuda">
       <div><h2>¿Lo vemos juntos?</h2><p>Dinos qué equipo tienes y qué necesitas. Te ayudamos a comprobar si el producto te sirve antes de comprar.</p></div>
       <button class="button" data-panel="help">Ayúdame a elegir →</button>
@@ -226,26 +236,19 @@
     <div class="drawer-items" id="cart-items"></div>
     <div class="drawer-foot">
       <div class="totales">
-        <div class="fila"><span>Subtotal</span><span id="cart-subtotal">S/ 0.00</span></div>
         <div class="fila"><span>IGV incluido (18%)</span><span id="cart-igv">S/ 0.00</span></div>
-        <div class="fila total"><span>Total</span><span id="cart-total">S/ 0.00</span></div>
+        <div class="fila total"><span>Productos con IGV</span><span id="cart-total">S/ 0.00</span></div>
       </div>
-      <button class="btn btn-accent btn-block" type="button" id="cart-checkout">Comprar ahora</button>
-      <button class="btn btn-wa btn-block" type="button" id="cart-whatsapp">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2Z"/></svg>
-        Confirmar por WhatsApp
-      </button>
-      <p class="nota">Pagas por transferencia, Plin/Yape o al recibir. Te guiamos en cada paso.</p>
+      <button class="btn btn-accent btn-block" type="button" id="cart-checkout">Revisar pedido</button>
+      <p class="nota">Confirma la entrega y el importe final antes de pagar.</p>
     </div>
   </aside>
 
-  <!-- ============ Compra rápida (2 pantallas) ============ -->
   <aside class="drawer qb" id="drawer-quickbuy" role="dialog" aria-modal="true" aria-label="Compra rápida" aria-hidden="true" data-od-id="quickbuy">
     <div class="drawer-handle" data-sheet-handle aria-hidden="true"></div>
     <div class="drawer-head">
       <div>
-        <h3>Compra rápida</h3>
-        <div class="qb-pasos" style="margin-top:10px; width:180px"><i class="on"></i><i></i></div>
+        <h3>Revisa tu pedido</h3>
       </div>
       <button class="icon-btn" type="button" data-close aria-label="Cerrar compra rápida">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -253,26 +256,24 @@
     </div>
 
     <!-- Pantalla 1: datos mínimos -->
-    <div class="qb-body qb-screen sel" data-paso="1">
-      <div class="qb-resumen" id="qb-resumen"></div>
-      <div class="campo" id="qb-doc-campo">
-        <label for="qb-doc">Tu DNI o RUC</label>
-        <input id="qb-doc" inputmode="numeric" autocomplete="off" placeholder="DNI: 8 dígitos · RUC: 11 dígitos">
-        <span class="error" id="qb-doc-error">Ingresa un DNI (8 dígitos) o RUC (11 dígitos) válido.</span>
-      </div>
-      <div class="campo">
-        <label>¿Qué comprobante deseas?</label>
-        <div class="comprobante-ops">
-          <button type="button" data-comp="Boleta" class="sel">Boleta</button>
-          <button type="button" data-comp="Factura">Factura</button>
-          <button type="button" data-comp="Nota de Venta">Nota de Venta</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Pantalla 2: pago y contacto -->
-    <div class="qb-body qb-screen" data-paso="2">
-      <p style="font-size:14px; color:var(--muted)">Antes de pagar, confirma con ANLUV el costo de entrega si corresponde. Luego envíanos tu comprobante. En cuanto lo recibamos, preparamos tu pedido y emitimos tu comprobante SUNAT.</p>
+    <div class="qb-body">
+      <div id="qb-resumen"></div>
+      <p id="qb-delivery"></p>
+      <label id="qb-district">Distrito o ciudad (opcional)
+        <input maxlength="70" placeholder="Para cotizar el envío" autocomplete="address-level2">
+      </label>
+      <label id="qb-activation" hidden>Activación de ESET
+        <select><option>Instalación remota con asistencia</option><option>Recibir el código</option><option>Lo decido después</option></select>
+      </label>
+      <label id="qb-system">Equipo o sistema (opcional)
+        <input maxlength="70" placeholder="Ej. Windows 11, 1 equipo">
+      </label>
+      <label>Comprobante
+        <select id="qb-receipt"><option>Boleta</option><option>Factura</option><option>Lo decido después</option></select>
+      </label>
+      <details id="payment-options">
+        <summary>Yape, Plin o transferencia</summary>
+        <p>Espera la confirmación del importe y la entrega antes de transferir.</p>
       <div class="copiables">
         <div class="copiable">
           <div><span class="c-label">Plin / Yape</span><div class="c-valor">+51 906 186 548</div></div>
@@ -291,23 +292,19 @@
           <button class="copiar-btn" type="button" data-copiar="8983497563772"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
         </div>
       </div>
-      <button class="btn btn-wa btn-block" type="button" id="qb-confirmar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2Z"/></svg>
-        Confirmar compra por WhatsApp
-      </button>
-      <button class="btn btn-ghost btn-block" type="button" id="qb-volver">Volver a mis datos</button>
+      </details>
     </div>
-
-    <div class="drawer-foot qb-screen sel" data-paso="1">
-      <button class="btn btn-accent btn-block" type="button" id="qb-continuar">Continuar al pago</button>
+    <div class="drawer-foot">
+      <button class="btn btn-accent btn-block" type="button" id="qb-confirmar">Continuar por WhatsApp →</button>
+      <p class="nota">Revisa y envía el mensaje para coordinar tu pedido. Aún no se realiza ningún cobro.</p>
     </div>
   </aside>
 
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
-  <script src="assets/catalogo-supabase.js?v=dec15"></script>
-  <script src="assets/app.js?v=nav1"></script>
-  <script src="/assets/navigation.js?v=1"></script>
+  <script src="assets/catalogo-supabase.js?v=purchase1"></script>
+  <script src="assets/app.js?v=purchase1"></script>
+  <script src="/assets/navigation.js?v=purchase1"></script>
   <script>
     /* ============ Portada: licencias + catálogo ============ */
     window.AnluvCatalogReady.then(() => (function () {
@@ -323,7 +320,7 @@
       visualCategoryHost.innerHTML = groupedCategories.map((group, index) => {
         const categoryIds = group.categories.map(category => category.id);
         return '<a class="visual-category" data-family="' + group.id + '" href="#catalogo" data-browse-categories="' + safe(categoryIds.join('|')) + '">' +
-          '<img src="/assets/brand/' + group.id + '.webp" alt="" width="144" height="144">' +
+          '<img src="' + (group.id==='celulares'?safe(PRODUCTOS.find(p=>Anluv.department(p)==='celulares')?.img || '/assets/brand/logo-mark.svg'):'/assets/brand/'+group.id+'.webp') + '" alt="" width="144" height="144">' +
           '<b>' + safe(group.name) + '</b></a>';
       }).join('');
       $('#seleccion').hidden = !groupedCategories.length;
@@ -407,64 +404,75 @@
         const text = normalize(q);
         const budget = text.match(/\b(?:hasta|maximo|max|menos de|pase de|cueste)\s*(?:s\/)?\s*(\d+(?:[.,]\d+)?)\s*(mil\b)?/);
         const max = budget ? Number(budget[1].replace(',', '.')) * (budget[2] ? 1000 : 1) : Infinity;
-        const words = text.replace(budget?.[0] || '', '').split(/\s+/)
+        const words = text.replace(/\b(?:smartphones?|celulares|moviles)\b/g,'celular').replace(/\b(?:laptops|notebooks?)\b/g,'laptop').replace(budget?.[0] || '', '').split(/\s+/)
           .filter(w => !['de','para','quiero','busco','una','un','soles'].includes(w));
         return {words, max};
       }
 
       const productPath = id => window.staticProductIds?.includes(id) ? '/p/' + encodeURIComponent(id) + '/' : 'producto.html?id=' + encodeURIComponent(id);
-      const isLicense = p => p.tipo === 'digital' || /^(antivirus|licencias?|software)$/i.test(p.cat);
-      const topics = [
-        ['Cuida tu equipo','LICENCIA ANUAL','antivirus-1-ano','ESET<br>Antivirus','Un año de protección para tu equipo.',/cubierta-de-plastico|kit-de-limpieza|cooler|antirrobo/],
-        ['Para tu escritorio','ESCRITORIO','mouse-inalambrico-thinkpad-usb-c-morfn60-lenovo','Mouse<br>ThinkPad','Conexión inalámbrica con receptor USB-C.',/mouse|teclado|cooler|microfono|soporte-multiproposito/],
-        ['Más opciones de audio','AUDIO','auriculares-inalambricos-te-8072-teros','Auriculares<br>Teros','Música sin cables con los auriculares TE-8072.',/auricular|parlante|audifono/],
-        ['Para llevar contigo','EN MOVIMIENTO','mochila-antirrobo-xiaomi-con-mando-de-aluminio','Mochila<br>Xiaomi','Una mochila antirrobo para llevar tus accesorios.',/mochila|bateria-portatil|cable-de-carga/],
-        ['Carga y energía','ENERGÍA','cable-de-carga-5-en-1-100cm','Cable de<br>carga 5 en 1','Un metro de cable con varias conexiones.',/cable-de-carga|cargador|bateria-portatil/]
-      ].map(([heading,label,id,title,description,pattern],i) => {
-        const items = PRODUCTOS.filter(p => p.stock > 0 && (p.id === id || pattern.test(p.id) || (!i && isLicense(p))));
-        const featured = items.find(p => p.id === id) || (i ? items[0] : items.find(isLicense));
-        return {heading,label,id,title,description,items,featured};
-      });
+      const {isLicense,department} = Anluv;
+      const departments = ['licencias','laptops','celulares'];
+      const topics = departments.map(key=>({
+        key,heading:'Más '+key,items:PRODUCTOS.filter(p=>department(p)===key && p.stock>0)
+      }));
       let guided = false, recommendations = [], currentTopic = 0;
       const paths = $$('.paths button');
-      paths.forEach((button,i) => {
-        button.disabled = !topics[i].featured;
-        button.onclick = () => selectTopic(i);
+      paths.forEach((button,i)=>{
+        button.disabled = false;
+        button.onclick = ()=>selectTopic(i);
       });
       function selectTopic(index) {
         resetFilters();
-        estado.q = '';
-        $$('input[type="search"]').forEach(input => input.value = '');
-        currentTopic = topics[index].featured ? index : topics.findIndex(t => t.featured);
-        paths.forEach((button,i) => {
-          button.classList.toggle('on',i === currentTopic);
-          button.setAttribute('aria-pressed',String(i === currentTopic));
+        limpiarBusqueda();
+        currentTopic = index;
+        paths.forEach((button,i)=>{
+          button.classList.toggle('on',i===index);
+          button.setAttribute('aria-pressed',i===index);
         });
-        if (currentTopic < 0) {
-          $('#guide-result').textContent = 'Consulta el catálogo para ver la disponibilidad.';
-          aplicar();
-          return;
+        const {items,key} = topics[index];
+        const p = items[0];
+        recommendations = items.slice(1);
+        guided = recommendations.length>0;
+        const story = $('#guide-result');
+        if (!p) {
+          story.innerHTML = `<div class="request-art"><svg aria-hidden="true" viewBox="0 0 24 24">${paths[index].querySelector('svg').innerHTML}</svg>
+            <h2>¿Qué ${['licencia','laptop','celular'][index]} buscas?</h2>
+            <p>Sin stock publicado. Cuéntanos qué necesitas para consultar disponibilidad y precio.</p>
+            <button class="cta">Consultar ${key} →</button></div>`;
+          $('button',story).onclick=()=>AnluvAdvice(key);
+        } else {
+          const license = isLicense(p);
+          const annual = license && /\b(1 año|12 meses)\b/i.test(p.nombre);
+          const url = productPath(p.id);
+          const condition = CONDICIONES[p.condicion]?.nombre || '';
+          const title = p.id==='antivirus-1-ano' && annual ? safe(p.marca)+'<br>Antivirus' :
+            safe(Anluv.label(p).replace(/(\d+) pulgadas.*/i,'$1″').replace(/^Macbook/,'MacBook'));
+          const facts = [p.nombre.match(/\d+\s*GB/gi)?.join(' · ') || (p.model && !p.nombre.toLowerCase().includes(p.model.toLowerCase()) ? p.model : ''),p.warranty && 'Garantía de '+p.warranty].filter(Boolean);
+          story.innerHTML = `
+            <a class="art ${license?'dark':'equipment'}" href="${url}">
+              ${license?'':'<img src="'+safe(p.img || '/assets/brand/laptops.webp')+'" alt="">'}
+              <div class="copy"><small>${license ? annual?'LICENCIA ANUAL':'LICENCIA':safe(condition)}</small>
+                <h2>${title}</h2><p>${p.id==='antivirus-1-ano'?'Instalación remota o envío del código. Tú eliges.':annual?'Un año de protección para tu equipo.':safe(facts.join(' · '))}</p></div>
+            </a>
+            <div class="purchase">
+              <div><b>${Anluv.precio(p.precio)}</b><span>${annual?'Pago anual · equivale a '+Anluv.precio(p.precio/12)+'/mes':'Incluye IGV'}</span></div>
+              <button class="cta" data-buy="${safe(p.id)}">${license?'Comprar licencia':'Comprar ahora'}</button>
+            </div>
+            <div class="hero-links"><a href="${url}">Ver detalles →</a><button>${license?'¿Es compatible?':'Consultar modelo'}</button></div>`;
+          $('.hero-links button',story).onclick=()=>AnluvAdvice(key,p);
         }
-        const {label,id,title,description,items,featured:p} = topics[currentTopic];
-        const primary = p.id === id, license = isLicense(p);
-        const url = productPath(p.id);
-        recommendations = items.filter(item => item !== p).slice(0,4);
-        guided = recommendations.length > 0;
-        $('#guide-result').innerHTML = `
-          <a class="art ${license ? 'dark' : ''}" href="${url}">
-            ${license ? '' : '<img src="'+safe(p.img || '/assets/brand/logo-mark.svg?v=4')+'" alt="">'}
-            <div class="copy"><small>${license && !primary ? 'LICENCIA' : label}</small>
-            <h2 class="${primary ? '' : 'alternate'}">${primary ? title : safe(p.nombre)}</h2>
-            ${primary ? '<p>'+description+'</p>' : ''}</div>
-          </a>
-          <div class="purchase">
-            <div><b>${Anluv.precio(p.precio)}</b><span>${license && primary ? 'Por 12 meses' : 'Por unidad'}</span></div>
-            ${license ? '<a class="link" target="_blank" rel="noopener" href="'+safe(Anluv.waLink('Hola ANLUV, ¿me ayudan a confirmar si '+p.nombre+' es compatible con mi equipo?'))+'">¿Me sirve?</a>' : ''}
-            <a class="cta" href="${url}">${license ? 'Ver licencia' : 'Ver producto'} →</a>
-          </div>`;
         aplicar();
       }
-      $$('a[href="#licencias"],a[href="#inicio"]').forEach(a => a.addEventListener('click',() => selectTopic(0)));
+      $$('a[href="#licencias"],a[href="#inicio"]').forEach(a=>a.addEventListener('click',()=>selectTopic(0)));
+      function recentProducts(){
+        const history = Anluv.recent().slice(0,3);
+        $('#recent').hidden=!history.length;
+        $('#recent-list').replaceChildren(...history.map(AnluvSuggestion));
+      }
+      recentProducts();
+      window.addEventListener('pageshow',recentProducts);
+      const defaultTopic = Math.max(0,topics.findIndex(t=>t.items.length));
+      const comparable = p => PRODUCTOS.some(x=>x.id!==p.id && x.cat===p.cat && x.stock>0);
 
       function tarjeta(p) {
         const esDigital = p.tipo === 'digital' && !p.img;
@@ -474,7 +482,7 @@
           : '<div class="card-media"><img src="' + safe(p.img || '/assets/brand/logo-mark.svg?v=4') + '" alt="' + safe(p.nombre) + '" loading="lazy"></div>';
         const badges =
           '<div class="card-badges">' +
-            '<span class="badge badge-tipo">' + (esDigital
+            '<span class="badge badge-tipo">' + (p.tipo==='digital'
               ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7Z"/></svg>Digital'
               : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Físico') + '</span>' +
           '</div>';
@@ -488,13 +496,15 @@
               '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.4 12 21 12 21Z"/></svg>' +
             '</button>' +
             '<div class="card-cuerpo">' +
-              '<h3><a href="' + productPath(p.id) + '">' + safe(p.nombre) + '</a></h3>' +
-              disponibilidad +
+              '<h3><a href="' + productPath(p.id) + '">' + safe(Anluv.label(p)) + '</a></h3>' +
+              (p.condicion!=='nuevo' && !isLicense(p) ? '<small class="condition">'+safe(CONDICIONES[p.condicion]?.nombre)+'</small>' : '') + disponibilidad +
               '<div class="card-precio"><span class="precio" data-precio="' + p.precio + '">' + Anluv.precio(p.precio) + '</span></div>' +
               '<div class="card-acciones">' +
-                '<button class="btn btn-primary" type="button" data-add="' + p.id + '"' + (p.stock === 0 ? ' disabled' : '') + '>Añadir al carrito</button>' +
+                (p.stock>0 ? '<button class="btn btn-primary" type="button" data-buy="'+safe(p.id)+'">'+(isLicense(p)?'Comprar licencia':'Comprar ahora')+'</button>' :
+                '<a class="btn" href="'+productPath(p.id)+'">Consultar stock</a>') +
               '</div>' +
-              '<div class="card-secondary"><button class="card-compare" type="button" data-compare="' + p.id + '">Comparar</button></div>' +
+              '<div class="card-secondary">'+(p.stock>0?'<button type="button" data-add="'+safe(p.id)+'">+ Carrito</button>':'')+
+              (p.stock>0 && comparable(p)?'<button type="button" data-compare="'+safe(p.id)+'">Comparar</button>':'')+'</div>'+
             '</div>' +
           '</article>'
         );
@@ -503,9 +513,11 @@
       function aplicar() {
         const {words, max} = interpretar(estado.q);
         const maxEfectivo = Math.min(estado.max, max);
+        const focus = words.length===1 && ['celular','laptop','licencia'].includes(words[0]) ? words[0] : '';
         const candidates = (guided ? recommendations : PRODUCTOS).filter(p => {
+          if (focus) return department(p)===focus+(focus==='celular'?'es':'s');
           if (!words.length) return true;
-          const haystack = normalize([p.nombre,p.marca,p.cat,p.model,p.sku,p.resumen,p.tipo,
+          const haystack = normalize([department(p),p.nombre,p.marca,p.cat,p.model,p.sku,p.resumen,p.tipo,
             isLicense(p) ? 'licencia' : '', ...Object.values(p.specs || {})].join(' '));
           return words.every(w => haystack.includes(w));
         });
@@ -523,8 +535,7 @@
         if (estado.orden === 'precio-asc') lista.sort((a, b) => a.precio - b.precio);
         else if (estado.orden === 'precio-desc') lista.sort((a, b) => b.precio - a.precio);
         else if (estado.orden === 'relevancia') {
-          const rank = p => p.stock <= 0 ? 3 : isLicense(p) ? 0 :
-            /mouse|teclado|audio|auricular|parlante|laptop|cargador|microfono|scooter/.test(p.cat) ? 1 : 2;
+          const rank = p => p.stock<=0 ? 5 : ({licencias:0,laptops:1,celulares:2,otros:3})[department(p)];
           lista.sort((a,b) => rank(a) - rank(b));
         }
 
@@ -615,14 +626,17 @@
       }
       function renderCompare() {
         const selected = PRODUCTOS.filter(product => compareIds.has(product.id));
-        const specs = [...new Set(selected.flatMap(product => Object.keys(product.especificaciones || {})))].slice(0, 8);
-        $('#compare-table').innerHTML = '<div class="compare-products">' + selected.map(product => '<article><img src="' + safe(product.img) + '" alt="' + safe(product.nombre) + '"><h3>' + safe(product.nombre) + '</h3><b>' + Anluv.precio(product.precio) + '</b><button class="compare-remove" type="button" data-compare="' + safe(product.id) + '">Quitar</button></article>').join('') + '</div><div class="compare-specs">' + [['Estado', product => CONDICIONES[product.condicion]?.nombre || '—'], ['Garantía', product => product.garantia || 'Consultar'], ['Envío', product => product.envio || 'Consultar'], ...specs.map(key => [key, product => product.especificaciones?.[key] || '—'])].map(([label, value]) => '<div class="compare-row"><b>' + safe(label) + '</b>' + selected.map(product => '<span>' + safe(value(product)) + '</span>').join('') + '</div>').join('') + '</div>';
+        const specs = [...new Set(selected.flatMap(product => Object.keys(product.specs || {})))].slice(0, 8);
+        $('#compare-table').innerHTML = '<div class="compare-products">' + selected.map(product => '<article><img src="' + safe(product.img) + '" alt="' + safe(product.nombre) + '"><h3>' + safe(product.nombre) + '</h3><b>' + Anluv.precio(product.precio) + '</b><button class="compare-remove" type="button" data-compare="' + safe(product.id) + '">Quitar</button></article>').join('') + '</div><div class="compare-specs">' + [['Estado', product => CONDICIONES[product.condicion]?.nombre || '—'], ['Garantía', product => product.warranty || 'Consultar'], ['Envío', product => product.envio || 'Consultar'], ...specs.map(key => [key, product => product.specs?.[key] || '—'])].map(([label, value]) => '<div class="compare-row"><b>' + safe(label) + '</b>' + selected.map(product => '<span>' + safe(value(product)) + '</span>').join('') + '</div>').join('') + '</div>';
       }
       document.addEventListener('click', event => {
         const target = event.target.closest('[data-compare]');
         if (!target) return;
         const id = target.dataset.compare;
         if (compareIds.has(id)) compareIds.delete(id);
+        else if (PRODUCTOS.some(x=>compareIds.has(x.id) && x.cat!==PRODUCTOS.find(p=>p.id===id)?.cat)) {
+          Anluv.toast('Compara productos de la misma categoría.'); return;
+        }
         else if (compareIds.size < 3) compareIds.add(id);
         else { Anluv.toast('Compara hasta 3 productos a la vez.'); return; }
         updateCompare();
@@ -690,6 +704,9 @@
         if (cat) cat.value = estado.q;
         aplicar();
         if (estado.q) {
+          const q = normalize(estado.q);
+          const segment = /antivirus|licencia|eset/.test(q)?'licencias':/laptop|macbook|notebook/.test(q)?'laptops':/celular|iphone|smartphone|movil/.test(q)?'celulares':'otros';
+          Anluv.hit($('#grid-productos').childElementCount?'search':'miss','@'+segment);
           $('#catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
           Anluv.toast('Mostrando resultados para «' + estado.q + '»');
         }
@@ -709,7 +726,7 @@
         AnluvQuickBuy(AnluvCart.items.slice());
       });
 
-      selectTopic(0);
+      selectTopic(defaultTopic);
       if (location.hash === '#catalogo') { guided=false; aplicar(); }
       window.addEventListener('hashchange', () => {
         if (location.hash === '#catalogo' && guided) { guided=false; aplicar(); }
