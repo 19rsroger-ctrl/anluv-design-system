@@ -67,10 +67,14 @@ for (const product of products) {
 
 const licenses = products.filter(product => product.type === 'digital' || /^(antivirus|licencias?|software)$/i.test(product.category))
   .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
-const cards = licenses.map(product => `<a class="spotlight" href="${escapeHtml(productUrl(product))}">
-  <div class="offer-copy"><small>${escapeHtml(product.brand || 'ANLUV')} · Licencias</small>
-  <h2>${escapeHtml(product.name)}</h2><p>${escapeHtml(money(product.price))}${product.stock > 0 ? '' : ' · Agotado'}</p>
-  <span class="offer-action">Ver licencia</span></div></a>`).join('');
+const featured = licenses.find(p => p.slug === 'antivirus-1-ano' && p.stock > 0) || licenses[0];
+const annual = featured?.slug === 'antivirus-1-ano';
+const cards = featured ? `<a class="art dark" href="${escapeHtml(productUrl(featured))}">
+  <div class="copy"><small>${annual ? 'LICENCIA ANUAL' : 'LICENCIA'}</small>
+  <h2>${annual ? 'ESET<br>Antivirus' : escapeHtml(featured.name)}</h2>
+  ${annual ? '<p>Un año de protección para tu equipo.</p>' : ''}</div></a>
+  <div class="purchase"><div><b>${escapeHtml(money(featured.price))}</b><span>${featured.stock <= 0 ? 'Agotado' : annual ? 'Por 12 meses' : 'Por unidad'}</span></div>
+  <a class="cta" href="${escapeHtml(productUrl(featured))}">Ver licencia →</a></div>` : '';
 const homePath = join(process.cwd(), 'index.html');
 const home = await readFile(homePath, 'utf8');
 await writeFile(homePath, home.replace('<!-- digital-products -->', () => cards || '<p>Actualmente no hay licencias publicadas.</p>')

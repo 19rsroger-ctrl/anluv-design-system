@@ -11,6 +11,7 @@
   <link rel="icon" href="/assets/brand/favicon.svg?v=2">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
   <link rel="stylesheet" href="/assets/store.css?v=visual1">
+  <link rel="stylesheet" href="/assets/guide.css?v=1">
 </head>
 <body>
 
@@ -49,14 +50,27 @@
       </div>
   </div>
   <main id="inicio">
-    <section aria-label="Licencias" id="licencias" class="shop-licenses">
-      <div class="wrap"><h1 class="sr-only">Licencias y electrónicos ANLUV</h1><div id="license-products" class="shop-grid"><!-- digital-products --></div></div>
+    <section id="licencias" class="wrap" aria-labelledby="guide-title">
+      <div class="opening">
+        <h1 id="guide-title">¿Qué necesitas <i>hoy?</i></h1>
+        <p>Elige lo que quieres hacer y descubre qué producto te puede servir.</p>
+      </div>
+      <div class="guide">
+        <div class="paths" role="group" aria-label="Elige una necesidad">
+<button type="button" class="on" aria-pressed="true" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6z M8 12l3 3 5-6"/></svg><em>Proteger mi equipo</em><u>Proteger</u><span aria-hidden="true">→</span></button>
+<button type="button" aria-pressed="false" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v12H4z M2 20h20"/></svg><em>Trabajar con comodidad</em><u>Trabajar</u><span aria-hidden="true">→</span></button>
+<button type="button" aria-pressed="false" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 17v-6a9 9 0 0 1 18 0v6 M3 13h4v8H5q-2 0-2-2z M21 13h-4v8h2q2 0 2-2z"/></svg><em>Escuchar música</em><u>Audio</u><span aria-hidden="true">→</span></button>
+<button type="button" aria-pressed="false" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11z M9 4V2h6v2 M8 21v-7h8v7 M10 9h4"/></svg><em>Llevar mi laptop</em><u>Viajar</u><span aria-hidden="true">→</span></button>
+<button type="button" aria-pressed="false" aria-controls="guide-result" disabled><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg><em>Cargar mis dispositivos</em><u>Cargar</u><span aria-hidden="true">→</span></button>
+        </div>
+        <div class="story" aria-live="polite" id="guide-result"><!-- digital-products --></div>
+      </div>
     </section>
 
     <!-- ============ Navegación visual ============ -->
     <section class="visual-browse" id="seleccion" data-od-id="seccion-seleccion">
       <div class="wrap">
-        <div class="browse-title"><h2>Electrónicos</h2><a href="#catalogo">Ver todo →</a></div>
+        <div class="browse-title"><h2>Explora por categoría</h2><a href="#catalogo">Ver todo →</a></div>
         <div class="family-carousel">
           <button class="family-arrow family-arrow-prev" type="button" aria-label="Ver familias anteriores" data-family-scroll="prev">‹</button>
           <div id="visual-categories" class="visual-categories" aria-label="Familias de productos"></div>
@@ -68,7 +82,7 @@
     <!-- ============ Catálogo ============ -->
     <section class="poster" id="catalogo" data-od-id="seccion-catalogo" style="padding-top:24px">
       <div class="wrap">
-        <div class="poster-head"><h2 id="catalog-title">Todos los productos</h2></div>
+        <div class="poster-head"><h2 id="catalog-title">Todos los productos</h2><button id="show-all" type="button">Ver catálogo →</button></div>
         <div class="catalogo-layout">
           <!-- Filtros -->
           <aside class="filtros" id="filtros" aria-label="Filtros del catálogo">
@@ -351,14 +365,8 @@
       const estado = {q:'', cats:new Set(), conds:new Set(), tipos:new Set(), marcas:new Set(), min:0, max:Infinity, stock:false, orden:'relevancia'};
       const filters = $('.filter-panel');
       const sheet = $('#filter-sheet');
-      const mobile = matchMedia('(max-width:940px)');
-      function mountFilters() {
-        if (!mobile.matches && sheet.open) sheet.close();
-        (mobile.matches ? sheet : $('#filtros')).append(filters);
-      }
-      mobile.addEventListener('change', mountFilters);
-      mountFilters();
-      if (mobile.matches) $('#f-categorias').parentElement.open = false;
+      sheet.append(filters);
+      if (matchMedia('(max-width:940px)').matches) $('#f-categorias').parentElement.open = false;
       $('#filtros-toggle').onclick = () => sheet.showModal();
       $('#filter-close').onclick = () => sheet.close();
       $('#filter-results').onclick = () => {
@@ -401,7 +409,7 @@
         event.preventDefault();
         const categories = link.dataset.browseCategories.split('|');
         resetFilters();
-        $('#busca-catalogo').value = '';
+        $$('input[type="search"]').forEach(input => input.value = '');
         estado.q = ''; estado.cats = new Set(categories);
         aplicar(); $('#catalogo').scrollIntoView({behavior:'smooth', block:'start'});
       }));
@@ -423,27 +431,64 @@
 
       const productPath = id => window.staticProductIds?.includes(id) ? '/p/' + encodeURIComponent(id) + '/' : 'producto.html?id=' + encodeURIComponent(id);
       const isLicense = p => p.tipo === 'digital' || /^(antivirus|licencias?|software)$/i.test(p.cat);
-      const licenses = PRODUCTOS.filter(isLicense).sort((a,b) => Number(b.stock > 0) - Number(a.stock > 0));
-      if (window.ANLUV_CATEGORY_NAMES) {
-        const host = $('#license-products');
-        const offers = licenses.map(p => {
-          const link = document.createElement('a');
-          link.className = 'spotlight';
-          link.href = productPath(p.id);
-          link.innerHTML = '<div class="offer-copy"><small>' + safe(p.marca) + ' · Licencias</small>' +
-            '<h2>' + safe(p.nombre) + '</h2><p>' + Anluv.precio(p.precio) + (p.stock > 0 ? '' : ' · Agotado') +
-            '</p><span class="offer-action">Ver licencia</span></div>';
-          return link;
+      const topics = [
+        ['Cuida tu equipo','LICENCIA ANUAL','antivirus-1-ano','ESET<br>Antivirus','Un año de protección para tu equipo.',/cubierta-de-plastico|kit-de-limpieza|cooler|antirrobo/],
+        ['Para tu escritorio','ESCRITORIO','mouse-inalambrico-thinkpad-usb-c-morfn60-lenovo','Mouse<br>ThinkPad','Conexión inalámbrica con receptor USB-C.',/mouse|teclado|cooler|microfono|soporte-multiproposito/],
+        ['Más opciones de audio','AUDIO','auriculares-inalambricos-te-8072-teros','Auriculares<br>Teros','Música sin cables con los auriculares TE-8072.',/auricular|parlante|audifono/],
+        ['Para llevar contigo','EN MOVIMIENTO','mochila-antirrobo-xiaomi-con-mando-de-aluminio','Mochila<br>Xiaomi','Una mochila antirrobo para llevar tus accesorios.',/mochila|bateria-portatil|cable-de-carga/],
+        ['Carga y energía','ENERGÍA','cable-de-carga-5-en-1-100cm','Cable de<br>carga 5 en 1','Un metro de cable con varias conexiones.',/cable-de-carga|cargador|bateria-portatil/]
+      ].map(([heading,label,id,title,description,pattern],i) => {
+        const items = PRODUCTOS.filter(p => p.stock > 0 && (p.id === id || pattern.test(p.id) || (!i && isLicense(p))));
+        const featured = items.find(p => p.id === id) || (i ? items[0] : items.find(isLicense));
+        return {heading,label,id,title,description,items,featured};
+      });
+      let guided = false, recommendations = [], currentTopic = 0;
+      const paths = $$('.paths button');
+      paths.forEach((button,i) => {
+        button.disabled = !topics[i].featured;
+        button.onclick = () => selectTopic(i);
+      });
+      function selectTopic(index) {
+        resetFilters();
+        estado.q = '';
+        $$('input[type="search"]').forEach(input => input.value = '');
+        currentTopic = topics[index].featured ? index : topics.findIndex(t => t.featured);
+        paths.forEach((button,i) => {
+          button.classList.toggle('on',i === currentTopic);
+          button.setAttribute('aria-pressed',String(i === currentTopic));
         });
-        host.replaceChildren(...offers);
-        if (!offers.length) host.textContent = 'Actualmente no hay licencias publicadas.';
+        if (currentTopic < 0) {
+          $('#guide-result').textContent = 'Consulta el catálogo para ver la disponibilidad.';
+          aplicar();
+          return;
+        }
+        const {label,id,title,description,items,featured:p} = topics[currentTopic];
+        const primary = p.id === id, license = isLicense(p);
+        const url = productPath(p.id);
+        recommendations = items.filter(item => item !== p).slice(0,4);
+        guided = recommendations.length > 0;
+        $('#guide-result').innerHTML = `
+          <a class="art ${license ? 'dark' : ''}" href="${url}">
+            ${license ? '' : '<img src="'+safe(p.img || '/assets/brand/logo-mark.svg')+'" alt="">'}
+            <div class="copy"><small>${license && !primary ? 'LICENCIA' : label}</small>
+            <h2 class="${primary ? '' : 'alternate'}">${primary ? title : safe(p.nombre)}</h2>
+            ${primary ? '<p>'+description+'</p>' : ''}</div>
+          </a>
+          <div class="purchase">
+            <div><b>${Anluv.precio(p.precio)}</b><span>${license && primary ? 'Por 12 meses' : 'Por unidad'}</span></div>
+            ${license ? '<a class="link" target="_blank" rel="noopener" href="'+safe(Anluv.waLink('Hola ANLUV, ¿me ayudan a confirmar si '+p.nombre+' es compatible con mi equipo?'))+'">¿Me sirve?</a>' : ''}
+            <a class="cta" href="${url}">${license ? 'Ver licencia' : 'Ver producto'} →</a>
+          </div>`;
+        aplicar();
       }
+      $$('a[href="#licencias"],a[href="#inicio"]').forEach(a => a.addEventListener('click',() => selectTopic(0)));
+
       function tarjeta(p) {
         const esDigital = p.tipo === 'digital' && !p.img;
 
         const media = esDigital
           ? '<div class="card-media digital-art"><svg class="circuito" viewBox="0 0 200 150" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1"><path d="M20 30h40v30h40M20 120h50V80h60m-90-20v-20m140 50h-40v40m60-90h-30v50"/></svg><span class="lic-logo" aria-hidden="true">' + p.marca.slice(0, 1) + '</span></div>'
-          : '<div class="card-media"><img src="' + p.img + '" alt="' + p.nombre + '" loading="lazy"></div>';
+          : '<div class="card-media"><img src="' + safe(p.img || '/assets/brand/logo-mark.svg') + '" alt="' + safe(p.nombre) + '" loading="lazy"></div>';
         const badges =
           '<div class="card-badges">' +
             '<span class="badge badge-tipo">' + (esDigital
@@ -460,7 +505,7 @@
               '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.4 12 21 12 21Z"/></svg>' +
             '</button>' +
             '<div class="card-cuerpo">' +
-              '<h3><a href="' + productPath(p.id) + '">' + p.nombre + '</a></h3>' +
+              '<h3><a href="' + productPath(p.id) + '">' + safe(p.nombre) + '</a></h3>' +
               disponibilidad +
               '<div class="card-precio"><span class="precio" data-precio="' + p.precio + '">' + Anluv.precio(p.precio) + '</span></div>' +
               '<div class="card-acciones">' +
@@ -475,7 +520,7 @@
       function aplicar() {
         const {words, max} = interpretar(estado.q);
         const maxEfectivo = Math.min(estado.max, max);
-        const candidates = PRODUCTOS.filter(p => {
+        const candidates = (guided ? recommendations : PRODUCTOS).filter(p => {
           if (!words.length) return true;
           const haystack = normalize([p.nombre,p.marca,p.cat,p.model,p.sku,p.resumen,p.tipo,
             isLicense(p) ? 'licencia' : '', ...Object.values(p.specs || {})].join(' '));
@@ -500,6 +545,9 @@
           lista.sort((a,b) => rank(a) - rank(b));
         }
 
+        $('#show-all').hidden = !guided;
+        $('#catalogo').classList.toggle('guided',guided);
+        if (guided) $('#catalog-title').textContent = topics[currentTopic].heading;
         $('#grid-productos').innerHTML = lista.map(tarjeta).join('');
         document.dispatchEvent(new CustomEvent('anluv:render', { detail: { root: $('#grid-productos') } }));
         $('#contador').textContent = lista.length + (lista.length === 1 ? ' producto' : ' productos') + (estado.q ? ' para «' + estado.q + '»' : '');
@@ -644,6 +692,7 @@
       }
       low.oninput = high.oninput = updatePrice;
       function resetFilters() {
+        guided = false;
         estado.cats.clear(); estado.conds.clear(); estado.tipos.clear(); estado.marcas.clear();
         resetPrice(); estado.stock = false;
         brandQuery.value=''; brandQuery.oninput();
@@ -668,11 +717,12 @@
       });
       catInput.addEventListener('input', () => { estado.q = catInput.value.trim(); aplicar(); });
 
-      $$('.browse-title a, .store-links a[href="#catalogo"]').forEach(link => {
+      $$('.browse-title a, .store-links a[href="#catalogo"], .magic-nav a[href="#catalogo"], #show-all').forEach(link => {
         link.onclick = () => {
           estado.q = '';
           $$('input[type="search"]').forEach(input => input.value = '');
           resetFilters(); aplicar();
+          if (link.id==='show-all') $('#catalogo').scrollIntoView();
         };
       });
 
@@ -682,7 +732,11 @@
         AnluvQuickBuy(AnluvCart.items.slice());
       });
 
-      aplicar();
+      selectTopic(0);
+      if (location.hash === '#catalogo') { guided=false; aplicar(); }
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#catalogo' && guided) { guided=false; aplicar(); }
+      });
       const query = new URLSearchParams(location.search).get('q');
       if (query) document.dispatchEvent(new CustomEvent('anluv:buscar', {detail:{q:query}}));
     })());
