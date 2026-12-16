@@ -1,0 +1,52 @@
+@font-face{font-family:Nunito Sans;src:url(brand/nunito-sans.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+@font-face{font-family:Fraunces;src:url(brand/fraunces.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Fraunces;src:url(brand/fraunces-i.woff2) format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+:root{
+  --font-body:'Nunito Sans',system-ui,sans-serif;--font-display:var(--font-body);
+  --pine:#103e40;--jade:#087669;--foam:#8de0c5;--peach:#ff926f;
+}
+:root:not([data-theme=dark]){
+  --bg:#fffbf5;--surface:#fff;--surface-2:#f0f3ed;--fg:#122f31;--muted:#516566;
+  --primary:var(--pine);--accent:var(--jade);--border:#dce6df;--accent-soft:#dff3eb
+}
+html[data-theme=dark]{--bg:#0d2427;--surface:#133235;--surface-2:#1a393b;--fg:#fffaf1;--accent:var(--foam);--accent-ink:#103e40;--muted:#bad2ce;--border:#315356}
+.logo{flex:none}
+.logo img{width:134px;height:auto}
+[data-theme=dark] .topbar .logo img{content:url(brand/anluv-light.svg)}
+#guide-title,.guide .art h2,.browse-title h2,#catalogo h2,#ayuda h2,.ficha-info h1,.more h2,.relacionados h2{
+  font-family:Fraunces,Georgia,serif;font-weight:450;letter-spacing:-.047em;line-height:1.08
+}
+#guide-title{font-size:clamp(45px,5.1vw,72px)}
+#guide-title i{color:var(--accent);font-weight:430}
+.opening p{max-width:315px;line-height:1.5}
+.paths button.on{background:#dcf3e8;color:var(--pine)}
+.paths button.on span,.paths button.on svg{color:var(--jade)}
+.guide .art h2{font-size:clamp(32px,3.4vw,52px)}
+.purchase b{font-family:var(--font-body);font-weight:750}
+.guide .cta,#ficha-comprar,#cta-movil-comprar,.card-acciones .btn,.help-line .button{background:var(--pine);color:white;border-radius:14px;font-weight:700}
+[data-theme=dark] :is(.guide .cta,#ficha-comprar,#cta-movil-comprar,.card-acciones .btn,.help-line .button){background:var(--foam);color:var(--pine)}
+.card h3 a{display:block}
+#ayuda{padding:36px 4%;margin-block:32px 64px;background:var(--surface-2);border:none;border-radius:24px}
+#ayuda p{max-width:55ch}
+footer{background:var(--pine)}
+.footer-marca p{color:#e0eee8}
+@media(max-width:980px){.opening p{max-width:218px}.logo img{width:112px}}
+@media(max-width:800px){
+  #guide-title{font-size:clamp(26px,8.5vw,52px)}
+  .guide .art h2{font-size:clamp(23px,6.7vw,41px)}
+  #ayuda{padding:25px 6%;margin-bottom:32px}
+  .paths button{font-weight:650}
+  .guide .art .copy{width:54%}
+}
+@media(max-width:390px){.guide .cta{padding-inline:10px;font-size:13px}.purchase b{font-size:18px}}
+.searchbox input::placeholder{color:var(--muted);opacity:1}
+@media(min-width:721px) and (max-width:1180px){
+  .topbar .store-links{flex:none;gap:clamp(10px,1.7vw,22px)}
+  .topbar .searchbox{flex:1 1 auto;min-width:130px}
+  .topbar .wrap{gap:12px}
+}
+@media(min-width:721px) and (max-width:800px){
+  .topbar .store-links{display:flex;gap:10px}
+  .topbar .store-links a{font-size:12px}
+  .topbar .logo img{width:100px}
+}

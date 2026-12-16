@@ -139,7 +139,7 @@
       lista.innerHTML =
         '<div class="cart-vacio">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg>' +
-        '<p><b>Tu carrito está tranquilo, como el mar en calma.</b><br>Cuando encuentres tu herramienta exacta, la guardamos aquí.</p></div>';
+        '<p><b>Tu carrito está vacío.</b><br>Aquí verás los productos que elijas.</p></div>';
     } else {
       lista.innerHTML = Cart.items.map(i => {
         const p = PRODUCTOS.find(x => x.id === i.id);
