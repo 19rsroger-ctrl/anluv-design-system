@@ -22,24 +22,21 @@
   };
 
   /* ---------- Tema claro / oscuro ---------- */
-  const temaGuardado = localStorage.getItem('anluv:tema');
-  const temaInicial = temaGuardado || 'light';
-  document.documentElement.dataset.theme = temaInicial;
-
-  function pintarTema() {
-    const oscuro = document.documentElement.dataset.theme === 'dark';
-    $$('.btn-tema').forEach(b => {
-      b.innerHTML = (oscuro ? I.sun : I.moon) + '<span class="sr-only">Cambiar tema</span>';
-      b.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
-    });
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const choice = $('#appearance');
+  if (choice) {
+    choice.value = localStorage.getItem('anluv:tema') || 'auto';
+    function applyTheme() {
+      document.documentElement.dataset.theme = choice.value === 'auto'
+        ? (system.matches ? 'dark' : 'light') : choice.value;
+    }
+    choice.onchange = () => {
+      localStorage.setItem('anluv:tema', choice.value);
+      applyTheme();
+    };
+    system.addEventListener('change',applyTheme);
+    applyTheme();
   }
-  $$('.btn-tema').forEach(b => b.addEventListener('click', () => {
-    const nuevo = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = nuevo;
-    localStorage.setItem('anluv:tema', nuevo);
-    pintarTema();
-  }));
-  pintarTema();
 
   /* ---------- Moneda ---------- */
   let moneda = localStorage.getItem('anluv:moneda') || 'PEN';
@@ -408,6 +405,7 @@
       const i = this.items.indexOf(id);
       if (i >= 0) this.items.splice(i, 1); else this.items.push(id);
       localStorage.setItem(this.clave, JSON.stringify(this.items));
+      document.dispatchEvent(new Event('anluv:favorites'));
       return i < 0; // true si quedó guardado
     }
   };
@@ -565,7 +563,6 @@
       panel.innerHTML='<ul class="suggest-list"></ul>';
       root.append(panel);
     }
-    const local = input.id==='busca-catalogo';
     const camera = document.createElement('button');
     camera.type='button';
     camera.className='search-camera';
@@ -588,7 +585,6 @@
       pintarSugerencias() {
         ul.replaceChildren();
         const q=input.value.trim();
-        if (!q && local) return;
         const query=plain(q);
         const terms=query.split(/\s+/).filter(t=>!['de','para','un','una'].includes(t));
         function add(node) {
@@ -604,6 +600,7 @@
           add(b);
         }
         if (!query) {
+          PRODUCTOS.filter(p=>p.stock>0 && (p.tipo==='digital'||p.cat==='antivirus')).slice(0,2).forEach(p=>add(productSuggestion(p)));
           [...new Set([...historialBusquedas(),'Antivirus','Mouse','Auriculares','Laptop'])].slice(0,5).forEach(t=>action(t,t));
           return;
         }
@@ -620,7 +617,6 @@
         guardarBusqueda(q);
         this.cerrar();
         input.blur();
-        if (local) return;
         window.AnluvCatalogReady.then(()=>document.dispatchEvent(new CustomEvent('anluv:buscar',{detail:{q}})));
       }
     };
@@ -654,34 +650,31 @@
     $$('.reveal').forEach(el => el.classList.add('in'));
   }
 
-  /* ---------- Magic nav ---------- */
-  const nav = $('.magic-nav');
-  if (nav) {
-    const indicador = $('.indicador', nav);
-    const links = $$('a[href^="#"]', nav);
-    function mover(a) {
-      if (!a || !indicador) return;
-      indicador.style.left = a.offsetLeft + 'px';
-      indicador.style.width = a.offsetWidth + 'px';
-    }
-    links.forEach(a => a.addEventListener('click', () => {
-      links.forEach(x => x.classList.remove('activo'));
-      a.classList.add('activo');
-      mover(a);
-    }));
-    const secciones = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
-    const spy = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (en.isIntersecting) {
-          const a = links.find(l => l.getAttribute('href') === '#' + en.target.id);
-          if (a) { links.forEach(x => x.classList.remove('activo')); a.classList.add('activo'); mover(a); }
-        }
-      });
-    }, { rootMargin: '-38% 0px -52% 0px' });
-    secciones.forEach(s => spy.observe(s));
-    window.addEventListener('resize', () => mover($('a.activo', nav) || links[0]));
-    requestAnimationFrame(() => mover($('a.activo', nav) || links[0]));
-  }
+  window.AnluvCategories = function() {
+      const categoryName = slug => slug.replace(/-/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
+      return [...new Set(PRODUCTOS.map(p => p.cat))].sort().map(id => ({ id, nombre: window.ANLUV_CATEGORY_NAMES?.[id] || (CATEGORIAS.find(c => c.id === id) || {}).nombre || categoryName(id) }));
+  };
+  window.AnluvFamilies = function(categoriasCatalogo) {
+      const groupDefinitions = [
+        {id:'perifericos',name:'Periféricos',match:/mouse|teclad|webcam/},
+        {id:'audio',name:'Audio',match:/audio|auricular|audifono|parlante|microfono|headset/},
+        {id:'laptops',name:'Laptops',match:/laptop|notebook/},
+        {id:'energia',name:'Energía',match:/cable|bateria|cargador|adaptador/},
+        {id:'movilidad',name:'Movilidad',match:/scooter|movilidad/},
+        {id:'mochilas',name:'Mochilas',match:/mochila/},
+        {id:'auto',name:'Para el auto',match:/auto|vehiculo|carro/}
+      ];
+      const assignedCategories = new Set();
+      const groupedCategories = groupDefinitions.map(group => {
+        const categories = categoriasCatalogo.filter(category => !assignedCategories.has(category.id) && group.match.test((category.id + ' ' + category.nombre).toLowerCase()));
+        categories.forEach(category => assignedCategories.add(category.id));
+        return {...group, categories};
+      }).filter(group => group.categories.length);
+      const remainingCategories = categoriasCatalogo.filter(category => !assignedCategories.has(category.id) && !/^(antivirus|licencias?|software)$/i.test(category.id));
+      if (remainingCategories.length) groupedCategories.push({id:'otros',name:'Otros',detail:'Productos especiales y novedades',categories:remainingCategories});
+      return groupedCategories;
+  };
+  window.AnluvSuggestion = productSuggestion;
 
   /* ---------- Utilidades exportadas ---------- */
   window.Anluv = {
