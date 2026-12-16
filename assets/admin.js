@@ -181,6 +181,7 @@
     let count = 0;
     for (const label of document.querySelectorAll('#order-list label')) {
       label.hidden = !!stage && label.querySelector('select').value !== stage;
+      label.parentElement.hidden=label.hidden;
       if (!label.hidden) count++;
     }
     if (!$('#order-list p')) return;
@@ -233,14 +234,134 @@
   $('#activity-days').onchange=loadActivity;
   $('#activity-report').ontoggle=()=>{ if ($('#activity-report').open) loadActivity(); };
   $('#refresh-orders').onclick = ()=>{loadOrders();if ($('#activity-report').open) loadActivity();};
-  async function loadOrders() {
-    const {data,error} = await db.from('store_orders').select('id,reference,stage,products(name)').order('created_at',{ascending:false});
+  function addNode(parent,tag,txt,cls) {
+    const n=document.createElement(tag);
+    if (txt) n.textContent=txt;
+    if (cls) n.className=cls;
+    parent.append(n);
+    return n;
+  }
+  async function loadRates(){
+    const {data,error}=await db.from('store_rates').select('*').order('zone');
+    if(error) return status('#rate-status','No se pudieron cargar las tarifas.',true);
+    const list=$('#rate-list');
+    list.replaceChildren();
+    if (!data.length) list.textContent='Sin tarifas. Se cotiza el envío por WhatsApp.';
+    for(const r of data){
+      const line=addNode(list,'div',null,'actions');
+      addNode(line,'span',r.zone+' · '+money(r.fee)+' · '+r.eta+(r.enabled?'':' · Pausada'));
+      addNode(line,'button','Editar','secondary').onclick=()=>{
+        $('#rate-zone').value=r.zone;
+        $('#rate-fee').value=r.fee;
+        $('#rate-eta').value=r.eta;
+        $('#rate-fee').focus();
+      };
+      addNode(line,'button',r.enabled?'Pausar':'Activar','secondary').onclick=async e=>{
+        e.currentTarget.disabled=true;
+        const res=await db.from('store_rates').update({enabled:!r.enabled}).eq('zone',r.zone);
+        status('#rate-status',res.error?'No se pudo cambiar la tarifa.':'Tarifa actualizada.',!!res.error);
+        await loadRates();
+      };
+    }
+  }
+  $('#rates').ontoggle=()=>{if($('#rates').open) loadRates();};
+  $('#rate-form').onsubmit=async e=>{
+    e.preventDefault();
+    const zone=$('#rate-zone').value.trim().replace(/\s+/g,' ').toLocaleLowerCase('es');
+    const eta=$('#rate-eta').value.trim();
+    if(zone.length<2 || !eta) return status('#rate-status','Completa la zona y el plazo.',true);
+    const button=e.submitter;
+    button.disabled=true;
+    const {error}=await db.from('store_rates').upsert({zone,fee:Number($('#rate-fee').value),eta,enabled:true});
+    button.disabled=false;
+    if(error) return status('#rate-status','No se pudo guardar la tarifa.',true);
+    e.target.reset();
+    status('#rate-status','Tarifa publicada.');
+    await loadRates();
+  };
+  function orderTools(parent,o){
+    const panel=addNode(parent,'details',null,'order-tools');
+    const review=o.order_feedback;
+    const heading=review?.received ? (review.published?'Reseña publicada':'Reseña por revisar') : 'Invitar a opinar';
+    const license=o.products?.type==='digital'||/^(antivirus|licencias?|software)$/.test(o.products?.category);
+    addNode(panel,'summary',heading+(license?' · Vencimiento':''));
+    if(license){
+      const row=addNode(panel,'div',null,'actions');
+      addNode(row,'span','Vencimiento confirmado');
+      const input=addNode(row,'input');
+      input.type='date';
+      input.setAttribute('aria-label','Fecha de vencimiento');
+      input.value=o.expires_on||'';
+      addNode(row,'button','Guardar fecha','secondary').onclick=async()=>{
+        const {error}=await db.from('store_orders').update({expires_on:input.value||null}).eq('id',o.id).select('id').single();
+        if(error) return status('#order-status','No se pudo guardar la fecha.',true);
+        await loadOrders();
+      };
+      if(o.expires_on){
+        addNode(panel,'button','Descargar aviso de calendario','secondary').onclick=()=>{
+          const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ANLUV//ES','BEGIN:VEVENT','UID:'+o.id+'@anluv.com',
+            'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART;VALUE=DATE:'+o.expires_on.replaceAll('-',''),
+            'SUMMARY:Renovar licencia ANLUV '+o.id.slice(0,8),'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY',
+            'DESCRIPTION:La licencia vence en siete días','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+          const link=document.createElement('a');
+          link.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+          link.download='renovacion-'+o.id.slice(0,8)+'.ics';
+          link.click();
+          setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+        };
+      }
+    }
+    const msg=addNode(panel,'div',null,'muted');
+    msg.setAttribute('role','status');
+    if(review?.received){
+      msg.textContent=review.stars+'/5 · '+review.body;
+      addNode(panel,'button',review.published?'Ocultar reseña':'Publicar reseña','secondary').onclick=async()=>{
+        const {error}=await db.from('order_feedback').update({published:!review.published}).eq('order_id',o.id).select('published').single();
+        if(error) msg.textContent='No se pudo actualizar la reseña.';
+        else await loadOrders();
+      };
+      return;
+    }
+    if(!review){
+      addNode(panel,'button','Crear enlace privado','secondary').onclick=async e=>{
+        e.currentTarget.disabled=true;
+        const {error}=await db.from('order_feedback').insert({order_id:o.id});
+        if(error) return msg.textContent='No se pudo crear. Actualiza Pedidos.';
+        await loadOrders(o.id);
+      };
+      return;
+    }
+    if(new Date(review.valid_until)<=new Date()) return msg.textContent='Invitación vencida.';
+    msg.textContent='Comparte este enlace únicamente con quien compró. Válido hasta '+new Date(review.valid_until).toLocaleDateString('es-PE')+'.';
+    const link=addNode(panel,'input');
+    link.readOnly=true;
+    link.setAttribute('aria-label','Enlace de reseña');
+    link.value='https://anluv.com/producto.html?id='+encodeURIComponent(o.products.slug)+'#opinar='+review.invite;
+    addNode(panel,'button','Copiar enlace','secondary').onclick=async()=>{
+      try {await navigator.clipboard.writeText(link.value);msg.textContent='Enlace copiado.';}
+      catch {link.select();msg.textContent='Copia el enlace seleccionado.';}
+    };
+  }
+  async function loadOrders(expand) {
+    const {data,error} = await db.from('store_orders').select('id,reference,stage,expires_on,products(name,slug,type,category),order_feedback(invite,valid_until,received,body,stars,published)').order('created_at',{ascending:false});
     if (error?.code === 'PGRST205' || error?.code === '42P01') {
       $('[data-panel-target="orders"]').hidden = true;
       selectPanel('products');
       return;
     }
     if (error) return status('#order-status','No se pudo leer pedidos. Comprueba la conexión y la migración de pedidos.',true);
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima'}).format(new Date());
+    const limit=new Date(Date.parse(today)+30*86400000).toISOString().slice(0,10);
+    const due=data.filter(o=>o.stage==='Entregado' && o.expires_on && o.expires_on<=limit).sort((a,b)=>a.expires_on.localeCompare(b.expires_on));
+    const host=$('#due');
+    host.replaceChildren();
+    host.hidden=!due.length;
+    const tab=$('[data-panel-target="orders"]');
+    tab.dataset.due=due.length || '';
+    if(due.length){
+      addNode(host,'h3','Licencias vencidas o por vencer en 30 días');
+      for(const o of due) addNode(host,'div',o.expires_on+' · '+o.reference+' · '+o.products.name+(o.expires_on<today?' · Vencida':''));
+    }
     $('#order-list').replaceChildren();
     const summary = document.createElement('p');
     $('#order-list').append(summary);
@@ -256,7 +377,12 @@
         await loadOrders();
       };
       label.append(select);
-      $('#order-list').append(label);
+      const wrapper=addNode($('#order-list'),'div');
+      wrapper.append(label);
+      if(order.stage==='Entregado' && order.products?.slug){
+        orderTools(wrapper,order);
+        if(expand===order.id) wrapper.querySelector('details').open=true;
+      }
     }
     filterOrders();
   }

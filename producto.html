@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
-  <link rel="stylesheet" href="/assets/purchase.css?v=1">
+  <link rel="stylesheet" href="/assets/purchase.css?v=care1">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -152,6 +152,22 @@
       <details><summary>Preguntas frecuentes</summary><div id="faq"></div></details>
     </section>
 
+    <section id="reviews" class="more" hidden>
+      <h2>Opiniones de compradores</h2>
+      <form id="review-form" hidden>
+        <label>¿Cómo calificas este producto?
+          <select name="rating" required>
+            <option value="">Elige una valoración</option>
+            <option value="5">5 · Excelente</option><option value="4">4 · Bueno</option>
+            <option value="3">3 · Regular</option><option value="2">2 · Malo</option><option value="1">1 · Muy malo</option>
+          </select>
+        </label>
+        <label>Tu experiencia<textarea name="opinion" minlength="3" maxlength="600" required rows="4"></textarea></label>
+        <small>El comentario y la puntuación podrán publicarse sin tu nombre. Evita datos personales y códigos de activación.</small>
+        <button class="btn btn-accent">Enviar opinión</button>
+      </form>
+      <div id="review-status" role="status"></div>
+    </section>
     <!-- Cross-sell: el guía muestra el siguiente paso -->
     <section class="relacionados" id="relacionados" data-od-id="relacionados" aria-labelledby="rel-titulo">
       <div class="relacionados-head">
@@ -255,7 +271,8 @@
   <script src="/assets/supabase-config.js"></script>
   <script src="/assets/data.js"></script>
   <script src="/assets/catalogo-supabase.js?v=purchase1"></script>
-  <script src="/assets/app.js?v=purchase1"></script>
+  <script src="/assets/app.js?v=care1"></script>
+  <script src="/assets/aftercare.js?v=1"></script>
   <script src="/assets/navigation.js?v=purchase1"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {

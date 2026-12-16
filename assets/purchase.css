@@ -45,3 +45,20 @@ body.no-scroll #cta-movil {visibility:hidden}
 .activation small {font-weight:400;line-height:1.45;color:var(--muted)}
 .activation select {width:100%;min-height:44px;padding:8px;border:1px solid var(--border);border-radius:12px;color:var(--fg);background:var(--surface);font:inherit}
 .qb-body [hidden]{display:none!important}
+#resume-cart:not([hidden]) {display:flex;align-items:center;gap:14px;padding:16px;margin-top:24px;border-radius:18px;background:var(--surface-2)}
+#resume-cart img {object-fit:contain;background:white;border-radius:10px}
+#resume-cart div {flex:1;min-width:0}
+#resume-product {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
+#resume-cart button {min-height:44px;font-weight:700;color:var(--accent)}
+#resume-dismiss {width:44px;font-size:24px}
+#delivery-quote:not([hidden]) {padding:12px;background:var(--surface-2);color:var(--fg);border-radius:12px}
+#review-form:not([hidden]),#review-form label {display:grid;gap:10px}
+#review-form {max-width:540px}
+#review-form select,#review-form textarea {border:1px solid var(--border);border-radius:10px;padding:12px;font:inherit;background:var(--surface);color:var(--fg)}
+#reviews article {border-top:1px solid var(--border);padding-block:16px;overflow-wrap:anywhere}
+#reviews article strong {color:var(--accent);font-size:14px}
+@media(max-width:620px){
+  #resume-cart:not([hidden]) {display:grid;grid-template-columns:48px minmax(0,1fr) 44px;gap:6px 12px}
+  #resume-dismiss {grid-area:1/3}
+  #resume-cart [data-open-cart] {grid-column:1/-1;background:var(--surface);border-radius:12px}
+}

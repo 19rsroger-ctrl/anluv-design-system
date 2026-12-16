@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
-  <link rel="stylesheet" href="/assets/purchase.css?v=1">
+  <link rel="stylesheet" href="/assets/purchase.css?v=care1">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -94,6 +94,12 @@
     </section>
 
     <div class="wrap assurances"><span>Boleta o factura</span><span>Yape, Plin o transferencia</span><span>Atención en Ate, Lima</span></div>
+    <aside id="resume-cart" class="wrap" hidden>
+      <img id="resume-image" width="52" height="52" alt="">
+      <div><strong id="resume-amount"></strong><span id="resume-product"></span></div>
+      <button data-open-cart>Retomar pedido →</button>
+      <button id="resume-dismiss" aria-label="Ocultar recordatorio de carrito">×</button>
+    </aside>
     <!-- ============ Navegación visual ============ -->
     <section class="visual-browse" id="seleccion" data-od-id="seccion-seleccion">
       <div class="wrap">
@@ -303,7 +309,8 @@
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/catalogo-supabase.js?v=purchase1"></script>
-  <script src="assets/app.js?v=purchase1"></script>
+  <script src="assets/app.js?v=care1"></script>
+  <script src="/assets/aftercare.js?v=1"></script>
   <script src="/assets/navigation.js?v=purchase1"></script>
   <script>
     /* ============ Portada: licencias + catálogo ============ */

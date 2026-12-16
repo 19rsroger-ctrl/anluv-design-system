@@ -195,3 +195,10 @@ td button {min-height:40px}
 #activity-results {display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:16px}
 #activity-report td:first-child {min-width:140px;white-space:normal}
 #activity-report th {white-space:nowrap}
+#rates summary,.order-tools summary {cursor:pointer;font-weight:700;padding-block:10px}
+#rates .actions,#rates .grid,.order-tools .actions,.order-tools button,.order-tools input {margin-top:12px}
+#rates .actions span {flex:1 1 220px}
+.order-tools {padding:0 0 16px;color:var(--accent)}
+.order-tools input[type=date] {width:auto}
+#due div {padding:10px 0;border-top:1px solid var(--line)}
+[data-due]:not([data-due=""])::after {content:attr(data-due);background:#fae7bd;color:#573b04;font-size:12px;padding:1px 6px;border-radius:12px}

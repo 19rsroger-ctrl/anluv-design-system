@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>Administración · ANLUV</title>
-  <link rel="stylesheet" href="assets/admin.css?v=sales2">
+  <link rel="stylesheet" href="assets/admin.css?v=care1">
   <link rel="icon" href="assets/brand/favicon.svg?v=4">
 </head>
 <body>
@@ -24,6 +24,16 @@
         <button data-panel-target="profit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18 M7 16v-4 M12 16V6 M17 16V9"/></svg>Ganancias</button>
       </nav>
       <section class="admin-panel" data-panel="orders"><div class="page-head"><h2>Pedidos</h2><div class="actions"><button id="refresh-orders" class="secondary icon" aria-label="Actualizar" title="Actualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7 M20 4v6h-6"/></svg></button><button data-toggle="order-entry" aria-expanded="false" aria-controls="order-entry">+ Nuevo pedido</button></div></div>
+        <section class="card" id="due" hidden></section>
+        <details class="card" id="rates"><summary>Tarifas de envío</summary>
+          <p class="muted">Una tarifa en soles por pedido físico. Para actualizar una zona, conserva su nombre. Si cambias el nombre, se crea otra tarifa. Pausa las que ya no uses.</p>
+          <form id="rate-form" class="grid">
+            <label>Distrito o ciudad<input id="rate-zone" required maxlength="70" minlength="2"></label>
+            <label>Envío (S/)<input id="rate-fee" type="number" required step="0.01" min="0" max="999999.99"></label>
+            <label>Plazo de entrega<input id="rate-eta" maxlength="80" required></label>
+            <button>Guardar y publicar</button>
+          </form><div id="rate-status" role="status"></div><div id="rate-list"></div>
+        </details>
         <details class="card" id="activity-report">
           <summary>Actividad de la tienda y renovaciones</summary>
           <label>Periodo<select id="activity-days"><option value="1">Hoy</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option></select></label>
@@ -84,6 +94,6 @@
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=sales2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=care1"></script>
 </body>
 </html>

@@ -87,7 +87,7 @@
   /* ---------- Carrito (pop-up) ---------- */
   const Cart = {
     items: JSON.parse(localStorage.getItem('anluv:carrito') || '[]'),
-    save() { localStorage.setItem('anluv:carrito', JSON.stringify(this.items)); },
+    save() { localStorage.setItem('anluv:carrito', JSON.stringify(this.items)); document.dispatchEvent(new Event('anluv:cart')); },
     add(id, qty) {
       const p = PRODUCTOS.find(x => x.id === id);
       if (!p || p.stock <= 0) return;
@@ -119,6 +119,17 @@
     },
   };
   window.AnluvCart = Cart;
+  function syncCart(){
+    try {
+      const items=JSON.parse(localStorage.getItem('anluv:carrito') || '[]');
+      if(!Array.isArray(items)) return;
+      Cart.items=items;
+      pintarCarrito();
+      document.dispatchEvent(new Event('anluv:cart'));
+    } catch {}
+  }
+  window.addEventListener('pageshow',e=>{ if(e.persisted) syncCart(); });
+  window.addEventListener('storage',e=>{ if(e.key==='anluv:carrito') syncCart(); });
 
   function thumbHTML(p, cls) {
     if (p.img) return '<img class="' + (cls || '') + '" src="' + p.img + '" alt="' + p.nombre + '" loading="lazy">';
@@ -304,9 +315,10 @@
     $('#qb-activation select').selectedIndex = $('#activation')?.selectedIndex || 0;
     $('#qb-delivery').textContent = [
       eset ? 'Coordinamos por WhatsApp la instalación con AnyDesk u otra herramienta acordada, o el envío del código.' : license ? 'Confirma la compatibilidad y la forma de entrega de tu licencia.' : '',
-      physical ? 'Te confirmaremos el costo y el plazo de entrega por WhatsApp. El envío no está incluido en este subtotal.' : ''
+      physical && !window.AnluvDelivery ? 'El envío se confirma por WhatsApp.' : ''
     ].join(' ').trim();
     $('#qb-district input').value = $('#qb-system input').value = '';
+    window.AnluvDelivery?.start(physical,total);
     $('#qb-receipt').selectedIndex = 0;
     $('#payment-options').open = false;
     order = {lines,total,physical,license};
@@ -325,6 +337,7 @@
       ...lines.map(({p,qty})=>'• '+label(p)+' × '+qty+' — '+precio(p.precio*qty)),
       'Productos con IGV: '+precio(total),'Comprobante: '+$('#qb-receipt').value,
       physical && district && 'Destino: '+district,
+      physical && window.AnluvDelivery?.message(),
       !$('#qb-activation').hidden && 'Activación de ESET: '+$('#qb-activation select').value,
       license && system && 'Equipo: '+system,
       license && '¿Me confirman la compatibilidad y la activación?',
