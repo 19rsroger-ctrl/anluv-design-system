@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
-  <link rel="stylesheet" href="/assets/purchase.css?v=web1">
+  <link rel="stylesheet" href="/assets/purchase.css?v=care2">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -130,6 +130,7 @@
         <details id="delivery-preview" hidden>
           <summary>Calcular envío o recojo gratis <span aria-hidden="true">+</span></summary>
         </details>
+        <a class="care-link" href="/devoluciones/" id="rights">Cambios y devoluciones · Ver condiciones →</a>
         <div class="ficha-acciones">
           <button class="btn btn-accent btn-block" type="button" id="ficha-comprar">
             Comprar ahora
@@ -192,7 +193,7 @@
         <a href="/catalogo/">Productos por categoría</a> <a href="/licencias/">Guía de licencias</a>
         <button data-panel="help">Asesor de compra ↗</button>
         <label>Apariencia <select id="appearance"><option value="auto">Automática</option><option value="light">Clara</option><option value="dark">Oscura</option></select></label>
-      </div></div></footer>
+      </div></div><div class="policy-nav"><span>ANLUV E.I.R.L. · RUC 20615561721</span> <a href="/devoluciones/">Cambios y devoluciones</a> <a href="/envios/">Envíos</a> <a href="/terminos/">Términos</a> <a href="/privacidad/">Privacidad</a> <a href="/reclamaciones/">Libro de Reclamaciones</a></div></footer>
 
   <!-- Barra CTA móvil sticky -->
   <div class="cta-movil" id="cta-movil" data-od-id="cta-movil">
@@ -246,6 +247,7 @@
       </label>
       <datalist id="district-list"></datalist>
       <label id="sector-label" hidden>Sector<select id="delivery-sector"></select></label>
+      <label id="street-field" hidden>Dirección de entrega<input autocomplete="street-address" maxlength="180" placeholder="Calle, número e interior"></label>
       <p id="delivery-quote" role="status" hidden></p>
       </div>
       <label id="qb-intent" hidden>¿Qué necesitas?
@@ -267,6 +269,8 @@
         <select id="web-payment"><option>Yape</option><option>Plin</option><option>Transferencia</option></select>
       </label>
       <small>Usaremos tu número para coordinar este pedido. Te confirmaremos el stock, la entrega y el importe antes de pagar.</small>
+      <label id="lic-accept" hidden><input type="checkbox">Confirmo la compatibilidad de mi equipo. Una vez revelado el código o activada la licencia, no procede la devolución por cambio de opinión. Mantengo mis derechos ante fallas o incumplimientos.</label>
+      <small><a href="/devoluciones/" target="_blank">Cambios y devoluciones</a> · <a href="/terminos/" target="_blank">Términos</a> · <a href="/privacidad/" target="_blank">Privacidad</a></small>
       <details id="payment-options">
         <summary>Yape, Plin o transferencia</summary>
         <p>Espera la confirmación del importe y la entrega antes de transferir.</p>
@@ -301,8 +305,8 @@
   <script src="/assets/supabase-config.js"></script>
   <script src="/assets/data.js"></script>
   <script src="/assets/catalogo-supabase.js?v=trust1"></script>
-  <script src="/assets/app.js?v=web1"></script>
-  <script src="/assets/aftercare.js?v=trust1"></script>
+  <script src="/assets/app.js?v=care2"></script>
+  <script src="/assets/aftercare.js?v=care2"></script>
   <script src="/assets/navigation.js?v=web1"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {
@@ -523,7 +527,14 @@
       /* Datos clave */
       const payment = 'Yape, Plin o transferencia';
       const delivery = eset ? 'Instalación remota o envío del código' : isLicense && p.envio === 'Envío por coordinar' ? 'Entrega por coordinar' : p.envio;
-      const datos = [['Entrega',delivery],['Garantía',p.warranty || 'Confirma la cobertura antes de pagar'],['Pago',payment]];
+      if(!p.warranty && !isLicense){
+        if(p.condicion==='usado')p.warranty='3 meses';
+        else if(p.condicion==='reacondicionado')p.warranty='6 meses';
+        else if(['laptops','celulares'].includes(Anluv.department(p)))p.warranty='12 meses';
+        else if(/mouse|auricular|microfono|cargador|bateria|cooler|accesorio|parlante|soporte/.test(p.cat))p.warranty='3 meses';
+      }
+      $('#rights').textContent=isLicense?'Activación y devoluciones · Ver condiciones →':'Cambios y devoluciones en 7 días · Ver condiciones →';
+      const datos = [['Entrega',delivery],['Garantía',p.warranty || (isLicense?'Durante la vigencia contratada':'Confirma la cobertura antes de pagar')],['Pago',payment]];
       $('#datos-clave').innerHTML = datos.map(([key,value]) =>
         '<div><strong>'+key+'</strong><span>'+clean(value)+'</span></div>').join('');
 

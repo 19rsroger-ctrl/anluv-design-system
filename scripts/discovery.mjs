@@ -1,3 +1,4 @@
+import {policies,links} from './policies.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 
@@ -6,7 +7,7 @@ export async function discovery({products,licenses,siteUrl,productUrl,escapeHtml
   const eset=licenses.find(p=>p.slug==='antivirus-1-ano');
   const xml=(key,value)=>value?'<'+key+'>'+esc(value)+'</'+key+'>':'';
   const ids=new Set();
-  const feed=products.filter(p=>!licenses.includes(p)&&p.image_url&&p.price>0&&['nuevo','usado','reacondicionado'].includes(p.condition)).map(p=>{
+  const feed=products.filter(p=>!licenses.includes(p)&&p.image_url&&p.price>0&&p.stock>0&&/^(mouse-|cable-|cubierta-de-plastico-|pila-)/.test(p.slug)&&!p.parcel_g&&!p.parcel_l&&!p.parcel_w&&!p.parcel_h&&['nuevo','usado','reacondicionado'].includes(p.condition)).map(p=>{
     const id=p.slug.length<=50?p.slug:'anluv-'+createHash('sha256').update(p.slug).digest('hex').slice(0,32);
     if(ids.has(id))throw Error('Identificador de producto duplicado');
     ids.add(id);
@@ -27,10 +28,10 @@ export async function discovery({products,licenses,siteUrl,productUrl,escapeHtml
     const html=`<!doctype html><html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | ANLUV Perú</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:url" content="${esc(url)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${siteUrl}/assets/brand/${path==='catalogo'?'laptops':'security'}.webp">
-<link rel="icon" href="/assets/brand/favicon.svg"><link rel="stylesheet" href="/assets/identity.css?v=2"><link rel="stylesheet" href="/assets/discovery.css?v=1">
+<link rel="icon" href="/assets/brand/favicon.svg"><link rel="stylesheet" href="/assets/identity.css?v=2"><link rel="stylesheet" href="/assets/discovery.css?v=2">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script></head>
 <body><header><a href="/"><img width="120" height="28" alt="ANLUV" src="/assets/brand/anluv.svg"></a><a href="/#catalogo">Buscar productos →</a></header>
-<main>${content}</main><footer><a href="/">Tienda</a><a href="/licencias/">Licencias</a><a href="/catalogo/">Productos</a><a href="https://wa.me/51906186548">WhatsApp</a></footer></body></html>`;
+<main>${content}</main><footer>${links}<a href="/">Tienda</a><a href="/licencias/">Licencias</a><a href="/catalogo/">Productos</a><a href="https://wa.me/51906186548">WhatsApp</a></footer></body></html>`;
     await mkdir(path,{recursive:true});
     await writeFile(path+'/index.html',html);
     pages.push({loc:url,priority:'0.8',changefreq:'daily'});
@@ -62,5 +63,6 @@ export async function discovery({products,licenses,siteUrl,productUrl,escapeHtml
     ${request('Hola ANLUV, quisiera renovar ESET. ¿Pueden verificar mi edición, fecha de inicio, cobertura y precio antes de pagar?','Consultar renovación por WhatsApp')}</section>
     <section><h2>¿Cuánto cuesta renovar?</h2><p>Depende de la edición y la cobertura. Te confirmamos el importe y desde qué fecha se cuenta el nuevo periodo antes de pagar por Yape, Plin o transferencia.</p>
     <a href="${esc(productUrl(eset))}">Ver la oferta de ESET por un año →</a></section>`);
+  await policies(page);
   return pages;
 }

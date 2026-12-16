@@ -51,7 +51,13 @@
     const sectors=$('#delivery-sector');
     const quote=$('#delivery-quote');
     let prices=[],zones=[],total,items,reason,session=0,revision=0,loading,summary;
-    function show(text){
+    let delivery;
+    function show(text,zone='Cotización',fee=null){
+      delivery={zone,fee};
+      if(!prefix){
+        document.querySelector('#street-field').hidden=fee===null||method.value==='pickup'||root.hidden;
+        document.querySelector('#qb-confirmar').textContent=fee===null?'Solicitar cotización':'Registrar pedido';
+      }
       summary=text;
       quote.textContent=text;
     }
@@ -67,7 +73,7 @@
         sectors.replaceChildren(new Option('Selecciona tu sector',''));
         for(const z of matches) sectors.add(new Option((z.split(' — ')[1]||'General').replace(/(^| )\p{L}/gu,c=>c.toUpperCase()),z));
       }
-      if(pickup)return show('Recojo gratis en Gloria Grande, Ate · Coordina el horario por WhatsApp.\nTotal: '+pen(total));
+      if(pickup)return show('Recojo gratis en Gloria Grande, Ate · Coordina el horario por WhatsApp.\nTotal: '+pen(total),'Recojo',0);
       if(!name)return show(reason?reason+' por WhatsApp antes de pagar.':'Escribe tu distrito para estimar el envío desde Gloria Grande, Ate.');
       if(split&&!sectors.value)return show('Elige tu sector para calcular el envío.');
       const zone=split?sectors.value:name;
@@ -86,7 +92,7 @@
         return;
       }
       if(token!==revision)return;
-      show('Envío: '+(fee===discount?'gratis':pen(fee-discount))+(discount?' · Ahorras '+pen(discount):'')+'\n'+estimate(rate.eta)+'\nTotal estimado: '+pen(total+fee-discount));
+      show('Envío: '+(fee===discount?'gratis':pen(fee-discount))+(discount?' · Ahorras '+pen(discount):'')+'\n'+estimate(rate.eta)+'\nTotal: '+pen(total+fee-discount),rate.zone,Number((fee-discount).toFixed(2)));
     }
     function populate(saved){
       const names=[...new Set(zones.map(z=>z.split(' — ')[0]))].sort((a,b)=>a.localeCompare(b,'es'));
@@ -111,7 +117,7 @@
         const id=++session;
         ++revision;
         root.hidden=$('#method-label').hidden=quote.hidden=$('#sector-label').hidden=!physical;
-        if(!physical)return;
+        if(!physical){delivery={zone:'Digital',fee:0};return;}
         const savedChoice=choice();
         method.value=savedChoice.pickup?'pickup':'ship';
         district.value=savedChoice.district||'';
@@ -132,6 +138,7 @@
         loading=false;
         populate(sectors.value||choice().sector);
       },
+      current(){return delivery;},
       message(){
         if(method.value==='pickup')return summary;
         const zone=sectors.value||district.value.trim();

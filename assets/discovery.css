@@ -24,3 +24,11 @@ section{border-top:1px solid var(--border);margin-top:32px;padding-top:10px}
 .item img{object-fit:contain}
 .item small{display:block;color:var(--accent);margin-top:6px;font-size:15px}
 @media(max-width:500px){header img{width:100px}header{font-size:14px}.hero{background-position:65% center}.hero>div{max-width:77%}.primary{padding:12px;font-size:14px}}
+#care{max-width:640px;margin-top:42px}
+#care form,#care label{display:grid;gap:6px;min-width:0}
+#care form{gap:16px}
+#care :is(input,textarea,select){font:inherit;color:inherit;background:white;border:1px solid var(--border);padding:10px;border-radius:10px;width:100%;min-width:0}
+#care pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+#care textarea{min-height:100px}
+#care button{border:0;cursor:pointer;justify-content:center}
+@media print{header,footer,button.primary{display:none}}

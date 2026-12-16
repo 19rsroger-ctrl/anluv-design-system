@@ -119,3 +119,8 @@ body.no-scroll #cta-movil {visibility:hidden}
 #extras .search-product{white-space:normal;overflow-wrap:anywhere}
 #bundle-price{display:block;margin:16px 0}
 #bundle-review:disabled{opacity:.5}
+.policy-nav{max-width:1180px;margin:auto;display:flex;gap:12px 20px;flex-wrap:wrap;padding:22px;font-size:14px}
+.care-link,.qb-body small a,.policy-nav a{text-decoration:underline;text-underline-offset:3px}
+.care-link{display:block;margin:14px 0;font-size:14px}
+.qb-body #lic-accept:not([hidden]){display:flex;align-items:flex-start;font-size:14px;line-height:1.45}
+#lic-accept input{width:22px;height:22px;flex:none;accent-color:var(--accent)}

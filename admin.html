@@ -55,6 +55,7 @@
           <p class="muted">Se aplica el tramo más alto alcanzado por productos físicos estándar si tienen costos registrados y margen suficiente. El descuento nunca supera el envío.</p>
           <form class="grid" id="promo-form"><label class="full"><input type="checkbox" id="promo-enabled"> Activar descuentos</label><label>Compra mínima 1 (S/)<input type="number" id="min1" min="0.01" step="0.01" required></label><label>Descuento máximo 1 (S/)<input type="number" id="cap1" min="0" step="0.01" required></label><label>Compra mínima 2 (S/)<input type="number" id="min2" min="0.01" step="0.01" required></label><label>Descuento máximo 2 (S/)<input type="number" id="cap2" min="0" step="0.01" required></label><label>Compra mínima 3 (S/)<input type="number" id="min3" min="0.01" step="0.01" required></label><label>Descuento máximo 3 (S/)<input type="number" id="cap3" min="0" step="0.01" required></label><button id="promo-save" disabled>Guardar descuentos</button></form><div id="promo-status" role="status"></div></details>
         </details>
+        <details class="card"><summary>Garantías, devoluciones y reclamos · <span id="care-count"></span></summary><div id="cases"></div></details>
         <details class="card" id="activity-report">
           <summary>Actividad de la tienda y renovaciones</summary>
           <label>Periodo<select id="activity-days"><option value="1">Hoy</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option></select></label>
@@ -62,7 +63,7 @@
         </details>
         <details class="card"><summary>Difusión y catálogo de Google</summary>
           <p><a href="/licencias/">Guía de licencias</a> · <a href="/catalogo/">Catálogo por categorías</a> · <a href="/merchant.xml">Archivo de Merchant Center</a></p>
-          <p class="muted">El archivo se regenera con la tienda. Excluye licencias y productos sin foto principal. Verifica identificadores, fotos, entrega y política de devoluciones antes de enviarlo a Google.</p>
+          <p class="muted">El archivo se regenera con la tienda. Selección inicial de accesorios con tarifa estándar, stock y foto principal. Verifica identificadores, fotos, entrega y política de devoluciones antes de enviarlo a Google.</p>
         </details>
         <article class="card hidden" id="order-entry"><h3>Pedido de WhatsApp</h3>
         <form id="order-form" class="grid"><label>Producto<select required id="order-product"></select></label>
@@ -126,6 +127,6 @@
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=web1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=care2"></script>
 </body>
 </html>

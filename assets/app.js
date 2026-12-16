@@ -314,6 +314,9 @@
   function abrirQuickBuy(items,preferences={}) {
     if (sending || !available(items)) return;
     resetSubmission();
+    $('#street-field').hidden=true;
+    $('#street-field input').value='';
+    $('#lic-accept input').checked=false;
     const lines = items.map(i=>({p:PRODUCTOS.find(p=>p.id===i.id),qty:i.qty}));
     const total = lines.reduce((sum,{p,qty})=>sum+p.precio*qty,0);
     const physical = lines.some(({p})=>p.tipo!=='digital');
@@ -332,15 +335,21 @@
     summary.append(amount);
     $('#qb-district').hidden = !physical;
     $('#qb-system').hidden = !license;
+    $('#lic-accept').hidden=!license;
     const eset = lines.some(({p})=>p.id==='antivirus-1-ano');
     $('#qb-intent').hidden = !license;
     const intentSelect=$('#qb-intent select');
+    intentSelect.options[2].disabled=physical;
     intentSelect.selectedIndex=preferences.renew?1:0;
     const renewal=document.createElement('small');
     $('#qb-intent small')?.remove();
     renewal.textContent='Confirmaremos si esta oferta aplica a tu renovación y cuál será el precio final antes de pagar.';
     $('#qb-intent').append(renewal);
-    intentSelect.onchange=()=>{renewal.hidden=intentSelect.selectedIndex!==1;};
+    intentSelect.onchange=()=>{
+      renewal.hidden=intentSelect.selectedIndex!==1;
+      $('#lic-accept').hidden=!license||intentSelect.selectedIndex===2;
+      if(license&&!physical)submit.textContent=intentSelect.selectedIndex===2?'Consultar por WhatsApp':intentSelect.selectedIndex===1?'Solicitar renovación':'Registrar pedido';
+    };
     intentSelect.onchange();
     $('#qb-activation').hidden = !eset;
     $('#qb-activation select').selectedIndex = $('#activation')?.selectedIndex || 0;
@@ -371,7 +380,11 @@
   submit.onclick=async ()=>{
     if(sending)return;
     if(!order){cerrarDrawers();return;}
-    const {lines,physical,license,cart}=order;
+    const {lines,physical,license,cart,total:orderTotal}=order;
+    if(license && $('#qb-intent select').selectedIndex===2){
+      window.open(waLink('Hola, necesito ayuda para elegir una licencia. '+$('#qb-system input').value.trim()),'_blank','noopener');
+      return;
+    }
     const phone=$('#web-phone').value.replace(/[\s()-]/g,'').replace(/^\+?51/,'');
     if(!/^9\d{8}$/.test(phone)){
       notice.textContent='Ingresa un celular peruano de 9 dígitos.';
@@ -381,6 +394,12 @@
       notice.textContent='Indica tu distrito o elige recojo.';
       $('#qb-district input').focus();return;
     }
+    const accepted=$('#lic-accept input').checked;
+    if(license&&!accepted){notice.textContent='Revisa las condiciones de activación antes de continuar.';$('#lic-accept input').focus();return;}
+    const {zone,fee}=physical?(window.AnluvDelivery?.current()||{zone:'Cotización',fee:null}):{zone:'Digital',fee:0};
+    const address=$('#street-field').hidden?'':$('#street-field input').value.trim();
+    if(!$('#street-field').hidden&&address.length<5){notice.textContent='Completa tu dirección de entrega.';$('#street-field input').focus();return;}
+    if(physical&&/…/.test($('#delivery-quote').textContent)){notice.textContent='Espera el cálculo de envío.';return;}
     const options=[
       'Comprobante: '+$('#qb-receipt').value,
       physical && (window.AnluvDelivery?.message()||$('#qb-district input').value.trim()),
@@ -388,7 +407,7 @@
       !$('#qb-activation').hidden && $('#qb-activation select').value,
       license && $('#qb-system input').value.trim()
     ].filter(Boolean);
-    const payload={phone,payment:$('#web-payment').value,details:options.join('\n'),
+    const payload={phone,zone,fee,address,accepted,payment:$('#web-payment').value,details:options.join('\n'),
       items:lines.map(({p,qty})=>({slug:p.id,qty,price:p.precio}))};
     sending=true;
     submit.disabled=true;
@@ -404,12 +423,12 @@
         lastAttempt={key,ticket:uuid};
       }
       const cfg=window.ANLUV_SUPABASE;
-      const res=await fetch(cfg.url+'/rest/v1/rpc/submit_basket',{method:'POST',
+      const res=await fetch(cfg.url+'/rest/v1/rpc/place_order',{method:'POST',
         headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
         signal:AbortSignal.timeout(18000),body:JSON.stringify({...payload,ticket:lastAttempt.ticket})});
       const data=await res.json();
       if(!res.ok || !/^WEB-[A-F0-9]{12}$/.test(data)){
-        notice.textContent=data?.message==='check_catalog'?'Cambió el precio o el stock. Actualiza la página antes de continuar.':
+        notice.textContent=data?.message==='rate'?'La tarifa cambió. Vuelve a elegir el distrito.':data?.message==='check_catalog'?'Cambió el precio o el stock. Actualiza la página antes de continuar.':
           data?.message==='order_limit'?'Hay varios pedidos recientes. Espera 10 minutos o consulta por WhatsApp.':
           'No pudimos verificar el pedido. Reintenta con los mismos datos.';
         return;
@@ -418,8 +437,8 @@
       lastAttempt=null;
       $('.qb-body').hidden=true;
       $('#drawer-quickbuy .nota').hidden=true;
-      $('#drawer-quickbuy h3').textContent='Pedido recibido';
-      notice.textContent=data+' · Pendiente de pago. Guarda este código. Te contactaremos por WhatsApp para confirmar disponibilidad, entrega e importe antes de que pagues por '+payload.payment+'.';
+      $('#drawer-quickbuy h3').textContent=fee===null?'Solicitud recibida':'Pedido recibido';
+      notice.textContent=data+(fee===null?' · Cotización pendiente. Conserva el código. Te contactaremos para confirmar el importe antes de pagar.':' · '+(license&&$('#qb-intent select').selectedIndex===1?'Renovación por validar':'Total')+' S/ '+(orderTotal+fee).toFixed(2)+' · Pendiente de pago por '+payload.payment+'. Conserva tu código. Espera la confirmación de disponibilidad antes de pagar.');
       submit.textContent='Volver a la tienda';
       $('#web-phone').value='';
       if(!$('#drawer-quickbuy').classList.contains('open'))abrirDrawer('#drawer-quickbuy');

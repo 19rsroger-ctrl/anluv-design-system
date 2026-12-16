@@ -12,7 +12,7 @@ const ANLUV = {
   correo: 'hola@anluv.pe',
   direccion: 'Ate, Lima, Perú',
   horario: 'Lun a Sáb · 9:00 a 19:00',
-  ruc: 'RUC por configurar',
+  ruc: '20615561721',
   tipoCambio: 3.75, // S/ por $ 1 — editable desde el panel
   igv: 0.18,
   pago: {

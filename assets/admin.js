@@ -477,8 +477,77 @@
       catch {link.select();msg.textContent='Copia el enlace seleccionado.';}
     };
   }
+  async function loadCare(){
+    const host=$('#cases');
+    const {data,error}=await db.from('care_cases').select('*').order('created_at',{ascending:false});
+    host.replaceChildren();
+    if(error){host.textContent='No se pudieron cargar las solicitudes.';return;}
+    $('#care-count').textContent=data.filter(row=>row.state!=='Cerrado').length+' abiertos';
+    if(!data.length)host.textContent='Todavía no hay solicitudes.';
+    for(const row of data){
+      const box=addNode(host,'details');
+      addNode(box,'summary',row.kind+' N.º '+row.number+' · '+row.state+' · '+new Date(row.created_at).toLocaleDateString('es-PE',{timeZone:'America/Lima'}));
+      const info=addNode(box,'div');
+      info.style.overflowWrap='anywhere';
+      for(const [name,value] of Object.entries(row.info))if(value)addNode(info,'p',name+' · '+value);
+      const link=addNode(box,'a','Redactar respuesta por correo');
+      link.href='mailto:'+encodeURIComponent(row.info.correo).replace('%40','@')+'?subject='+encodeURIComponent('ANLUV · caso '+row.number);
+      const form=addNode(box,'form',null,'grid');
+      const field=(title,type,value)=>{
+        const label=addNode(form,'label',title);
+        const input=addNode(label,type==='select'||type==='textarea'?type:'input');
+        if(type==='number'){input.type=type;input.min='0';input.step='0.01';input.required=true;}
+        if(type!=='select')input.value=value|| (type==='number'?'0':'');
+        return input;
+      };
+      const stage=field('Estado','select');
+      for(const state of ['Recibido','En revisión','Aprobado','En devolución','Reembolsado','Respondido','Cerrado'])stage.add(new Option(state,state,false,row.state===state));
+      const notes=field('Respuesta y seguimiento interno','textarea',row.response);
+      const refund=field('Reembolso ya pagado (S/)','number',row.refunded);
+      const expense=field('Gastos adicionales (S/)','number',row.expense);
+      const recovered=field('Costo de mercadería recuperada (S/)','number',row.recovered);
+      let product,quantity;
+      if(row.restocked)addNode(form,'p','Reintegrado · '+row.units+' × '+(products.find(p=>p.id===row.restocked)?.name||row.restocked));
+      else{
+        product=field('Reingreso al inventario','select');
+        product.add(new Option('Sin reingreso',''));
+        for(const p of products)product.add(new Option(p.name,p.id));
+        quantity=field('Unidades verificadas para reventa','number',0);
+        quantity.step='1';quantity.max='100';
+      }
+      addNode(form,'p','Registra importes acumulados solo si la venta figura en Ventas. Guardar no envía correos ni transfiere dinero. Responde los reclamos y quejas en un máximo de 15 días hábiles.','muted');
+      const save=addNode(form,'button','Guardar seguimiento');
+      const msg=addNode(form,'p');
+      form.onsubmit=async e=>{
+        e.preventDefault();
+        const qty=Number(quantity?.value||0),item=product?.value||null;
+        if(Boolean(qty)!==Boolean(item)){msg.textContent='Elige producto y cantidad para reponer.';return;}
+        if(qty&&!confirm('¿Reponer '+qty+' unidades de '+product.selectedOptions[0].text+'? Solo se permite una reposición por caso.'))return;
+        save.disabled=true;
+        const {error}=await db.rpc('resolve_case',{ticket:row.id,previous:row.updated_at,stage:stage.value,answer:notes.value,refund:+refund.value,cost:+expense.value,credit:+recovered.value,item,qty});
+        save.disabled=false;
+        if(error){msg.textContent='No se guardó. Actualiza el panel y revisa los datos.';return;}
+        await Promise.all([loadCare(),qty?loadProducts():loadProfitability()]);
+      };
+      box.ontoggle=async()=>{
+        if(!box.open||box.dataset.checked)return;
+        box.dataset.checked='1';
+        const bucket=db.storage.from('care-private');
+        const files=await bucket.list(row.id);
+        for(const file of files.data||[]){
+          const button=addNode(box,'button','Ver foto '+file.name,'secondary');
+          button.onclick=async()=>{
+            const {data,error}=await bucket.createSignedUrl(row.id+'/'+file.name,90);
+            if(error){msg.textContent='No se pudo abrir la imagen.';return;}
+            const img=addNode(box,'img');img.style.maxWidth='100%';img.alt='Evidencia '+file.name;img.src=data.signedUrl;
+          };
+        }
+      };
+    }
+  }
   async function loadOrders(expand) {
-    const {data,error} = await db.from('store_orders').select('id,reference,stage,created_at,web_id,units,unit_pen,basket_pen,customer_phone,payment_method,request_details,expires_on,products(name,slug,type,category),order_feedback(invite,valid_until,received,body,stars,published)').order('created_at',{ascending:false});
+    loadCare();
+    const {data,error} = await db.from('store_orders').select('id,reference,stage,created_at,consent_on,freight,destination,street,web_id,units,unit_pen,basket_pen,customer_phone,payment_method,request_details,expires_on,products(name,slug,type,category),order_feedback(invite,valid_until,received,body,stars,published)').order('created_at',{ascending:false});
     if (error?.code === 'PGRST205' || error?.code === '42P01') {
       $('[data-panel-target="orders"]').hidden = true;
       selectPanel('products');
@@ -524,6 +593,8 @@
         const date=new Date(order.created_at).toLocaleString('es-PE',{timeZone:'America/Lima'});
         addNode(wrapper,'strong',order.units+' × S/ '+Number(order.unit_pen).toFixed(2)+' · '+order.payment_method);
         addNode(wrapper,'div',date+' · Subtotal del pedido completo sin envío S/ '+Number(order.basket_pen).toFixed(2));
+        if(order.destination)addNode(wrapper,'div',order.destination+' '+(order.street||'')+(order.freight===null?' · Cotización pendiente':' · Total del pedido '+money(Number(order.basket_pen)+Number(order.freight))));
+        if(order.consent_on)addNode(wrapper,'div','Condiciones de licencia aceptadas · '+new Date(order.consent_on).toLocaleString('es-PE',{timeZone:'America/Lima'}));
         const detail=addNode(wrapper,'div',order.request_details,'muted');
         detail.style.cssText='white-space:pre-line;overflow-wrap:anywhere';
         const contact=addNode(wrapper,'a','Coordinar por WhatsApp · '+order.customer_phone);
@@ -567,12 +638,15 @@
     finances=financeRows||[]; sales=saleRows||[]; lots=lotRows||[];
     const revenue=sales.reduce((sum,s)=>sum+Number(s.unit_sale_price)*Number(s.quantity)+Number(s.shipping_charged||0),0);
     const costs=sales.reduce((sum,s)=>sum+Number(s.unit_cost)*Number(s.quantity)+Number(s.shipping_cost)+Number(s.payment_fee)+Number(s.marketing_cost),0);
-    const profit=revenue-costs;
+    const adjustments=await db.from('care_cases').select('refunded,expense,recovered');
+    const impact=(adjustments.data||[]).reduce((t,r)=>t+Number(r.refunded)+Number(r.expense)-Number(r.recovered),0);
+    const profit=revenue-costs-impact;
     const charged=sales.reduce((n,s)=>n+Number(s.shipping_charged||0),0);
     const paid=sales.reduce((n,s)=>n+Number(s.shipping_cost||0),0);
     $('#shipping-kpis').innerHTML=[['Cobrado a clientes',charged],['Pagado por reparto',paid],['Saldo de envíos',charged-paid]]
       .map(([label,value])=>'<article class="profit-kpi"><span>'+label+'</span><b>'+money(value)+'</b></article>').join('');
     $('#profit-kpis').innerHTML='<article class="profit-kpi"><span>Ingresos con envío</span><b>'+money(revenue)+'</b></article><article class="profit-kpi"><span>Costos registrados</span><b>'+money(costs)+'</b></article><article class="profit-kpi '+(profit>=0?'positive':'negative')+'"><span>Ganancia operativa</span><b>'+money(profit)+'</b></article>';
+    addNode($('#profit-kpis'),'p',adjustments.error?'No se incluyeron devoluciones.':'Impacto neto de posventa incluido en la ganancia global · '+money(-impact),'muted');
     $('#profit-products').innerHTML=products.map(p=>{const f=finances.find(x=>x.product_id===p.id)||{};
       if (!(Number(f.cost_price)>0)) return '<tr><td class="name"><b>'+esc(p.name)+'</b></td><td>'+money(p.price)+'</td><td>Sin costo registrado</td><td>Pendiente</td></tr>';
       const cost=Number(f.cost_price||0)+Number(f.packaging_cost||0)+Number(f.shipping_cost||0)+Number(f.marketing_cost||0)+(Number(p.price)*Number(f.payment_fee_percent||0)/100);const margin=Number(p.price)-cost;return '<tr><td class="name"><b>'+esc(p.name)+'</b></td><td>'+money(p.price)+'</td><td>'+money(cost)+'</td><td class="'+(margin>=0?'status ok':'status error')+'">'+money(margin)+' ('+(p.price?Math.round(margin/p.price*100):0)+'%)</td></tr>';}).join('')||'<tr><td colspan="4" class="muted">Aún no hay productos.</td></tr>';
