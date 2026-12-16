@@ -13,12 +13,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" id="canonical-producto" href="https://anluv.com/producto.html">
   <script type="application/ld+json" id="schema-producto">{}</script>
-  <link rel="icon" href="/assets/brand/favicon.svg?v=3">
+  <link rel="icon" href="/assets/brand/favicon.svg?v=4">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
   <link rel="stylesheet" href="/assets/store.css?v=visual1">
   <link rel="stylesheet" href="/assets/detail.css?v=1">
-  <link rel="apple-touch-icon" href="/assets/brand/touch.png">
-  <link rel="stylesheet" href="/assets/identity.css?v=1">
+  <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
+  <link rel="stylesheet" href="/assets/identity.css?v=2">
 </head>
 <body class="pending">
   <a href="#contenido" class="skip-link">Saltar al contenido del producto</a>
@@ -26,7 +26,7 @@
   <!-- ============ Barra superior ============ -->
   <header class="topbar" data-od-id="topbar">
     <div class="wrap">
-      <a class="logo" href="/#inicio" data-od-id="logo" aria-label="ANLUV, inicio"><img src="/assets/brand/anluv.svg" alt="ANLUV" width="134" height="34"></a>
+      <a class="logo" href="/#inicio" data-od-id="logo" aria-label="ANLUV, inicio"><img src="/assets/brand/anluv.svg?v=4" alt="ANLUV" width="134" height="31"></a>
       <nav class="store-links" aria-label="Navegación global">
         <a href="/#licencias">Licencias</a>
         <a href="/#seleccion">Electrónicos</a>
@@ -240,7 +240,7 @@
   <script src="/assets/supabase-config.js"></script>
   <script src="/assets/data.js"></script>
   <script src="/assets/catalogo-supabase.js?v=detail2"></script>
-  <script src="/assets/app.js?v=identity1"></script>
+  <script src="/assets/app.js?v=identity2"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {
       const $ = (s, c) => (c || document).querySelector(s);
@@ -362,7 +362,7 @@
           lightbox.showModal();
         };
         lightbox.onclick = () => lightbox.close();
-        foto.onerror = () => { foto.onerror=null; zoom.hidden=true; foto.onclick=null; foto.src='/assets/brand/logo-mark.svg'; };
+        foto.onerror = () => { foto.onerror=null; zoom.hidden=true; foto.onclick=null; foto.src='/assets/brand/logo-mark.svg?v=4'; };
         foto.alt = p.imageAlt || p.nombre;
         if (p.model3d) {
           import('https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js');
@@ -487,7 +487,7 @@
           const key = encodeURIComponent(r.id);
           const href = window.staticProductIds?.includes(r.id) ? '/p/'+key+'/' : '/producto.html?id='+key;
           return '<a class="rel-card" href="'+href+'">' +
-            '<div class="rel-card-img"><img src="'+clean(r.img || '/assets/brand/logo-mark.svg')+'" alt="" loading="lazy"></div>' +
+            '<div class="rel-card-img"><img src="'+clean(r.img || '/assets/brand/logo-mark.svg?v=4')+'" alt="" loading="lazy"></div>' +
             '<div class="rel-card-body"><span class="rel-card-nombre">'+clean(r.nombre)+'</span>' +
             '<span class="rel-card-precio">'+Anluv.precio(r.precio)+'</span></div></a>';
         }).join('');

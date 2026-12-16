@@ -12,7 +12,7 @@
 html[data-theme=dark]{--bg:#0d2427;--surface:#133235;--surface-2:#1a393b;--fg:#fffaf1;--accent:var(--foam);--accent-ink:#103e40;--muted:#bad2ce;--border:#315356}
 .logo{flex:none}
 .logo img{width:134px;height:auto}
-[data-theme=dark] .topbar .logo img{content:url(brand/anluv-light.svg)}
+[data-theme=dark] .topbar .logo img{content:url(brand/anluv-light.svg?v=4)}
 #guide-title,.guide .art h2,.browse-title h2,#catalogo h2,#ayuda h2,.ficha-info h1,.more h2,.relacionados h2{
   font-family:Fraunces,Georgia,serif;font-weight:450;letter-spacing:-.047em;line-height:1.08
 }

@@ -6,21 +6,21 @@
   <title>Licencias, electrónica y accesorios en Perú | ANLUV</title>
   <meta name="description" content="Tienda de tecnología en Ate, Lima. Laptops, componentes, accesorios y licencias originales con garantía escrita y trato humano de verdad.">
   <link rel="canonical" href="https://anluv.com/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"ANLUV","url":"https://anluv.com/","logo":"https://anluv.com/assets/brand/logo-mark.svg"},{"@type":"WebSite","name":"ANLUV","url":"https://anluv.com/","inLanguage":"es-PE"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"ANLUV","url":"https://anluv.com/","logo":"https://anluv.com/assets/brand/logo-mark.svg?v=4"},{"@type":"WebSite","name":"ANLUV","url":"https://anluv.com/","inLanguage":"es-PE"}]}</script>
   <link rel="preload" href="/assets/brand/security.webp" as="image">
-  <link rel="icon" href="/assets/brand/favicon.svg?v=3">
+  <link rel="icon" href="/assets/brand/favicon.svg?v=4">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
   <link rel="stylesheet" href="/assets/store.css?v=visual1">
   <link rel="stylesheet" href="/assets/guide.css?v=1">
-  <link rel="apple-touch-icon" href="/assets/brand/touch.png">
-  <link rel="stylesheet" href="/assets/identity.css?v=1">
+  <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
+  <link rel="stylesheet" href="/assets/identity.css?v=2">
 </head>
 <body>
 
   <!-- ============ Barra superior ============ -->
   <header class="topbar" data-od-id="topbar">
     <div class="wrap">
-      <a class="logo" href="#inicio" data-od-id="logo" aria-label="ANLUV, inicio"><img src="/assets/brand/anluv.svg" alt="ANLUV" width="134" height="34"></a>
+      <a class="logo" href="#inicio" data-od-id="logo" aria-label="ANLUV, inicio"><img src="/assets/brand/anluv.svg?v=4" alt="ANLUV" width="134" height="31"></a>
       <nav class="store-links" aria-label="Navegación global">
         <a href="#licencias">Licencias</a>
         <a href="#seleccion">Electrónicos</a>
@@ -171,7 +171,7 @@
     <div class="wrap">
       <div class="footer-grid">
         <div class="footer-marca">
-          <a class="logo" href="#inicio" aria-label="ANLUV, inicio"><img src="/assets/brand/anluv-light.svg" alt="ANLUV" width="134" height="34"></a>
+          <a class="logo" href="#inicio" aria-label="ANLUV, inicio"><img src="/assets/brand/anluv-light.svg?v=4" alt="ANLUV" width="134" height="31"></a>
           <p>Seguridad a través de la ayuda con amor.</p>
         </div>
         <div>
@@ -306,7 +306,7 @@
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/catalogo-supabase.js?v=dec15"></script>
-  <script src="assets/app.js?v=identity1"></script>
+  <script src="assets/app.js?v=identity2"></script>
   <script>
     /* ============ Portada: licencias + catálogo ============ */
     window.AnluvCatalogReady.then(() => (function () {
@@ -465,7 +465,7 @@
         guided = recommendations.length > 0;
         $('#guide-result').innerHTML = `
           <a class="art ${license ? 'dark' : ''}" href="${url}">
-            ${license ? '' : '<img src="'+safe(p.img || '/assets/brand/logo-mark.svg')+'" alt="">'}
+            ${license ? '' : '<img src="'+safe(p.img || '/assets/brand/logo-mark.svg?v=4')+'" alt="">'}
             <div class="copy"><small>${license && !primary ? 'LICENCIA' : label}</small>
             <h2 class="${primary ? '' : 'alternate'}">${primary ? title : safe(p.nombre)}</h2>
             ${primary ? '<p>'+description+'</p>' : ''}</div>
@@ -484,7 +484,7 @@
 
         const media = esDigital
           ? '<div class="card-media digital-art"><svg class="circuito" viewBox="0 0 200 150" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1"><path d="M20 30h40v30h40M20 120h50V80h60m-90-20v-20m140 50h-40v40m60-90h-30v50"/></svg><span class="lic-logo" aria-hidden="true">' + p.marca.slice(0, 1) + '</span></div>'
-          : '<div class="card-media"><img src="' + safe(p.img || '/assets/brand/logo-mark.svg') + '" alt="' + safe(p.nombre) + '" loading="lazy"></div>';
+          : '<div class="card-media"><img src="' + safe(p.img || '/assets/brand/logo-mark.svg?v=4') + '" alt="' + safe(p.nombre) + '" loading="lazy"></div>';
         const badges =
           '<div class="card-badges">' +
             '<span class="badge badge-tipo">' + (esDigital

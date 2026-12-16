@@ -449,8 +449,8 @@
     link.className = 'search-product';
     const image = new Image();
     image.alt = '';
-    image.onerror = () => { image.onerror=null; image.src='/assets/brand/logo-mark.svg'; };
-    image.src = p.img || '/assets/brand/logo-mark.svg';
+    image.onerror = () => { image.onerror=null; image.src='/assets/brand/logo-mark.svg?v=4'; };
+    image.src = p.img || '/assets/brand/logo-mark.svg?v=4';
     const name = document.createElement('span');
     name.textContent = p.nombre;
     const price = document.createElement('strong');
