@@ -250,7 +250,7 @@
       if (!label.hidden) count++;
     }
     if (!$('#order-list p')) return;
-    $('#order-list p').textContent = count ? count + (count === 1 ? ' pedido' : ' pedidos') :
+    $('#order-list p').textContent = count ? count + (count === 1 ? ' línea de pedido' : ' líneas de pedido') + ' · Las líneas con la misma referencia forman un pedido.' :
       stage ? 'Sin pedidos en este estado.' : 'Aún no hay pedidos registrados.';
   }
   $('#order-filter').onchange = filterOrders;
@@ -478,7 +478,7 @@
     };
   }
   async function loadOrders(expand) {
-    const {data,error} = await db.from('store_orders').select('id,reference,stage,expires_on,products(name,slug,type,category),order_feedback(invite,valid_until,received,body,stars,published)').order('created_at',{ascending:false});
+    const {data,error} = await db.from('store_orders').select('id,reference,stage,created_at,web_id,units,unit_pen,basket_pen,customer_phone,payment_method,request_details,expires_on,products(name,slug,type,category),order_feedback(invite,valid_until,received,body,stars,published)').order('created_at',{ascending:false});
     if (error?.code === 'PGRST205' || error?.code === '42P01') {
       $('[data-panel-target="orders"]').hidden = true;
       selectPanel('products');
@@ -492,7 +492,13 @@
     host.replaceChildren();
     host.hidden=!due.length;
     const tab=$('[data-panel-target="orders"]');
-    tab.dataset.due=due.length || '';
+    const pending=new Set(data.filter(o=>o.web_id && o.stage==='Pendiente de pago').map(o=>o.web_id));
+    tab.dataset.due=(due.length+pending.size) || '';
+    if(pending.size){
+      host.hidden=false;
+      addNode(host,'strong','Pedidos web pendientes de pago · '+pending.size);
+      addNode(host,'p','Confirma disponibilidad, envío y pago. Actualiza cada línea del pedido y registra la venta por separado en Ventas.');
+    }
     if(due.length){
       addNode(host,'h3','Licencias vencidas o por vencer en 30 días');
       for(const o of due) addNode(host,'div',o.expires_on+' · '+o.reference+' · '+o.products.name+(o.expires_on<today?' · Vencida':''));
@@ -514,6 +520,17 @@
       label.append(select);
       const wrapper=addNode($('#order-list'),'div');
       wrapper.append(label);
+      if(order.web_id){
+        const date=new Date(order.created_at).toLocaleString('es-PE',{timeZone:'America/Lima'});
+        addNode(wrapper,'strong',order.units+' × S/ '+Number(order.unit_pen).toFixed(2)+' · '+order.payment_method);
+        addNode(wrapper,'div',date+' · Subtotal del pedido completo sin envío S/ '+Number(order.basket_pen).toFixed(2));
+        const detail=addNode(wrapper,'div',order.request_details,'muted');
+        detail.style.cssText='white-space:pre-line;overflow-wrap:anywhere';
+        const contact=addNode(wrapper,'a','Coordinar por WhatsApp · '+order.customer_phone);
+        contact.href='https://wa.me/51'+order.customer_phone+'?text='+encodeURIComponent('Hola, te escribo de ANLUV por tu pedido '+order.reference+'.');
+        contact.target='_blank';
+        contact.rel='noopener';
+      }
       if(order.stage==='Entregado' && order.products?.slug){
         orderTools(wrapper,order);
         if(expand===order.id) wrapper.querySelector('details').open=true;

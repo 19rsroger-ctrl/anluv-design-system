@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
-  <link rel="stylesheet" href="/assets/purchase.css?v=trust1">
+  <link rel="stylesheet" href="/assets/purchase.css?v=web1">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -215,6 +215,7 @@
         </div>
       </div>
       <div class="preferences">
+        <a href="/catalogo/">Productos por categoría</a> <a href="/licencias/">Guía de licencias</a>
         <button data-panel="help">Asesor de compra ↗</button>
         <label>Apariencia <select id="appearance"><option value="auto">Automática</option><option value="light">Clara</option><option value="dark">Oscura</option></select></label>
       </div>
@@ -292,6 +293,13 @@
       <label>Comprobante
         <select id="qb-receipt"><option>Boleta</option><option>Factura</option><option>Lo decido después</option></select>
       </label>
+      <label>WhatsApp para coordinar
+        <input id="web-phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Ej. 987 654 321" maxlength="18">
+      </label>
+      <label>¿Cómo prefieres pagar?
+        <select id="web-payment"><option>Yape</option><option>Plin</option><option>Transferencia</option></select>
+      </label>
+      <small>Usaremos tu número para coordinar este pedido. Te confirmaremos el stock, la entrega y el importe antes de pagar.</small>
       <details id="payment-options">
         <summary>Yape, Plin o transferencia</summary>
         <p>Espera la confirmación del importe y la entrega antes de transferir.</p>
@@ -316,17 +324,18 @@
       </details>
     </div>
     <div class="drawer-foot">
-      <button class="btn btn-accent btn-block" type="button" id="qb-confirmar">Continuar por WhatsApp →</button>
-      <p class="nota">Revisa y envía el mensaje para coordinar tu pedido. Aún no se realiza ningún cobro.</p>
+      <p id="web-status" role="status"></p>
+      <button class="btn btn-accent btn-block" type="button" id="qb-confirmar">Registrar pedido</button>
+      <p class="nota">Sin cobro ni reserva automática.</p>
     </div>
   </aside>
 
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/catalogo-supabase.js?v=trust1"></script>
-  <script src="assets/app.js?v=choose1"></script>
+  <script src="assets/app.js?v=web1"></script>
   <script src="/assets/aftercare.js?v=trust1"></script>
-  <script src="/assets/navigation.js?v=choose1"></script>
+  <script src="/assets/navigation.js?v=web1"></script>
   <script>
     /* ============ Portada: licencias + catálogo ============ */
     window.AnluvCatalogReady.then(() => (function () {
@@ -756,7 +765,7 @@
       /* Carrito → compra rápida con todo el carrito */
       $('#cart-checkout').addEventListener('click', () => {
         if (!AnluvCart.items.length) { Anluv.toast('Tu carrito está vacío'); return; }
-        AnluvQuickBuy(AnluvCart.items.slice());
+        AnluvQuickBuy(AnluvCart.items.slice(),{cart:true});
       });
 
       const selected=departments.indexOf(new URLSearchParams(location.search).get('seccion'));

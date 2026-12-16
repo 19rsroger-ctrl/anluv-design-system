@@ -1,3 +1,4 @@
+import {discovery} from './discovery.mjs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -63,7 +64,7 @@ for (const product of products) {
     .replace('id="ficha-nombre">', () => 'id="ficha-nombre">'+escapeHtml(displayName))
     .replace('id="ficha-precio">', () => 'id="ficha-precio">'+escapeHtml(money(product.price)))
     .replace('id="qty-stock" aria-live="polite">', () => 'id="qty-stock" aria-live="polite">'+(product.stock>0?'Disponible':'Agotado'))
-    .replace('id="ficha-resumen">', () => 'id="ficha-resumen">'+escapeHtml(product.summary))
+    .replace('id="ficha-resumen">', () => 'id="ficha-resumen">'+escapeHtml(product.summary || (product.slug==='antivirus-1-ano' ? 'Un año de protección con instalación remota o envío del código.' : 'Pago por Yape, Plin o transferencia previa confirmación de disponibilidad.')))
     .replace('id="specs-body">', () => 'id="specs-body">'+rows);
   const directory = join(outputDir, slug);
   await mkdir(directory, { recursive:true });
@@ -72,6 +73,7 @@ for (const product of products) {
 
 const licenses = products.filter(product => product.type === 'digital' || /^(antivirus|licencias?|software)$/i.test(product.category))
   .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
+const discoveryPages=await discovery({products,licenses,siteUrl,productUrl,escapeHtml,money,absolute});
 const featured = licenses.find(p => p.slug === 'antivirus-1-ano' && p.stock > 0) || licenses[0];
 const annual = featured?.slug === 'antivirus-1-ano';
 const cards = featured ? `<a class="art dark" href="${escapeHtml(productUrl(featured))}">
@@ -95,6 +97,7 @@ if (window.staticProductIds.includes(slug)) {
 }
 </script></head>`));
 const urls = [
+  ...discoveryPages,
   { loc:`${siteUrl}/`, priority:'1.0', changefreq:'daily' },
   ...products.map(product => ({ loc:productUrl(product), priority:'0.8', changefreq:'weekly', lastmod:product.updated_at ? new Date(product.updated_at).toISOString().slice(0, 10) : undefined }))
 ];

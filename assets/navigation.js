@@ -155,6 +155,7 @@
     }
     if (saved) catalog(body,'Ver todo el catálogo →');
     else {
+      add(body,'a','Guía de licencias →','menu-action').href='/licencias/';
       action('Renovar una licencia →',()=>AnluvAdvice('licencias',null,{renew:true}));
       action('Comprobar compatibilidad →',()=>AnluvAdvice('licencias'));
     }

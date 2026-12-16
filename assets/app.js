@@ -312,7 +312,8 @@
   }
   let order;
   function abrirQuickBuy(items,preferences={}) {
-    if (!available(items)) return;
+    if (sending || !available(items)) return;
+    resetSubmission();
     const lines = items.map(i=>({p:PRODUCTOS.find(p=>p.id===i.id),qty:i.qty}));
     const total = lines.reduce((sum,{p,qty})=>sum+p.precio*qty,0);
     const physical = lines.some(({p})=>p.tipo!=='digital');
@@ -351,30 +352,90 @@
     window.AnluvDelivery?.start(physical,total,lines);
     $('#qb-receipt').selectedIndex = 0;
     $('#payment-options').open = false;
-    order = {lines,total,physical,license};
+    order = {lines,total,physical,license,cart:preferences.cart};
     if ($('#drawer-carrito').classList.contains('open')) cerrarDrawers();
     abrirDrawer('#drawer-quickbuy');
     $('.qb-body').scrollTop = 0;
   }
   window.AnluvQuickBuy = abrirQuickBuy;
-  $('#qb-confirmar').onclick = ()=>{
-    if (!order) return;
-    const {lines,total,physical,license} = order;
-    if (!available(lines.map(({p,qty})=>({id:p.id,qty})))) return;
-    const district = $('#qb-district input').value.trim();
-    const system = $('#qb-system input').value.trim();
-    const message = [license && $('#qb-intent select').selectedIndex!==0?'Hola ANLUV, quiero consultar esta oferta:':'Hola ANLUV, quiero pedir:',
-      ...lines.map(({p,qty})=>'• '+label(p)+' × '+qty+' — '+precio(p.precio*qty)),
-      'Productos con IGV: '+precio(total),'Comprobante: '+$('#qb-receipt').value,
-      physical && !window.AnluvDelivery && district && 'Destino: '+district,
-      physical && window.AnluvDelivery?.message(),
-      license && 'Solicitud: '+$('#qb-intent select').value,
-      !$('#qb-activation').hidden && 'Activación de ESET: '+$('#qb-activation select').value,
-      license && system && 'Equipo: '+system,
-      license && ($('#qb-intent select').selectedIndex===1?'¿Puedo renovar mi licencia actual con esta oferta? Confirmen precio y vigencia antes del pago.':'¿Me confirman la compatibilidad y la activación?'),
-      '¿Cuál es el importe final y cuándo lo recibiría?'].filter(Boolean).join('\n');
-    lines.forEach(({p})=>hit('whatsapp',p.id));
-    window.open(waLink(message),'_blank','noopener');
+  const submit=$('#qb-confirmar'), notice=$('#web-status');
+  let sending=false, lastAttempt;
+  function resetSubmission(){
+    submit.disabled=false;
+    submit.textContent='Registrar pedido';
+    notice.textContent='';
+    $('.qb-body').hidden=false;
+    $('#drawer-quickbuy .nota').hidden=false;
+    $('#drawer-quickbuy h3').textContent='Revisa tu pedido';
+  }
+  submit.onclick=async ()=>{
+    if(sending)return;
+    if(!order){cerrarDrawers();return;}
+    const {lines,physical,license,cart}=order;
+    const phone=$('#web-phone').value.replace(/[\s()-]/g,'').replace(/^\+?51/,'');
+    if(!/^9\d{8}$/.test(phone)){
+      notice.textContent='Ingresa un celular peruano de 9 dígitos.';
+      $('#web-phone').focus();return;
+    }
+    if(physical && $('#delivery-method').value!=='pickup' && !$('#qb-district input').value.trim()){
+      notice.textContent='Indica tu distrito o elige recojo.';
+      $('#qb-district input').focus();return;
+    }
+    const options=[
+      'Comprobante: '+$('#qb-receipt').value,
+      physical && (window.AnluvDelivery?.message()||$('#qb-district input').value.trim()),
+      license && $('#qb-intent select').value,
+      !$('#qb-activation').hidden && $('#qb-activation select').value,
+      license && $('#qb-system input').value.trim()
+    ].filter(Boolean);
+    const payload={phone,payment:$('#web-payment').value,details:options.join('\n'),
+      items:lines.map(({p,qty})=>({slug:p.id,qty,price:p.precio}))};
+    sending=true;
+    submit.disabled=true;
+    $('.qb-body').inert=true;
+    notice.textContent='Registrando…';
+    try{
+      const key=JSON.stringify(payload);
+      if(lastAttempt?.key!==key){
+        const uuid=crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+          const v=crypto.getRandomValues(new Uint8Array(1))[0]&15;
+          return (c==='x'?v:(v&3)|8).toString(16);
+        });
+        lastAttempt={key,ticket:uuid};
+      }
+      const cfg=window.ANLUV_SUPABASE;
+      const res=await fetch(cfg.url+'/rest/v1/rpc/submit_basket',{method:'POST',
+        headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
+        signal:AbortSignal.timeout(18000),body:JSON.stringify({...payload,ticket:lastAttempt.ticket})});
+      const data=await res.json();
+      if(!res.ok || !/^WEB-[A-F0-9]{12}$/.test(data)){
+        notice.textContent=data?.message==='check_catalog'?'Cambió el precio o el stock. Actualiza la página antes de continuar.':
+          data?.message==='order_limit'?'Hay varios pedidos recientes. Espera 10 minutos o consulta por WhatsApp.':
+          'No pudimos verificar el pedido. Reintenta con los mismos datos.';
+        return;
+      }
+      order=null;
+      lastAttempt=null;
+      $('.qb-body').hidden=true;
+      $('#drawer-quickbuy .nota').hidden=true;
+      $('#drawer-quickbuy h3').textContent='Pedido recibido';
+      notice.textContent=data+' · Pendiente de pago. Guarda este código. Te contactaremos por WhatsApp para confirmar disponibilidad, entrega e importe antes de que pagues por '+payload.payment+'.';
+      submit.textContent='Volver a la tienda';
+      $('#web-phone').value='';
+      if(!$('#drawer-quickbuy').classList.contains('open'))abrirDrawer('#drawer-quickbuy');
+      if(cart){
+        try{
+          Cart.items=Cart.items.filter(i=>!lines.some(l=>l.p.id===i.id&&l.qty===i.qty));
+          Cart.save();pintarCarrito();
+        }catch{}
+      }
+    }catch{
+      notice.textContent='No pudimos confirmar el registro. Reintenta con los mismos datos para evitar duplicados.';
+    }finally{
+      sending=false;
+      $('.qb-body').inert=false;
+      submit.disabled=false;
+    }
   };
   document.addEventListener('click',e=>{
     const button = e.target.closest('[data-buy]');
