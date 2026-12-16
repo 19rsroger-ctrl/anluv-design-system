@@ -11,7 +11,7 @@
   <link rel="icon" href="/assets/brand/favicon.svg?v=4">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
   <link rel="stylesheet" href="/assets/store.css?v=visual1">
-  <link rel="stylesheet" href="/assets/guide.css?v=2">
+  <link rel="stylesheet" href="/assets/guide.css?v=3">
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
@@ -90,9 +90,9 @@
       <div class="wrap">
         <div class="browse-title"><h2>Explora por categoría</h2><a href="#catalogo">Ver todo →</a></div>
         <div class="family-carousel">
-          <button class="family-arrow family-arrow-prev" type="button" aria-label="Ver familias anteriores" data-family-scroll="prev">‹</button>
+          <button class="family-arrow family-arrow-prev" type="button" aria-label="Ver familias anteriores" data-family-scroll="prev" aria-controls="visual-categories" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
           <div id="visual-categories" class="visual-categories" aria-label="Familias de productos"></div>
-          <button class="family-arrow family-arrow-next" type="button" aria-label="Ver más familias" data-family-scroll="next">›</button>
+          <button class="family-arrow family-arrow-next" type="button" aria-label="Ver más familias" data-family-scroll="next" aria-controls="visual-categories" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
     </section>
@@ -334,11 +334,14 @@
         arrows[1].hidden = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1;
       }
       visualCategoryHost.addEventListener('scroll', updateArrows, {passive:true});
-      window.addEventListener('resize', updateArrows);
+      new ResizeObserver(updateArrows).observe(visualCategoryHost);
       updateArrows();
       arrows.forEach(button => button.onclick = () => {
         const direction = button.dataset.familyScroll === 'next' ? 1 : -1;
-        visualCategoryHost.scrollBy({left:direction * visualCategoryHost.clientWidth * .7});
+        visualCategoryHost.scrollBy({
+          left:direction * visualCategoryHost.clientWidth * .7,
+          behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+        });
       });
 
       /* — Estado de filtros — */

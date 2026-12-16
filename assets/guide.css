@@ -16,15 +16,21 @@
 .guide .purchase{background:var(--surface)}
 .guide .purchase span,.opening p{color:var(--muted)}
 .guide .paths button:disabled{opacity:.55}
-#visual-categories{min-height:0;gap:clamp(8px,1.25vw,22px)}
+#visual-categories{min-height:0;margin-inline:0;padding-inline:0;scroll-padding-inline:32px;gap:clamp(8px,1.25vw,22px)}
 #visual-categories .visual-category{gap:10px;padding:4px 0 8px;color:var(--fg)}
 #visual-categories img{height:clamp(84px,8vw,110px);padding:0;background:transparent;border-radius:0;filter:url(#family-cutout)}
 #visual-categories .visual-category:focus-visible{outline-offset:-2px}
 #visual-categories .visual-category:hover b{text-decoration:underline;text-underline-offset:3px}
-.family-arrow,.family-arrow:hover{background:var(--bg);color:var(--fg);border-radius:0;top:0;height:100%;font-size:28px;transform:none}
-.family-arrow:hover{color:var(--accent)}
-.family-arrow-next{right:-16px}
-.family-arrow-prev{left:-16px}
+.family-arrow:not([hidden]){
+  display:grid;place-items:center;top:0;height:100%;width:44px;
+  background:linear-gradient(to var(--edge),transparent,var(--bg) 40%);
+  color:var(--fg);border-radius:0;transform:none;touch-action:manipulation
+}
+.family-arrow:not([hidden]):hover{color:var(--accent)}
+.family-arrow-next{right:-14px;--edge:right}
+.family-arrow-prev{left:-14px;--edge:left}
+.family-arrow svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
 [data-theme=dark] .paths button:not(.on) svg,[data-theme=dark] #guide-title i{color:var(--accent)}
 [data-theme=dark] .paths button:not(.on){border-color:var(--border)}
 #catalogo .poster-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
