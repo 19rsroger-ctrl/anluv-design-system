@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
-  <link rel="stylesheet" href="/assets/purchase.css?v=choose1">
+  <link rel="stylesheet" href="/assets/purchase.css?v=trust1">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -186,6 +186,9 @@
     <aside id="compare-tray" class="compare-tray" aria-live="polite" hidden><div><span id="compare-count">0 productos</span><b>listos para comparar</b></div><button id="open-compare" class="btn btn-accent btn-sm" type="button" disabled>Comparar</button><button id="clear-compare" class="compare-clear" type="button">Limpiar</button></aside>
     <dialog id="compare-dialog" class="compare-dialog"><div class="compare-dialog-head"><div><span class="eyebrow">Comparador</span><h2>Elige con claridad</h2></div><button id="close-compare" class="icon-btn" type="button" aria-label="Cerrar comparador">×</button></div><div id="compare-table" class="compare-table"></div></dialog>
 
+    <section class="wrap" id="customer-voices" hidden>
+      <h2>Opiniones de compradores</h2><div></div>
+    </section>
     <section class="wrap" id="recent" hidden><h2>Vistos recientemente</h2><div id="recent-list"></div></section>
     <section class="wrap help-line" id="ayuda">
       <div><h2>¿Lo vemos juntos?</h2><p>Dinos qué equipo tienes y qué necesitas. Te ayudamos a comprobar si el producto te sirve antes de comprar.</p></div>
@@ -320,9 +323,9 @@
 
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
-  <script src="assets/catalogo-supabase.js?v=ship2"></script>
+  <script src="assets/catalogo-supabase.js?v=trust1"></script>
   <script src="assets/app.js?v=choose1"></script>
-  <script src="/assets/aftercare.js?v=ship2"></script>
+  <script src="/assets/aftercare.js?v=trust1"></script>
   <script src="/assets/navigation.js?v=choose1"></script>
   <script>
     /* ============ Portada: licencias + catálogo ============ */

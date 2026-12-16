@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>Administración · ANLUV</title>
-  <link rel="stylesheet" href="assets/admin.css?v=choose1">
+  <link rel="stylesheet" href="assets/admin.css?v=trust1">
   <link rel="icon" href="assets/brand/favicon.svg?v=4">
 </head>
 <body>
@@ -25,6 +25,22 @@
       </nav>
       <section class="admin-panel" data-panel="orders"><div class="page-head"><h2>Pedidos</h2><div class="actions"><button id="refresh-orders" class="secondary icon" aria-label="Actualizar" title="Actualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7 M20 4v6h-6"/></svg></button><button data-toggle="order-entry" aria-expanded="false" aria-controls="order-entry">+ Nuevo pedido</button></div></div>
         <section class="card" id="due" hidden></section>
+        <details class="card" id="inquiries">
+          <summary>Seguimiento de consultas <span id="lead-due"></span></summary>
+          <p class="muted">Registra conversaciones recibidas. Usa una referencia del chat, sin datos sensibles. Coordina el seguimiento con el cliente. Los recordatorios son internos.</p>
+          <form id="lead-form" class="grid">
+            <label>Referencia del chat<input id="lead-ref" required maxlength="80" placeholder="Ej. Cotización 014"></label>
+            <label>Interés<select id="lead-interest"><option>Licencias</option><option>Laptops</option><option>Celulares</option><option>Otros</option></select></label>
+            <label class="full">Solicitud<input id="lead-request" required maxlength="240" placeholder="Modelo, presupuesto o renovación"></label>
+            <label>Próximo contacto<input id="lead-date" type="date" required></label>
+            <label>Estado<select id="lead-stage"><option>Nueva</option><option>Cotizada</option><option>En conversación</option><option>Ganada</option><option>Cerrada</option></select></label>
+            <button id="lead-save">Registrar consulta</button><button id="lead-cancel" type="button" class="secondary" hidden>Cancelar edición</button>
+          </form>
+          <p id="lead-status" role="status"></p>
+          <label>Mostrar<select id="lead-filter"><option value="open">Pendientes</option><option value="due">Para hoy y vencidas</option><option value="done">Ganadas y cerradas</option><option value="all">Todas</option></select></label>
+          <div id="lead-list"></div>
+          <p class="muted">Marcar una consulta como ganada no registra ingresos. Registra el importe en Ventas una sola vez.</p>
+        </details>
         <details class="card" id="rates"><summary>Tarifas de envío</summary>
           <p class="muted">Desde Gloria Grande, Ate · Recojo gratis previa coordinación. Tarifas por pedido estándar. Pausa una zona para cotizar por WhatsApp.</p>
           <label>Selecciona el distrito o sector<select id="rate-select"></select></label>
@@ -64,6 +80,11 @@
             <label>Precio (S/)<input id="price" type="number" min="0" step="0.01" required></label><label>Stock<input id="stock" type="number" min="0" step="1" required value="0"></label><label>Entrega / envío<input id="shipping" placeholder="Envío a todo Lima"></label>
             <details class="full"><summary>Paquete para envío</summary><p class="muted">Por unidad con embalaje. Máximo estándar de 1500 g y 30 × 20 × 15 cm. Sin medidas se cotiza, salvo artículos pequeños como un mouse o cable individual.</p><div class="grid"><label>Peso (g)<input id="parcel_g" type="number" min="1" step="1"></label><label>Largo (cm)<input id="parcel_l" type="number" min="0.01" step="0.01"></label><label>Ancho (cm)<input id="parcel_w" type="number" min="0.01" step="0.01"></label><label>Alto (cm)<input id="parcel_h" type="number" min="0.01" step="0.01"></label></div></details>
             <label>Foto<input id="image" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="preview" id="image-preview"></div>
+            <details class="full" id="gallery-edit"><summary>Fotos adicionales <span id="gallery-count"></span></summary>
+              <p class="muted">Hasta 6 fotos de 5 MB cada una. Muestra los ángulos, accesorios y detalles de uso. Oculta códigos, números de serie y datos personales.</p>
+              <label>Agregar fotos<input id="gallery-input" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+              <div id="gallery-items"></div><p id="gallery-status" role="status"></p>
+            </details>
             <details class="full model3d-fields"><summary>Modelo 3D y realidad aumentada <span>Opcional</span></summary><p class="muted">Sube un modelo real del producto en formato GLB. Para que la realidad aumentada funcione también en iPhone, agrega la versión USDZ.</p><div class="grid"><label>Modelo 3D (GLB)<input id="model-3d" type="file" accept=".glb,model/gltf-binary"></label><div class="preview" id="model-3d-preview"></div><label>Modelo para iPhone (USDZ)<input id="model-3d-ios" type="file" accept=".usdz,model/vnd.usdz+zip"></label><div class="preview" id="model-3d-ios-preview"></div></div><p class="model3d-tip">Usa un modelo ligero (idealmente menor de 15 MB) y revisa que represente exactamente el producto publicado.</p></details>
             <label class="full">Descripción<textarea id="summary" maxlength="700" placeholder="Resumen honesto del producto."></textarea></label>
             <label class="full">Especificaciones (una por línea: Campo: valor)<textarea id="specs" placeholder="Procesador: Ryzen 5&#10;Memoria: 16 GB"></textarea></label>
@@ -101,6 +122,6 @@
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=choose1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=trust1"></script>
 </body>
 </html>

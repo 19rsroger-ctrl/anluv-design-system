@@ -14,7 +14,7 @@ const absolute = value => value ? new URL(value, `${siteUrl}/`).href : `${siteUr
 const money = value => new Intl.NumberFormat('es-PE', { style:'currency', currency:'PEN' }).format(Number(value || 0));
 const productUrl = product => `${siteUrl}/p/${encodeURIComponent(slugify(product.slug || product.name))}/`;
 
-const response = await fetch(`${supabaseUrl}/rest/v1/products?select=slug,name,brand,category,type,condition,price,stock,shipping,parcel_g,parcel_l,parcel_w,parcel_h,summary,specs,image_url,model,sku,gtin,mpn,warranty,image_alt,seo_title,seo_description,updated_at&active=eq.true`, {
+const response = await fetch(`${supabaseUrl}/rest/v1/products?select=slug,name,brand,category,type,condition,price,stock,shipping,parcel_g,parcel_l,parcel_w,parcel_h,summary,specs,image_url,gallery_urls,model,sku,gtin,mpn,warranty,image_alt,seo_title,seo_description,updated_at&active=eq.true`, {
   headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` }
 });
 if (!response.ok) throw new Error(`No se pudo leer el catálogo (${response.status}).`);
@@ -33,11 +33,11 @@ for (const product of products) {
   const title = product.seo_title || `${displayName} | ANLUV Perú`;
   const description = product.seo_description || product.summary || (product.slug==='antivirus-1-ano'?'ESET Antivirus por un año en Perú. Elige instalación remota con asistencia o recibe el código de activación.':'') || `Compra ${displayName} en ANLUV. Consulta disponibilidad y entrega antes de pagar.`;
   const url = productUrl(product);
-  const image = absolute(product.image_url);
+  const image = absolute(product.image_url || product.gallery_urls?.[0]);
   const condition = product.condition === 'nuevo' ? 'NewCondition' : product.condition === 'usado' ? 'UsedCondition' : 'RefurbishedCondition';
   const specs = Object.entries(product.specs || {});
   const jsonLd = {
-    '@context':'https://schema.org', '@type':'Product', name:displayName, description, image, sku:product.sku || slug,
+    '@context':'https://schema.org', '@type':'Product', name:displayName, description, image:[...new Set([image,...(product.gallery_urls||[]).map(absolute)])], sku:product.sku || slug,
     brand:{ '@type':'Brand', name:product.brand || 'ANLUV' },
     offers:{ '@type':'Offer', url, priceCurrency:'PEN', price:Number(product.price), availability:Number(product.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition:`https://schema.org/${condition}`, seller:{ '@type':'Organization', name:'ANLUV' } },
     ...(product.model ? { model:product.model } : {}), ...(product.gtin ? { gtin:product.gtin } : {}), ...(product.mpn ? { mpn:product.mpn } : {}), ...(product.category ? { category:product.category } : {}),

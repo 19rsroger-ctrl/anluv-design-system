@@ -95,3 +95,17 @@ body.no-scroll #cta-movil {visibility:hidden}
   .offer-facts {font-size:13px}
 }
 #qb-intent small {font-weight:400;color:var(--muted);line-height:1.5}
+#thumbs:not([hidden]) {overflow-x:auto;max-width:100%;padding:3px;scroll-snap-type:x proximity}
+#thumbs button {flex:none;background:white;scroll-snap-align:start}
+#thumbs img {object-fit:contain}
+#customer-voices {padding-block:28px}
+#customer-voices h2 {font:400 clamp(26px,3vw,38px)/1.12 Georgia,serif;margin-bottom:18px}
+#customer-voices>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}
+#customer-voices article {display:flex;flex-direction:column;gap:16px;min-width:0;padding:20px;background:var(--surface-2);border-radius:16px}
+#customer-voices strong {color:var(--accent);font-size:14px}
+#customer-voices blockquote {margin:0;overflow-wrap:anywhere;line-height:1.55}
+#customer-voices .search-product {margin-top:auto}
+@media(max-width:540px){
+  #thumbs:not([hidden]) {gap:7px;scrollbar-width:thin}
+  #thumbs button {width:calc((100% - 28px)/5);min-width:44px;height:54px}
+}

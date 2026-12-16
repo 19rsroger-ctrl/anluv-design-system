@@ -189,6 +189,27 @@
     window.addEventListener('pageshow',showCart);
   }
 
+  const voices=$('#customer-voices');
+  if(voices) window.AnluvCatalogReady.then(async()=>{
+    try{
+      const reviews=await query('rpc/storefront_reviews',{});
+      const list=voices.querySelector('div');
+      for(const entry of reviews){
+        const product=PRODUCTOS.find(p=>p.id===entry.slug);
+        if(!product)continue;
+        const card=document.createElement('article');
+        const score=document.createElement('strong');
+        score.textContent=entry.stars+' de 5 · Compra verificada';
+        const text=document.createElement('blockquote');
+        text.textContent=entry.body;
+        const link=AnluvSuggestion(product);
+        link.href=link.href.split('#')[0]+'#reviews';
+        card.append(score,text,link);
+        list.append(card);
+      }
+      voices.hidden=!list.childElementCount;
+    }catch{voices.hidden=true;}
+  });
   const host=$('#reviews');
   if(!host) return;
   const token=location.hash.match(/^#opinar=([0-9a-f-]{36})$/i)?.[1];
