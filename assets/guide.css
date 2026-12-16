@@ -16,9 +16,15 @@
 .guide .purchase{background:var(--surface)}
 .guide .purchase span,.opening p{color:var(--muted)}
 .guide .paths button:disabled{opacity:.55}
-#visual-categories .visual-category{background:var(--surface-2);padding:12px 6px;border-radius:14px;gap:5px}
-#visual-categories img{background:white;height:105px;mix-blend-mode:multiply}
-[data-theme=dark] #visual-categories img{mix-blend-mode:normal}
+#visual-categories{min-height:0;gap:clamp(8px,1.25vw,22px)}
+#visual-categories .visual-category{gap:10px;padding:4px 0 8px;color:var(--fg)}
+#visual-categories img{height:clamp(84px,8vw,110px);padding:0;background:transparent;border-radius:0;filter:url(#family-cutout)}
+#visual-categories .visual-category:focus-visible{outline-offset:-2px}
+#visual-categories .visual-category:hover b{text-decoration:underline;text-underline-offset:3px}
+.family-arrow,.family-arrow:hover{background:var(--bg);color:var(--fg);border-radius:0;top:0;height:100%;font-size:28px;transform:none}
+.family-arrow:hover{color:var(--accent)}
+.family-arrow-next{right:-16px}
+.family-arrow-prev{left:-16px}
 [data-theme=dark] .paths button:not(.on) svg,[data-theme=dark] #guide-title i{color:var(--accent)}
 [data-theme=dark] .paths button:not(.on){border-color:var(--border)}
 #catalogo .poster-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -58,7 +64,7 @@
 header,main{width:92%}header{height:auto;gap:12px;padding:15px 0;border:0}.search{width:100%}.opening{margin:12px 0 19px;display:block}.opening p{display:none}#guide-title{font-size:clamp(34px,10.1vw,58px)}.guide{display:flex;flex-direction:column;align-items:stretch;gap:13px}
 .paths{display:flex;width:100%;gap:7px;padding:0 0 4px;overflow:auto;scrollbar-width:none}
 .paths button,.paths button:last-child{flex:1;min-height:70px;min-width:0;flex-direction:column;justify-content:center;gap:6px;border:1px solid #dfe5de;border-radius:12px;font-size:12px;padding:7px 0;letter-spacing:-.02em;white-space:normal}
-.paths button span,.paths em{display:none}.paths button svg{height:22px}.paths button.on{border:1px solid #80b7a6}.art{height:clamp(220px,60vw,280px);padding:6%}.art.dark{background-position:52% center}.copy small{font-size:9px;letter-spacing:.08em}.copy small:before{width:12px}.art h2{font-size:clamp(28px,7.8vw,42px);margin:12px 0}.copy p{font-size:13px}.purchase{padding:16px 5%}.purchase b{font-size:23px}.purchase .cta{font-size:14px;padding:13px 16px}.story{border-radius:17px}.art .copy{width:56%}#visual-categories img{height:74px}#visual-categories .visual-category{flex-basis:104px}}
+.paths button span,.paths em{display:none}.paths button svg{height:22px}.paths button.on{border:1px solid #80b7a6}.art{height:clamp(220px,60vw,280px);padding:6%}.art.dark{background-position:52% center}.copy small{font-size:9px;letter-spacing:.08em}.copy small:before{width:12px}.art h2{font-size:clamp(28px,7.8vw,42px);margin:12px 0}.copy p{font-size:13px}.purchase{padding:16px 5%}.purchase b{font-size:23px}.purchase .cta{font-size:14px;padding:13px 16px}.story{border-radius:17px}.art .copy{width:56%}#visual-categories img{height:76px}#visual-categories .visual-category{flex-basis:96px;gap:8px}}
 @media(min-width:801px){.paths u{display:none}}.paths u{text-decoration:none}.paths em{font-style:normal}
 
 @media(max-width:720px){#licencias{padding-top:6px}.paths button,.paths button:last-child{font-size:clamp(10px,3.2vw,12px)}.guide .cta{padding:12px 16px;font-size:14px}}

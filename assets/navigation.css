@@ -27,7 +27,7 @@ html:has(#shop-menu[open]) {overflow:hidden}
 .menu-row .search-product {min-width:0;flex:1}
 .menu-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 0 16px}
 .menu-family {display:grid;justify-items:center;align-content:start;padding:8px 0;gap:6px;font-size:14px;font-weight:700;text-align:center}
-.menu-family img {max-width:100%;height:auto;border-radius:16px}
+.menu-family img {max-width:100%;height:auto;filter:url(#family-cutout)}
 .menu-action {display:block;text-align:left;padding:16px 4px;color:var(--accent);border-top:1px solid var(--border);width:100%}
 .menu-family:hover,.menu-action:hover,.menu-row button:hover {background:var(--surface-2);border-radius:12px}
 body.no-scroll .dock,body.no-scroll .topbar {visibility:hidden}
@@ -56,3 +56,5 @@ body.no-scroll .dock,body.no-scroll .topbar {visibility:hidden}
   .compare-tray {bottom:calc(70px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.topbar {transition:none}}
+
+[data-theme=dark] :is(#visual-categories,.menu-family) img {filter:url(#family-night)}
