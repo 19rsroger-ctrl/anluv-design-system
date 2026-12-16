@@ -447,6 +447,10 @@
     const revenue=sales.reduce((sum,s)=>sum+Number(s.unit_sale_price)*Number(s.quantity)+Number(s.shipping_charged||0),0);
     const costs=sales.reduce((sum,s)=>sum+Number(s.unit_cost)*Number(s.quantity)+Number(s.shipping_cost)+Number(s.payment_fee)+Number(s.marketing_cost),0);
     const profit=revenue-costs;
+    const charged=sales.reduce((n,s)=>n+Number(s.shipping_charged||0),0);
+    const paid=sales.reduce((n,s)=>n+Number(s.shipping_cost||0),0);
+    $('#shipping-kpis').innerHTML=[['Cobrado a clientes',charged],['Pagado por reparto',paid],['Saldo de envíos',charged-paid]]
+      .map(([label,value])=>'<article class="profit-kpi"><span>'+label+'</span><b>'+money(value)+'</b></article>').join('');
     $('#profit-kpis').innerHTML='<article class="profit-kpi"><span>Ingresos con envío</span><b>'+money(revenue)+'</b></article><article class="profit-kpi"><span>Costos registrados</span><b>'+money(costs)+'</b></article><article class="profit-kpi '+(profit>=0?'positive':'negative')+'"><span>Ganancia operativa</span><b>'+money(profit)+'</b></article>';
     $('#profit-products').innerHTML=products.map(p=>{const f=finances.find(x=>x.product_id===p.id)||{};
       if (!(Number(f.cost_price)>0)) return '<tr><td class="name"><b>'+esc(p.name)+'</b></td><td>'+money(p.price)+'</td><td>Sin costo registrado</td><td>Pendiente</td></tr>';

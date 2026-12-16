@@ -207,7 +207,9 @@
   }
   function cerrarDrawers() {
     $('#overlay').classList.remove('open');
+    const refreshDelivery=$('#drawer-quickbuy')?.classList.contains('open');
     $$('.drawer').forEach(d => { d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); });
+    if(refreshDelivery)window.AnluvDelivery?.refresh?.();
     document.body.classList.remove('no-scroll');
     if (drawerTrigger && typeof drawerTrigger.focus === 'function') drawerTrigger.focus({ preventScroll: true });
     drawerTrigger = null;
@@ -317,7 +319,7 @@
       eset ? 'Coordinamos por WhatsApp la instalación con AnyDesk u otra herramienta acordada, o el envío del código.' : license ? 'Confirma la compatibilidad y la forma de entrega de tu licencia.' : '',
       physical && !window.AnluvDelivery ? 'El envío se confirma por WhatsApp.' : ''
     ].join(' ').trim();
-    $('#qb-district input').value = $('#qb-system input').value = '';
+    $('#qb-system input').value = '';
     window.AnluvDelivery?.start(physical,total,lines);
     $('#qb-receipt').selectedIndex = 0;
     $('#payment-options').open = false;

@@ -12,18 +12,14 @@
     return response.json();
   }
 
-  const district=$('#qb-district input');
-  const method=$('#delivery-method');
-  const sectors=$('#delivery-sector');
-  const quote=$('#delivery-quote');
   const normalize=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
   const baseZones=["ate — hasta puruchuco", "santa anita", "el agustino", "la molina", "san luis", "la victoria", "san borja", "barranco", "breña", "cercado de lima", "jesús maría", "lince", "magdalena del mar", "miraflores", "pueblo libre", "rímac", "san isidro", "san juan de lurigancho — hasta bayóvar", "san miguel", "santiago de surco", "surquillo", "bellavista", "carmen de la legua reynoso", "la perla", "chorrillos", "comas", "independencia", "los olivos", "san juan de miraflores", "san martín de porres", "villa el salvador", "villa maría del triunfo", "ate — vitarte", "ate — santa clara", "callao", "carabayllo", "puente piedra", "lurín", "pachacámac — manchay", "ate — huaycán", "la punta", "ventanilla — hasta la municipalidad", "chaclacayo", "lurigancho — chosica", "lurigancho — ñaña", "mi perú", "ancón", "cieneguilla", "pachacámac — otros sectores", "pucusana", "punta hermosa", "punta negra", "san bartolo", "santa maría del mar", "santa rosa", "ate — gloria grande", "ate — otros sectores", "san juan de lurigancho — otros sectores", "ventanilla — otros sectores", "lurigancho — otros sectores"];
   const pen=n=>'S/ '+n.toFixed(2);
-  let prices=[],zones=[],total,items,reason,session=0,revision=0,loading,summary;
   function special(lines){
+    // Insured delivery takes precedence in a mixed cart.
+    if(lines.some(({p})=>/^(laptops?|celulares?|smartphones?|iphone|macbook|notebook|telefono-movil)(-|$)/.test(p.cat)||/^(iphone|macbook|laptop|smartphone|celular)-/.test(p.id))) return 'Envío asegurado por cotizar';
     let grams=0,height=0;
     for(const {p,qty} of lines){
-      if(/^(laptops?|celulares?|smartphones?|iphone|macbook|notebook|telefono-movil)(-|$)/.test(p.cat)||/^(iphone|macbook|laptop|smartphone|celular)-/.test(p.id)) return 'Envío asegurado por cotizar';
       if(/^(scooter|guitarra|silla)-/.test(p.id)||/^(scooter|guitarra)/.test(p.cat)) return 'Envío especial por cotizar';
       const [g,...sides]=p.parcel||[null,null,null,null];
       if(!g||!sides.every(Boolean)){
@@ -44,78 +40,134 @@
     const now=Date.now();
     return eta+' · '+match.slice(1).map(h=>fmt.format(now+h*3600000)).join(' – ')+' si confirmas hoy';
   }
-  function show(text){
-    summary=text;
-    quote.textContent=text;
+  let fallback;
+  function choice(){
+    try{return fallback||JSON.parse(sessionStorage.getItem('anluv.delivery'))||{};}catch{return fallback||{};}
   }
-  async function calculate(reset){
-    const token=++revision;
-    const pickup=method.value==='pickup';
-    $('#qb-district').hidden=pickup;
-    const name=district.value.trim();
-    const matches=zones.filter(z=>normalize(z.split(' — ')[0])===normalize(name));
-    const split=matches.some(z=>z.includes(' — '));
-    $('#sector-label').hidden=pickup||!split;
-    if(reset){
-      sectors.replaceChildren(new Option('Selecciona tu sector',''));
-      for(const z of matches) sectors.add(new Option((z.split(' — ')[1]||'General').replace(/(^| )\p{L}/gu,c=>c.toUpperCase()),z));
+  function calculator(root,prefix=''){
+    const $=selector=>root.querySelector(selector.replace('#','#'+prefix));
+    const district=$('#qb-district input');
+    const method=$('#delivery-method');
+    const sectors=$('#delivery-sector');
+    const quote=$('#delivery-quote');
+    let prices=[],zones=[],total,items,reason,session=0,revision=0,loading,summary;
+    function show(text){
+      summary=text;
+      quote.textContent=text;
     }
-    if(pickup)return show('Recojo gratis en Gloria Grande, Ate · Coordina el horario por WhatsApp.\nTotal: '+pen(total));
-    if(!name)return show('Escribe tu distrito para estimar el envío desde Gloria Grande, Ate.');
-    if(split&&!sectors.value)return show('Elige tu sector para calcular el envío.');
-    const zone=split?sectors.value:name;
-    const rate=prices.find(r=>normalize(r.zone)===normalize(zone));
-    if(reason)return show(reason+' por WhatsApp antes de pagar.');
-    if(loading)return show('Consultando envío…');
-    if(!rate)return show('Envío y plazo por cotizar en WhatsApp antes de pagar.');
-    const fee=Number(rate.fee);
-    show('Calculando envío…');
-    let discount=0;
-    try{
-      const value=await query('rpc/delivery_discount',{items,destination:rate.zone});
-      if(Number.isFinite(value)&&value>0)discount=Math.min(value,fee);
-    }catch{
-      if(token===revision)show('Tarifa base: '+pen(fee)+' · Confirma descuentos y total por WhatsApp.');
-      return;
-    }
-    if(token!==revision)return;
-    show('Envío: '+(fee===discount?'gratis':pen(fee-discount))+(discount?' · Ahorras '+pen(discount):'')+'\n'+estimate(rate.eta)+'\nTotal estimado: '+pen(total+fee-discount));
-  }
-  district.oninput=method.onchange=()=>calculate(true);
-  sectors.onchange=()=>calculate(false);
-  window.AnluvDelivery={
-    async start(physical,amount,lines){
-      const id=++session;
-      ++revision;
-      $('#method-label').hidden=quote.hidden=$('#sector-label').hidden=!physical;
-      if(!physical)return;
-      method.selectedIndex=0;
-      total=amount;
-      const parcels=lines.filter(({p})=>p.tipo!=='digital');
-      reason=special(parcels);
-      items=parcels.map(({p,qty})=>({slug:p.id,qty}));
-      prices=[];
-      zones=baseZones;
-      loading=true;
-      calculate(true);
+    async function calculate(reset){
+      const token=++revision;
+      const pickup=method.value==='pickup';
+      $('#qb-district').hidden=pickup;
+      const name=district.value.trim();
+      const matches=zones.filter(z=>normalize(z.split(' — ')[0])===normalize(name));
+      const split=matches.some(z=>z.includes(' — '));
+      $('#sector-label').hidden=pickup||!split;
+      if(reset){
+        sectors.replaceChildren(new Option('Selecciona tu sector',''));
+        for(const z of matches) sectors.add(new Option((z.split(' — ')[1]||'General').replace(/(^| )\p{L}/gu,c=>c.toUpperCase()),z));
+      }
+      if(pickup)return show('Recojo gratis en Gloria Grande, Ate · Coordina el horario por WhatsApp.\nTotal: '+pen(total));
+      if(!name)return show(reason?reason+' por WhatsApp antes de pagar.':'Escribe tu distrito para estimar el envío desde Gloria Grande, Ate.');
+      if(split&&!sectors.value)return show('Elige tu sector para calcular el envío.');
+      const zone=split?sectors.value:name;
+      const rate=prices.find(r=>normalize(r.zone)===normalize(zone));
+      if(reason)return show(reason+' por WhatsApp antes de pagar.');
+      if(loading)return show('Consultando envío…');
+      if(!rate)return show('Envío y plazo por cotizar en WhatsApp antes de pagar.');
+      const fee=Number(rate.fee);
+      show('Calculando envío…');
+      let discount=0;
       try{
-        const data=await query('store_rates?select=zone,fee,eta&enabled=eq.true&order=zone');
-        if(id!==session)return;
-        prices=data;
-        zones=[...new Set([...baseZones,...prices.map(r=>r.zone)])];
-      }catch{if(id!==session)return;}
-      loading=false;
+        const value=await query('rpc/delivery_discount',{items,destination:rate.zone});
+        if(Number.isFinite(value)&&value>0)discount=Math.min(value,fee);
+      }catch{
+        if(token===revision)show('Tarifa base: '+pen(fee)+' · Confirma descuentos y total por WhatsApp.');
+        return;
+      }
+      if(token!==revision)return;
+      show('Envío: '+(fee===discount?'gratis':pen(fee-discount))+(discount?' · Ahorras '+pen(discount):'')+'\n'+estimate(rate.eta)+'\nTotal estimado: '+pen(total+fee-discount));
+    }
+    function populate(saved){
       const names=[...new Set(zones.map(z=>z.split(' — ')[0]))].sort((a,b)=>a.localeCompare(b,'es'));
       $('#district-list').replaceChildren(...names.map(n=>new Option('',n.replace(/(^| )\p{L}/gu,c=>c.toUpperCase()))));
-      const saved=sectors.value;
       calculate(true);
-      if(saved){sectors.value=saved;calculate(false);}
-    },
-    message(){
-      if(method.value==='pickup')return summary;
-      const zone=sectors.value||district.value.trim();
-      return 'Destino: '+(zone||'por coordinar')+'\n'+(!zone||(!$('#sector-label').hidden&&!sectors.value)||summary.includes('…')?'Envío por cotizar en WhatsApp.':summary);
+      if(saved && [...sectors.options].some(o=>o.value===saved)){
+        sectors.value=saved;
+        calculate(false);
+      }
     }
+    function remember(){
+      const known=zones.find(z=>normalize(z.split(' — ')[0])===normalize(district.value));
+      // Only keep a catalog district, never free-form address text.
+      const selection={pickup:method.value==='pickup',district:known?district.value.trim():'',sector:sectors.value};
+      try{sessionStorage.setItem('anluv.delivery',JSON.stringify(selection));}catch{}
+      fallback=selection;
+    }
+    district.oninput=()=>{calculate(true);remember();};
+    method.onchange=sectors.onchange=()=>{calculate(false);remember();};
+    return {
+      async start(physical,amount,lines){
+        const id=++session;
+        ++revision;
+        root.hidden=$('#method-label').hidden=quote.hidden=$('#sector-label').hidden=!physical;
+        if(!physical)return;
+        const savedChoice=choice();
+        method.value=savedChoice.pickup?'pickup':'ship';
+        district.value=savedChoice.district||'';
+        total=amount;
+        const parcels=lines.filter(({p})=>p.tipo!=='digital');
+        reason=special(parcels);
+        items=parcels.map(({p,qty})=>({slug:p.id,qty}));
+        prices=[];
+        zones=baseZones;
+        loading=true;
+        populate(savedChoice.sector);
+        try{
+          const data=await query('store_rates?select=zone,fee,eta&enabled=eq.true&order=zone');
+          if(id!==session)return;
+          prices=data;
+          zones=[...new Set([...baseZones,...prices.map(r=>r.zone)])];
+        }catch{if(id!==session)return;}
+        loading=false;
+        populate(sectors.value||choice().sector);
+      },
+      message(){
+        if(method.value==='pickup')return summary;
+        const zone=sectors.value||district.value.trim();
+        return 'Destino: '+(zone||'por coordinar')+'\n'+(!zone||(!$('#sector-label').hidden&&!sectors.value)||summary.includes('…')?'Envío por cotizar en WhatsApp.':summary);
+      }
+    };
+  }
+  const fields=$('.delivery-fields');
+  const checkout=calculator(fields);
+  window.AnluvDelivery=checkout;
+  checkout.preview=(p,quantity)=>{
+    const panel=$('#delivery-preview');
+    if(!panel)return;
+    const clone=fields.cloneNode(true);
+    clone.querySelectorAll('[id]').forEach(el=>el.id='preview-'+el.id);
+    clone.querySelector('input').setAttribute('list','preview-district-list');
+    panel.append(clone);
+    panel.hidden=false;
+    const preview=calculator(clone,'preview-');
+    let timer;
+    function refresh(){
+      clearTimeout(timer);
+      if(!panel.open)return;
+      const qty=quantity();
+      preview.start(true,p.precio*qty,[{p,qty}]);
+    }
+    checkout.refresh=refresh;
+    panel.ontoggle=refresh;
+    const update=()=>{
+      if(!panel.open)return;
+      clearTimeout(timer);
+      clone.querySelector('[role=status]').textContent='Actualizando total…';
+      timer=setTimeout(refresh,200);
+    };
+    $('#qty').addEventListener('input',update);
+    for(const id of ['#qty-menos','#qty-mas'])$(id).addEventListener('click',update);
   };
 
   const banner=$('#resume-cart');
