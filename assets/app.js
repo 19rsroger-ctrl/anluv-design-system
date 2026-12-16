@@ -442,82 +442,203 @@
     localStorage.setItem('anluv:busquedas', JSON.stringify(h.slice(0, 5)));
   }
 
+  function productSuggestion(p) {
+    const link = document.createElement('a');
+    const slug = encodeURIComponent(p.id);
+    link.href = window.staticProductIds?.includes(p.id) ? '/p/'+slug+'/' : '/producto.html?id='+slug;
+    link.className = 'search-product';
+    const image = new Image();
+    image.alt = '';
+    image.onerror = () => { image.onerror=null; image.src='/assets/brand/logo-mark.svg'; };
+    image.src = p.img || '/assets/brand/logo-mark.svg';
+    const name = document.createElement('span');
+    name.textContent = p.nombre;
+    const price = document.createElement('strong');
+    price.textContent = precio(p.precio);
+    if (!p.stock) {
+      const note = document.createElement('small');
+      note.textContent = 'Agotado';
+      price.append(note);
+    }
+    link.append(image,name,price);
+    return link;
+  }
+
+  const photo = document.createElement('dialog');
+  photo.id = 'photo-search';
+  photo.setAttribute('aria-labelledby','photo-title');
+  photo.innerHTML = `
+    <div class="photo-heading"><strong id="photo-title">Buscar por foto</strong>
+      <button type="button" aria-label="Cerrar búsqueda por foto">×</button></div>
+    <p>Elige una foto con el producto centrado. La comparación se hace en tu dispositivo, sin subir tu foto.</p>
+    <div class="photo-tools">
+      <button type="button">Elegir imagen</button><input type="file" accept="image/*" hidden>
+      <button type="button" class="take-photo">Tomar foto</button><input type="file" accept="image/*" capture="environment" hidden>
+    </div>
+    <div class="photo-state"><img alt="Tu foto" hidden><span role="status"></span></div>
+    <div class="photo-results"></div>`;
+  document.body.append(photo);
+  const preview = $('img',photo), message = $('[role=status]',photo), results = $('.photo-results',photo);
+  let task = 0, worker, timer;
+  function stopPhoto() {
+    ++task;
+    clearTimeout(timer);
+    worker?.terminate();
+    if (preview.hasAttribute('src')) URL.revokeObjectURL(preview.src);
+    preview.removeAttribute('src');
+    preview.hidden = true;
+    results.replaceChildren();
+    message.textContent = '';
+  }
+  $('.photo-heading button',photo).onclick = () => photo.close();
+  photo.onclose = stopPhoto;
+  photo.onclick = e => {
+    const r = photo.getBoundingClientRect();
+    if (e.target===photo && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) photo.close();
+  };
+  $$('.photo-tools button',photo).forEach(btn => {
+    const picker = btn.nextElementSibling;
+    btn.onclick = () => picker.click();
+    picker.onchange = async () => {
+      const file = picker.files[0];
+      picker.value='';
+      if (!file) return;
+      stopPhoto();
+      const id = task;
+      if (file.size > 20*1024*1024 || !/^image\/(jpeg|png|webp|avif|gif|heic|heif)$/i.test(file.type)) {
+        message.textContent='Prueba con una imagen JPG, PNG o WebP de hasta 20 MB.';
+        return;
+      }
+      preview.src = URL.createObjectURL(file);
+      message.textContent='Preparando la búsqueda visual…';
+      try {
+        await preview.decode();
+        if (task!==id) return;
+        preview.hidden=false;
+        const canvas = document.createElement('canvas');
+        canvas.width=canvas.height=224;
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#fff';
+        ctx.fillRect(0,0,224,224);
+        ctx.drawImage(preview,0,0,224,224);
+        const pixels=new Uint8Array(ctx.getImageData(0,0,224,224).data.buffer);
+        message.textContent='Comparando con el catálogo… La primera búsqueda puede tardar unos segundos.';
+        const ranking = await new Promise((resolve,reject)=>{
+          worker = new Worker('/assets/photo-worker.js?v=1');
+          timer=setTimeout(reject,45000);
+          worker.onerror=reject;
+          worker.onmessage=e=>e.data ? resolve(e.data) : reject();
+          worker.postMessage(pixels,[pixels.buffer]);
+        });
+        clearTimeout(timer);
+        worker.terminate();
+        await window.AnluvCatalogReady;
+        if (task!==id) return;
+        const scores = new Map(ranking.ranked);
+        const ranked = PRODUCTOS.filter(p=>scores.has(p.img)).sort((a,b)=>scores.get(b.img)-scores.get(a.img));
+        const best = scores.get(ranked[0]?.img) || 0;
+        const related = ranking.label && best < 0.94
+          ? ranked.filter(p=>(p.nombre+' '+p.cat).toLowerCase().includes(ranking.label)) : [];
+        const matches = (related.length ? related : ranked.filter(p=>scores.get(p.img)>=best-0.09)).slice(0,6);
+        message.textContent = !matches.length ? 'No hay fotos para comparar en este momento.' :
+          related.length ? 'Posibles coincidencias por tipo de producto y apariencia.' :
+          best < 0.65 ? 'Sin una coincidencia clara. Estas son las opciones más cercanas. Prueba con otro ángulo.' :
+          'Similitud visual. Comprueba el modelo y las medidas.';
+        results.replaceChildren(...matches.map(productSuggestion));
+      } catch {
+        if (task===id) {
+          clearTimeout(timer);
+          worker?.terminate();
+          message.textContent=preview.hidden ? 'No se pudo leer la imagen. Prueba con un JPG o PNG.' : 'No se pudo completar la búsqueda. Revisa tu conexión o busca por nombre.';
+        }
+      }
+    };
+  });
+
   function crearBuscador(root) {
     const input = $('input[type="search"]', root);
-    const panel = $('.search-panel', root);
-    if (!input || !panel) return null;
-
+    if (!input) return null;
+    let panel = $('.search-panel', root);
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className='search-panel';
+      panel.innerHTML='<ul class="suggest-list"></ul>';
+      root.append(panel);
+    }
+    const local = input.id==='busca-catalogo';
+    const camera = document.createElement('button');
+    camera.type='button';
+    camera.className='search-camera';
+    camera.title='Buscar por foto';
+    camera.setAttribute('aria-label',camera.title);
+    camera.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>';
+    root.insertBefore(camera,panel);
+    camera.onclick=()=>{buscador.cerrar();photo.showModal();};
+    input.autocomplete='off';
+    const ul = $('.suggest-list',panel);
+    const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+      .replace(/\braton(es)?\b/g,'mouse').replace(/\bpilas?\b/g,'bateria').replace(/\blicencias?\b/g,'licencia');
     const buscador = {
-      modo: 'texto',
       abrir() {
         this.pintarSugerencias();
-        panel.classList.add('open');
+        panel.classList.toggle('open',!!ul.children.length);
+        panel.scrollTop=0;
       },
-      cerrar() { panel.classList.remove('open'); },
+      cerrar() {panel.classList.remove('open');},
       pintarSugerencias() {
-        const ul = $('.suggest-list', panel);
-        if (!ul) return;
-        const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-        const query = normalize(input.value.trim());
-        const terms = query.split(/\s+/).filter(word => !['de','para','un','una'].includes(word));
-        const matches = PRODUCTOS.filter(p => {
-          const text = normalize([p.marca,p.nombre,p.cat,p.model,p.sku].join(' '));
-          return terms.every(term => text.includes(term));
-        });
         ul.replaceChildren();
-        const options = query ? matches.slice(0,4) :
-          [...new Set([...historialBusquedas(),'Antivirus','Mouse','Auriculares','Laptop'])].slice(0,5);
-        for (const option of [...options, ...(query ? [input.value.trim()] : [])]) {
-          const item = document.createElement('li');
-          const button = document.createElement('button');
-          button.type = 'button';
-          if (typeof option === 'string') {
-            button.textContent = query ? 'Buscar «' + option + '» en el catálogo' : option;
-            button.onclick = () => { input.value = option; this.ejecutar(option); };
-          } else {
-            if (option.img) {
-              const image = new Image();
-              image.src = option.img;
-              image.alt = '';
-              button.append(image);
-            }
-            button.append(option.nombre + ' · ' + (option.stock ? precio(option.precio) : 'Agotado'));
-            button.onclick = () => {
-              const slug = encodeURIComponent(option.id);
-              location.href = window.staticProductIds?.includes(option.id) ? '/p/' + slug + '/' : '/producto.html?id=' + slug;
-            };
-          }
-          item.append(button);
-          ul.append(item);
+        const q=input.value.trim();
+        if (!q && local) return;
+        const query=plain(q);
+        const terms=query.split(/\s+/).filter(t=>!['de','para','un','una'].includes(t));
+        function add(node) {
+          const li=document.createElement('li');
+          li.append(node);
+          ul.append(li);
         }
+        function action(label,value) {
+          const b=document.createElement('button');
+          b.type='button';
+          b.textContent=label;
+          b.onclick=()=>{input.value=value;buscador.ejecutar(value);};
+          add(b);
+        }
+        if (!query) {
+          [...new Set([...historialBusquedas(),'Antivirus','Mouse','Auriculares','Laptop'])].slice(0,5).forEach(t=>action(t,t));
+          return;
+        }
+        const matches=[];
+        for (const p of PRODUCTOS) {
+          const name=plain(p.nombre);
+          const text=plain([name,p.marca,p.cat,p.model,p.sku,p.tipo,p.tipo==='digital'||p.cat==='antivirus'?'licencia':'',p.resumen,...Object.values(p.specs||{})].join(' '));
+          if (terms.every(t=>text.includes(t))) matches.push({p,rank:(p.stock?0:4)+(name.startsWith(query)?0:name.includes(query)?1:2)});
+        }
+        matches.sort((a,b)=>a.rank-b.rank).slice(0,5).forEach(({p})=>add(productSuggestion(p)));
+        action(matches.length ? 'Ver resultados en el catálogo →' : 'Buscar «'+q+'» en el catálogo →',q);
       },
       ejecutar(q) {
         guardarBusqueda(q);
         this.cerrar();
         input.blur();
-        window.AnluvCatalogReady.then(() => {
-          document.dispatchEvent(new CustomEvent('anluv:buscar', { detail: { q } }));
-        });
-      },
+        if (local) return;
+        window.AnluvCatalogReady.then(()=>document.dispatchEvent(new CustomEvent('anluv:buscar',{detail:{q}})));
+      }
     };
-
-    input.addEventListener('focus', () => buscador.abrir());
-    document.addEventListener('click', e => {
-      if (!root.contains(e.target)) buscador.cerrar();
+    input.addEventListener('focus',()=>buscador.abrir());
+    input.addEventListener('input',()=>buscador.abrir());
+    document.addEventListener('click',e=>{if(!root.contains(e.target)) buscador.cerrar();});
+    root.addEventListener('keydown',e=>{
+      if(e.key==='Escape') { e.preventDefault(); input.focus(); buscador.cerrar(); }
+      if(e.target===input && e.key==='Enter' && !e.isComposing) buscador.ejecutar(input.value.trim());
+      if(['ArrowDown','ArrowUp'].includes(e.key) && panel.classList.contains('open')){
+        e.preventDefault();
+        const items=[input,...$$('a,button',ul)];
+        const delta=e.key==='ArrowDown'?1:-1;
+        items[(items.indexOf(e.target)+delta+items.length)%items.length].focus();
+      }
     });
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); buscador.ejecutar(input.value.trim()); }
-    });
-
-    input.addEventListener('input', () => buscador.abrir());
-    root.addEventListener('keydown', e => { if (e.key === 'Escape') buscador.cerrar(); });
-    root.addEventListener('focusout', e => {
-      if (e.relatedTarget && !root.contains(e.relatedTarget)) buscador.cerrar();
-    });
-    window.AnluvCatalogReady?.then(() => {
-      if (document.activeElement === input) buscador.pintarSugerencias();
-    });
-
+    root.addEventListener('focusout',e=>{if(e.relatedTarget && !root.contains(e.relatedTarget)) buscador.cerrar();});
+    window.AnluvCatalogReady?.then(()=>{if(document.activeElement===input)buscador.abrir();});
     return buscador;
   }
   const buscadores = $$('.searchbox-wrap').map(crearBuscador).filter(Boolean);

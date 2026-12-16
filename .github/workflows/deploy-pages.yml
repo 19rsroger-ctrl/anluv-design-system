@@ -31,6 +31,15 @@ jobs:
           SUPABASE_URL: https://dyjbzcvoueudyglcgrpx.supabase.co
           SUPABASE_ANON_KEY: sb_publishable_d26CU_mC23U0Ry3jZdrA7A_tHT5YkI_
         run: node scripts/generate-seo-pages.mjs
+      - name: Build visual search from published product photos
+        env:
+          SUPABASE_URL: https://dyjbzcvoueudyglcgrpx.supabase.co
+        run: |
+          cd scripts/vision
+          npm ci --no-fund --no-audit
+          cd ../..
+          node scripts/vision/build.cjs
+          rm -rf scripts/vision/node_modules
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
