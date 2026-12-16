@@ -51,7 +51,7 @@ body.no-scroll #cta-movil {visibility:hidden}
 #resume-product {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
 #resume-cart button {min-height:44px;font-weight:700;color:var(--accent)}
 #resume-dismiss {width:44px;font-size:24px}
-#delivery-quote:not([hidden]) {padding:12px;background:var(--surface-2);color:var(--fg);border-radius:12px}
+#delivery-quote:not([hidden]) {white-space:pre-line;padding:12px;background:var(--surface-2);color:var(--fg);border-radius:12px}
 #review-form:not([hidden]),#review-form label {display:grid;gap:10px}
 #review-form {max-width:540px}
 #review-form select,#review-form textarea {border:1px solid var(--border);border-radius:10px;padding:12px;font:inherit;background:var(--surface);color:var(--fg)}

@@ -318,7 +318,7 @@
       physical && !window.AnluvDelivery ? 'El envío se confirma por WhatsApp.' : ''
     ].join(' ').trim();
     $('#qb-district input').value = $('#qb-system input').value = '';
-    window.AnluvDelivery?.start(physical,total);
+    window.AnluvDelivery?.start(physical,total,lines);
     $('#qb-receipt').selectedIndex = 0;
     $('#payment-options').open = false;
     order = {lines,total,physical,license};
@@ -336,7 +336,7 @@
     const message = ['Hola ANLUV, quiero pedir:',
       ...lines.map(({p,qty})=>'• '+label(p)+' × '+qty+' — '+precio(p.precio*qty)),
       'Productos con IGV: '+precio(total),'Comprobante: '+$('#qb-receipt').value,
-      physical && district && 'Destino: '+district,
+      physical && !window.AnluvDelivery && district && 'Destino: '+district,
       physical && window.AnluvDelivery?.message(),
       !$('#qb-activation').hidden && 'Activación de ESET: '+$('#qb-activation select').value,
       license && system && 'Equipo: '+system,

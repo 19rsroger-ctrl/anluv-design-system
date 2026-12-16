@@ -14,7 +14,7 @@ const absolute = value => value ? new URL(value, `${siteUrl}/`).href : `${siteUr
 const money = value => new Intl.NumberFormat('es-PE', { style:'currency', currency:'PEN' }).format(Number(value || 0));
 const productUrl = product => `${siteUrl}/p/${encodeURIComponent(slugify(product.slug || product.name))}/`;
 
-const response = await fetch(`${supabaseUrl}/rest/v1/products?select=slug,name,brand,category,type,condition,price,stock,shipping,summary,specs,image_url,model,sku,gtin,mpn,warranty,image_alt,seo_title,seo_description,updated_at&active=eq.true`, {
+const response = await fetch(`${supabaseUrl}/rest/v1/products?select=slug,name,brand,category,type,condition,price,stock,shipping,parcel_g,parcel_l,parcel_w,parcel_h,summary,specs,image_url,model,sku,gtin,mpn,warranty,image_alt,seo_title,seo_description,updated_at&active=eq.true`, {
   headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` }
 });
 if (!response.ok) throw new Error(`No se pudo leer el catálogo (${response.status}).`);

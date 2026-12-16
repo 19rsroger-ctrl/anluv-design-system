@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
-  <link rel="stylesheet" href="/assets/purchase.css?v=care1">
+  <link rel="stylesheet" href="/assets/purchase.css?v=ship1">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -226,9 +226,15 @@
     <div class="qb-body">
       <div id="qb-resumen"></div>
       <p id="qb-delivery"></p>
-      <label id="qb-district">Distrito o ciudad (opcional)
-        <input maxlength="70" placeholder="Para cotizar el envío" autocomplete="address-level2">
+      <label id="method-label" hidden>Entrega
+        <select id="delivery-method"><option value="ship">Envío a domicilio</option><option value="pickup">Recojo gratis · Gloria Grande, Ate</option></select>
       </label>
+      <label id="qb-district">Distrito o ciudad
+        <input list="district-list" maxlength="70" placeholder="Ej. Ate o Miraflores" autocomplete="address-level2">
+      </label>
+      <datalist id="district-list"></datalist>
+      <label id="sector-label" hidden>Sector<select id="delivery-sector"></select></label>
+      <p id="delivery-quote" role="status" hidden></p>
       <label id="qb-activation" hidden>Activación de ESET
         <select><option>Instalación remota con asistencia</option><option>Recibir el código</option><option>Lo decido después</option></select>
       </label>
@@ -270,9 +276,9 @@
 
   <script src="/assets/supabase-config.js"></script>
   <script src="/assets/data.js"></script>
-  <script src="/assets/catalogo-supabase.js?v=purchase1"></script>
-  <script src="/assets/app.js?v=care1"></script>
-  <script src="/assets/aftercare.js?v=1"></script>
+  <script src="/assets/catalogo-supabase.js?v=ship1"></script>
+  <script src="/assets/app.js?v=ship1"></script>
+  <script src="/assets/aftercare.js?v=ship1"></script>
   <script src="/assets/navigation.js?v=purchase1"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {

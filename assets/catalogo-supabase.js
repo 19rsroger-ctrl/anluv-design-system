@@ -25,6 +25,7 @@ window.AnluvCatalogReady = (async function () {
     nombre: p.name,
     marca: p.brand || 'ANLUV',
     cat: p.category,
+    parcel: [p.parcel_g,p.parcel_l,p.parcel_w,p.parcel_h],
     tipo: p.slug==='antivirus-1-ano' ? 'digital' : p.type,
     condicion: p.condition,
     precio: Number(p.price),
