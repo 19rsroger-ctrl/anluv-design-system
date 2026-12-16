@@ -72,3 +72,26 @@ body.no-scroll #cta-movil {visibility:hidden}
 #delivery-preview label:not([hidden]) {display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
 #delivery-preview :is(input,select) {background:var(--surface);color:var(--fg);font:inherit;font-size:16px;font-weight:400;border:1px solid var(--border);border-radius:12px;width:100%;min-width:0;padding:8px 10px;min-height:46px}
 #preview-delivery-quote {padding:12px 14px;white-space:pre-line;font-size:14px;line-height:1.55;border-radius:12px;background:var(--surface-2)}
+.hero-links {flex-wrap:wrap;gap:0 12px}
+.hero-links :is(button,a),.renew-link {font-size:14px}
+.renew-link {grid-column:1/-1;grid-row:3;min-height:44px;text-align:left;color:var(--accent);font-weight:650}
+.offer-facts {display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;font-weight:550;line-height:1.45}
+.offer-facts span {display:flex;align-items:center;gap:7px}
+.offer-facts span::before {content:'';background:var(--accent);width:5px;height:5px;border-radius:50%}
+.story .offer-facts {padding:14px 5% 0}
+.request-art .advisor {grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:14px}
+.request-art .advisor :is(button,small){grid-column:1/-1}
+.request-art .advisor small {font-size:13px;color:var(--muted);font-weight:400;text-align:center}
+.request-art .advisor label {min-width:0}
+.vacio [hidden] {display:none!important}
+@media(max-width:600px){
+  .request-art {padding:20px}
+  .request-art svg {width:34px}
+  .request-art h2 {font-size:28px;margin:12px 0}
+  .request-art p {font-size:14px;margin-bottom:16px}
+  .request-art .advisor {grid-template-columns:1fr;gap:10px}
+  .hero-links {gap:0 8px;padding-inline:4%}
+  .hero-links :is(a,button){font-size:13px}
+  .offer-facts {font-size:13px}
+}
+#qb-intent small {font-weight:400;color:var(--muted);line-height:1.5}

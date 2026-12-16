@@ -218,19 +218,44 @@
       const estimate=date.toISOString().slice(0,10);
       if (estimate>=today && estimate<=shift(30)) renewals.push(estimate+' · '+sale.quantity+' u.');
     }
+    const campaigns=['licencias','laptops','celulares'].map(key=>{
+      const v=row('@'+key);
+      const group=products.filter(p=>key==='licencias'?p.type==='digital'||/^(licencias?|software|antivirus)$/i.test(p.category):
+        key==='laptops'?/^(laptops?|notebooks?|macbooks?|portatiles|computadoras-portatiles)$/i.test(p.category):
+        /^(celular(es)?|smartphones?|telefonos(-moviles)?|moviles|iphones?)$/i.test(p.category));
+      const total=field=>group.reduce((sum,p)=>sum+row(p.slug)[field],0);
+      const stock=group.filter(p=>p.active&&p.stock>0).length;
+      const title=key[0].toUpperCase()+key.slice(1);
+      return '<article><h4>'+title+'</h4><small>'+(stock===0?'Solo cotización':stock===1?'1 producto disponible':stock+' productos disponibles')+'</small>'+
+        '<dl>'+[['Sin resultados',v.miss],['Cotizaciones',v.inquiry],['Pedidos iniciados',total('checkout')],['Unidades vendidas',failed?'—':total('units')]]
+          .map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+
+        '<a href="/?seccion='+key+'" target="_blank" rel="noopener">Ver sección ↗</a>'+
+        '<button class="secondary" data-section="'+key+'" type="button">Copiar enlace</button></article>';
+    }).join('');
     const records=[...rows].filter(([key])=>!key.startsWith('@')).sort((a,b)=>b[1].checkout-a[1].checkout || b[1].view-a[1].view);
     const activity=records.map(([key,v])=>'<tr><td>'+esc(products.find(p=>p.slug===key)?.name || key)+'</td><td>'+v.view+'</td><td>'+v.cart+'</td><td>'+v.checkout+'</td><td>'+v.whatsapp+'</td><td>'+(failed?'—':v.units)+'</td></tr>').join('');
     const search=['licencias','laptops','celulares','otros'].map(key=>{
       const v=row('@'+key);
       return '<tr><td>'+key+'</td><td>'+(v.search+v.miss)+'</td><td>'+v.miss+'</td><td>'+v.inquiry+'</td></tr>';
     }).join('');
-    output.innerHTML = '<p class="muted">Desde '+start+' · Acciones por producto, no visitantes únicos. WhatsApp mide clics. Las unidades vendidas provienen de Rentabilidad y pueden incluir otros canales.</p>'+
+    output.innerHTML = '<div class="campaigns">'+campaigns+'</div><p role="status" id="link-status"></p>'+
+      '<p class="muted">Desde '+start+' · Acciones por producto, no visitantes únicos. Las cotizaciones y WhatsApp miden clics, sin confirmar el envío del mensaje. Los pedidos iniciados se cuentan por producto. Las unidades vendidas provienen de Rentabilidad y pueden incluir otros canales.</p>'+
       (activity?'<div class="table-wrap"><table><thead><tr><th>Producto</th><th>Vistas</th><th>Al carrito</th><th>Pedidos iniciados</th><th>WhatsApp</th><th>Uds. vendidas</th></tr></thead><tbody>'+activity+'</tbody></table></div>':'<p>Sin actividad de productos en este periodo.</p>')+
       '<div class="table-wrap"><table><thead><tr><th>Interés</th><th>Búsquedas</th><th>Sin resultados</th><th>Consultas en el asesor</th></tr></thead><tbody>'+search+'</tbody></table></div>'+
       (failed?'<p>No se pudieron consultar las ventas.</p>':'<h4>Posibles renovaciones de ESET · próximos 30 días</h4><p class="muted">Estimación a un año de la venta. Verifica la fecha real de activación y el permiso de contacto.</p><p>'+(renewals.sort().join(' / ') || 'Sin renovaciones previstas.')+'</p>')+
       (events.length>=1000 || registered?.length>=1000 ? '<p>Datos parciales por límite de filas.</p>':'');
     labelCells();
   }
+  $('#activity-results').addEventListener('click',async e=>{
+    const button=e.target.closest('[data-section]');
+    if(!button)return;
+    const link=button.parentElement.querySelector('a').href;
+    const notice=$('#link-status');
+    try{
+      await navigator.clipboard.writeText(link);
+      notice.textContent='Enlace copiado · '+link;
+    }catch{notice.textContent=link;}
+  });
   $('#activity-days').onchange=loadActivity;
   $('#activity-report').ontoggle=()=>{ if ($('#activity-report').open) loadActivity(); };
   $('#refresh-orders').onclick = ()=>{loadOrders();if ($('#activity-report').open) loadActivity();};

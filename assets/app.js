@@ -266,6 +266,25 @@
   const department = p => isLicense(p) ? 'licencias' :
     /^(laptops?|notebooks?|macbooks?|portatiles|computadoras-portatiles)$/i.test(p.cat) ? 'laptops' :
     /^(celular(es)?|smartphones?|telefonos(-moviles)?|moviles|iphones?)$/i.test(p.cat) ? 'celulares' : 'otros';
+  function intent(text){
+    const q=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if(/\b(licencias?|antivirus|eset|renovar|renovacion|software|office|windows)\b/.test(q))return 'licencias';
+    if(/\b(laptops?|macbooks?|notebooks?|portatiles?)\b/.test(q))return 'laptops';
+    if(/\b(celular(?:es)?|iphones?|smartphones?|movil|moviles|galaxy|redmi|android|telefonos?)\b/.test(q))return 'celulares';
+    return 'otros';
+  }
+  function equipmentFacts(p){
+    const source=[p.resumen,...Object.entries(p.specs||{}).map(([k,v])=>k+': '+v)].join('\n');
+    const facts=[];
+    const memory=source.match(/(?:memoria(?: ram)?|ram)\s*:\s*(\d+\s*GB)\b/i);
+    const disk=source.match(/(?:almacenamiento|disco)\s*:\s*(\d+\s*(?:GB|TB)(?:\s+SSD)?)/i);
+    const health=source.match(/(?:salud (?:de (?:la )?)?bater[ií]a|estado de la bater[ií]a)\s*:\s*(\d{1,3}%)/i);
+    if(memory)facts.push(memory[1]+' RAM');
+    if(disk)facts.push(disk[1]);
+    if(health)facts.push('Salud de batería '+health[1]);
+    if(p.warranty)facts.push('Garantía de '+p.warranty);
+    return facts;
+  }
   const label = p => isLicense(p) && p.marca && !p.nombre.toLowerCase().includes(p.marca.toLowerCase())
     ? p.marca+' '+p.nombre : p.nombre;
   function hit(kind,product_slug) {
@@ -292,7 +311,7 @@
     return false;
   }
   let order;
-  function abrirQuickBuy(items) {
+  function abrirQuickBuy(items,preferences={}) {
     if (!available(items)) return;
     const lines = items.map(i=>({p:PRODUCTOS.find(p=>p.id===i.id),qty:i.qty}));
     const total = lines.reduce((sum,{p,qty})=>sum+p.precio*qty,0);
@@ -313,6 +332,15 @@
     $('#qb-district').hidden = !physical;
     $('#qb-system').hidden = !license;
     const eset = lines.some(({p})=>p.id==='antivirus-1-ano');
+    $('#qb-intent').hidden = !license;
+    const intentSelect=$('#qb-intent select');
+    intentSelect.selectedIndex=preferences.renew?1:0;
+    const renewal=document.createElement('small');
+    $('#qb-intent small')?.remove();
+    renewal.textContent='Confirmaremos si esta oferta aplica a tu renovación y cuál será el precio final antes de pagar.';
+    $('#qb-intent').append(renewal);
+    intentSelect.onchange=()=>{renewal.hidden=intentSelect.selectedIndex!==1;};
+    intentSelect.onchange();
     $('#qb-activation').hidden = !eset;
     $('#qb-activation select').selectedIndex = $('#activation')?.selectedIndex || 0;
     $('#qb-delivery').textContent = [
@@ -335,14 +363,15 @@
     if (!available(lines.map(({p,qty})=>({id:p.id,qty})))) return;
     const district = $('#qb-district input').value.trim();
     const system = $('#qb-system input').value.trim();
-    const message = ['Hola ANLUV, quiero pedir:',
+    const message = [license && $('#qb-intent select').selectedIndex!==0?'Hola ANLUV, quiero consultar esta oferta:':'Hola ANLUV, quiero pedir:',
       ...lines.map(({p,qty})=>'• '+label(p)+' × '+qty+' — '+precio(p.precio*qty)),
       'Productos con IGV: '+precio(total),'Comprobante: '+$('#qb-receipt').value,
       physical && !window.AnluvDelivery && district && 'Destino: '+district,
       physical && window.AnluvDelivery?.message(),
+      license && 'Solicitud: '+$('#qb-intent select').value,
       !$('#qb-activation').hidden && 'Activación de ESET: '+$('#qb-activation select').value,
       license && system && 'Equipo: '+system,
-      license && '¿Me confirman la compatibilidad y la activación?',
+      license && ($('#qb-intent select').selectedIndex===1?'¿Puedo renovar mi licencia actual con esta oferta? Confirmen precio y vigencia antes del pago.':'¿Me confirman la compatibilidad y la activación?'),
       '¿Cuál es el importe final y cuándo lo recibiría?'].filter(Boolean).join('\n');
     lines.forEach(({p})=>hit('whatsapp',p.id));
     window.open(waLink(message),'_blank','noopener');
@@ -602,6 +631,14 @@
           if (terms.every(t=>text.includes(t))) matches.push({p,rank:(p.stock?0:4)+(name.startsWith(query)?0:name.includes(query)?1:2)});
         }
         matches.sort((a,b)=>a.rank-b.rank).slice(0,5).forEach(({p})=>add(productSuggestion(p)));
+        const segment=intent(query);
+        if(!matches.some(m=>m.p.stock>0) && segment!=='otros' && window.AnluvAdvice){
+          const ask=document.createElement('button');
+          ask.type='button';
+          ask.textContent=segment==='licencias'?'Consultar licencia o renovación →':'Cotizar por modelo y presupuesto →';
+          ask.onclick=()=>{buscador.cerrar();AnluvAdvice(segment,null,{query:q});};
+          add(ask);
+        }
         action(matches.length ? 'Ver resultados en el catálogo →' : 'Buscar «'+q+'» en el catálogo →',q);
       },
       ejecutar(q) {
@@ -670,7 +707,7 @@
 
   /* ---------- Utilidades exportadas ---------- */
   window.Anluv = {
-    precio, precioDual, simbolo, toast, waLink, I, department, isLicense, label, recent, viewed, hit,
+    precio, precioDual, simbolo, toast, waLink, I, department, intent, equipmentFacts, isLicense, label, recent, viewed, hit,
     setMoneda,
     get moneda() { return moneda; },
   };

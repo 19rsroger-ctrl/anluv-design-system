@@ -203,3 +203,13 @@ td button {min-height:40px}
 #due div {padding:10px 0;border-top:1px solid var(--line)}
 [data-due]:not([data-due=""])::after {content:attr(data-due);background:#fae7bd;color:#573b04;font-size:12px;padding:1px 6px;border-radius:12px}
 #rates select,#rates label,#rates input:not([type=checkbox]){min-width:0;max-width:100%} #rates [hidden]{display:none} #rates details{margin-top:16px;border-top:1px solid var(--border)} #promo-form{grid-template-columns:repeat(2,minmax(0,1fr))} #promo-enabled{width:auto}
+.campaigns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:20px 0}
+.campaigns article{border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.campaigns h4{margin:0;font-size:18px}
+.campaigns small{color:var(--muted)}
+.campaigns dl{margin:14px 0}
+.campaigns dl>div{display:flex;justify-content:space-between;gap:6px;font-size:14px;line-height:1.9}
+.campaigns dd{font-weight:700;margin:0}
+.campaigns a{display:block;margin-bottom:10px;font-weight:600;color:inherit}
+.campaigns button{width:100%}
+#link-status{overflow-wrap:anywhere}

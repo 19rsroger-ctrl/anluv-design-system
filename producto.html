@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
-  <link rel="stylesheet" href="/assets/purchase.css?v=ship2">
+  <link rel="stylesheet" href="/assets/purchase.css?v=choose1">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -240,6 +240,9 @@
       <label id="sector-label" hidden>Sector<select id="delivery-sector"></select></label>
       <p id="delivery-quote" role="status" hidden></p>
       </div>
+      <label id="qb-intent" hidden>¿Qué necesitas?
+        <select><option>Una licencia nueva</option><option>Renovar mi licencia</option><option>Ayuda para elegir</option></select>
+      </label>
       <label id="qb-activation" hidden>Activación de ESET
         <select><option>Instalación remota con asistencia</option><option>Recibir el código</option><option>Lo decido después</option></select>
       </label>
@@ -282,9 +285,9 @@
   <script src="/assets/supabase-config.js"></script>
   <script src="/assets/data.js"></script>
   <script src="/assets/catalogo-supabase.js?v=ship2"></script>
-  <script src="/assets/app.js?v=ship2"></script>
+  <script src="/assets/app.js?v=choose1"></script>
   <script src="/assets/aftercare.js?v=ship2"></script>
-  <script src="/assets/navigation.js?v=purchase1"></script>
+  <script src="/assets/navigation.js?v=choose1"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {
       const $ = (s, c) => (c || document).querySelector(s);
@@ -387,6 +390,23 @@
           equivalent();
           document.addEventListener('anluv:moneda',equivalent);
           $('.ficha-precio').after(note);
+        }
+      }
+
+      if(eset && p.stock>0){
+        const renew=document.createElement('button');
+        renew.className='renew-link';
+        renew.textContent='Renovar mi licencia ESET';
+        renew.onclick=()=>AnluvQuickBuy([{id:p.id,qty:qtyValida()}],{renew:true});
+        $('#ficha-wa').after(renew);
+      }
+      if(['laptops','celulares'].includes(Anluv.department(p))){
+        const facts=Anluv.equipmentFacts(p).filter(v=>!v.startsWith('Garantía'));
+        if(facts.length){
+          const strip=document.createElement('div');
+          strip.className='offer-facts';
+          facts.forEach(text=>{const item=document.createElement('span');item.textContent=text;strip.append(item);});
+          $('#ficha-nombre').after(strip);
         }
       }
 
@@ -506,6 +526,10 @@
       const question = p.stock <= 0 ? '¿Cuándo volverá a estar disponible?' : isLicense
         ? '¿Me ayudan a verificar la compatibilidad y cómo se activa?' : '¿Me ayudan con una consulta?';
       $('#ficha-wa').href = Anluv.waLink('Hola ANLUV, me interesa '+p.nombre+'. '+question+' '+canonicalUrl);
+      if(['laptops','celulares'].includes(Anluv.department(p)) && p.condicion!=='nuevo'){
+        $('#ficha-wa').textContent='Consultar estado y pedir fotos';
+        $('#ficha-wa').href=Anluv.waLink('Hola ANLUV, me interesa '+p.nombre+'. ¿Podrían confirmar disponibilidad, estado de batería, detalles de uso y garantía, y enviarme fotos actuales? '+canonicalUrl);
+      }
       const specs = Object.entries(p.specs);
       if (p.model) specs.push(['Modelo',p.model]);
       if (p.sku) specs.push(['SKU',p.sku]);
