@@ -562,7 +562,7 @@
             '</button>' +
             '<div class="card-cuerpo">' +
               '<h3><a href="' + productPath(p.id) + '">' + safe(Anluv.label(p)) + '</a></h3>' +
-              (p.condicion!=='nuevo' && !isLicense(p) ? '<small class="condition">'+safe(CONDICIONES[p.condicion]?.nombre)+'</small>' : '') + disponibilidad +
+              (!isLicense(p) && p.condicion ? '<small class="condition">'+safe(CONDICIONES[p.condicion]?.nombre || p.condicion)+'</small>' : '') + disponibilidad +
               '<div class="card-precio"><span class="precio" data-precio="' + p.precio + '">' + Anluv.precio(p.precio) + '</span></div>' +
               '<div class="card-acciones">' +
                 (p.stock>0 ? '<button class="btn btn-primary" type="button" data-buy="'+safe(p.id)+'">'+(isLicense(p)?'Comprar licencia':'Comprar ahora')+'</button>' :
