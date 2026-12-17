@@ -17,10 +17,10 @@
   <link rel="icon" href="/assets/brand/favicon.svg?v=4">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
   <link rel="stylesheet" href="/assets/store.css?v=visual1">
-  <link rel="stylesheet" href="/assets/guide.css?v=5">
+  <link rel="stylesheet" href="/assets/guide.css?v=6">
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
-  <link rel="stylesheet" href="/assets/navigation.css?v=2">
+  <link rel="stylesheet" href="/assets/navigation.css?v=3">
   <link rel="stylesheet" href="/assets/purchase.css?v=care2">
   <script>
     const preference = localStorage.getItem('anluv:tema');
@@ -77,6 +77,7 @@
   <main id="inicio">
     <section id="licencias" class="wrap" aria-labelledby="guide-title">
       <div class="opening">
+        <div class="opening-trust"><strong>Compra acompañado</strong><span>Te ayudamos a elegir antes de pagar.</span></div>
         <h1 id="guide-title">Protege lo que <i>importa.</i></h1>
         <p class="opening-lead">Licencias originales, activación acompañada y una recomendación clara antes de pagar.</p>
         <button class="ask-guide" data-panel="help">Necesito ayuda para elegir →</button>
@@ -95,6 +96,7 @@
             <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4Q5 2 7 2Z M11 18h2"/></svg>
             <span><b>Celulares</b><small>Elige con confianza</small></span><span aria-hidden="true">→</span>
           </button>
+          <div class="guide-note"><strong>Compra con tranquilidad</strong><span>✓ Compatibilidad verificada</span><span>✓ Instalación remota o código</span><span>✓ Atención por WhatsApp</span></div>
         </div>
         <div class="story" aria-live="polite" id="guide-result"></div>
       </div>
@@ -215,7 +217,8 @@
           <h4>Contacto</h4>
           <ul>
             <li><a href="https://wa.me/51906186548" target="_blank" rel="noopener">WhatsApp: +51 906 186 548</a></li>
-            <li>Gloria Grande · Recojo previa coordinación</li>
+            <li>Vitarte · Cercado de Lima · Gloria Grande</li>
+            <li>Recojo previa coordinación</li>
             <li>Ate, Lima, Perú</li>
             <li>Atención · 9:00 a 19:00</li>
           </ul>
@@ -224,7 +227,7 @@
       <div class="preferences">
         <a href="/catalogo/">Productos por categoría</a> <a href="/licencias/">Guía de licencias</a>
         <button data-panel="help">Asesor de compra ↗</button>
-        <label>Apariencia <select id="appearance"><option value="auto">Automática</option><option value="light">Clara</option><option value="dark">Oscura</option></select></label>
+        <button id="appearance-toggle" class="theme-toggle" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar apariencia"></button>
       </div>
       <div class="footer-bottom">
         <span>© 2026 ANLUV · Ate, Lima, Perú</span>
@@ -343,7 +346,7 @@
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/catalogo-supabase.js?v=trust2"></script>
-  <script src="assets/app.js?v=care4"></script>
+  <script src="assets/app.js?v=theme2"></script>
   <script src="/assets/aftercare.js?v=care2"></script>
   <script src="/assets/navigation.js?v=web1"></script>
   <script>

@@ -24,19 +24,29 @@
   /* ---------- Tema claro / oscuro ---------- */
   const system = matchMedia('(prefers-color-scheme: dark)');
   const choice = $('#appearance');
-  if (choice) {
-    choice.value = localStorage.getItem('anluv:tema') || 'auto';
-    function applyTheme() {
-      document.documentElement.dataset.theme = choice.value === 'auto'
-        ? (system.matches ? 'dark' : 'light') : choice.value;
+  const themeToggle = $('#appearance-toggle');
+  const savedTheme = () => localStorage.getItem('anluv:tema') || 'auto';
+  function applyTheme() {
+    const preference = choice ? choice.value : savedTheme();
+    const resolved = preference === 'auto' ? (system.matches ? 'dark' : 'light') : preference;
+    document.documentElement.dataset.theme = resolved;
+    if (themeToggle) {
+      themeToggle.innerHTML = resolved === 'dark' ? I.sun : I.moon;
+      themeToggle.setAttribute('aria-label', resolved === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+      themeToggle.title = resolved === 'dark' ? 'Usar modo claro' : 'Usar modo oscuro';
     }
-    choice.onchange = () => {
-      localStorage.setItem('anluv:tema', choice.value);
-      applyTheme();
-    };
-    system.addEventListener('change',applyTheme);
-    applyTheme();
   }
+  if (choice) {
+    choice.value = savedTheme();
+    choice.onchange = () => { localStorage.setItem('anluv:tema', choice.value); applyTheme(); };
+  }
+  if (themeToggle) themeToggle.onclick = () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('anluv:tema', next);
+    if (choice) choice.value = next;
+    applyTheme();
+  };
+  if (choice || themeToggle) { system.addEventListener('change', applyTheme); applyTheme(); }
 
   /* ---------- Moneda ---------- */
   let moneda = localStorage.getItem('anluv:moneda') || 'PEN';
