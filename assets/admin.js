@@ -70,7 +70,17 @@
   }
   function showActivation(isRecovery) { $('#login-card').classList.add('hidden'); $('#activate-card').classList.remove('hidden'); if (isRecovery) { $('#activate-card h2').textContent='Crea tu nueva contraseña'; $('#activate-card .muted').textContent='Elige una contraseña nueva y segura para recuperar el acceso al panel.'; } }
   async function loadCategories(){const {data,error}=await db.from('categories').select('slug,name').order('name');if(error)return status('#category-status','Ejecuta primero la migración de categorías.',true);categories=data||[];
-    $('#categories-list').innerHTML = categories.map(c => '<span>' + esc(c.name) + '</span>').join('');
+    $('#categories-list').innerHTML = categories.map(c => '<span class="category-chip"><span>' + esc(c.name) + '</span><button type="button" class="category-delete" data-category-delete="' + esc(c.slug) + '" aria-label="Eliminar categoría ' + esc(c.name) + '" title="Eliminar categoría">×</button></span>').join('');
+    $('#categories-list').querySelectorAll('[data-category-delete]').forEach(button => button.addEventListener('click', async () => {
+      const slug = button.dataset.categoryDelete;
+      const category = categories.find(c => c.slug === slug);
+      if (!category) return;
+      if (products.some(p => p.category === slug)) return status('#category-status', 'Mueve primero los productos de «' + category.name + '» a otra categoría.', true);
+      if (!window.confirm('Eliminar la categoría «' + category.name + '»?')) return;
+      button.disabled = true;
+      try { const {error} = await db.from('categories').delete().eq('slug', slug); if (error) throw error; await loadCategories(); status('#category-status', 'Categoría eliminada.'); }
+      catch (err) { button.disabled = false; status('#category-status', err.message || 'No se pudo eliminar.', true); }
+    }));
     $('#category-list').innerHTML=[...new Set(['Licencias','Laptops','Celulares',...categories.map(c=>c.name)])].map(name=>'<option value="'+esc(name)+'">').join('');}
   async function ensureCategory(value){const name=(value||'').trim();if(!name)throw new Error('Indica una categoría.');const slug=slugify(name);const {error}=await db.from('categories').upsert({slug,name},{onConflict:'slug'});if(error)throw error;return slug;}
   function filterInventory() {
