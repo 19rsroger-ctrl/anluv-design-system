@@ -768,7 +768,6 @@
         {id:'celulares',name:'Celulares',match:/^(celular(es)?|smartphones?|telefonos(-moviles)?|moviles|iphones?) /},
         {id:'perifericos',name:'Periféricos',match:/mouse|teclad|webcam|para-laptop/},
         {id:'audio',name:'Audio',match:/audio|auricular|audifono|parlante|microfono|headset/},
-          {id:'energia',name:'Energía',match:/cable|bateria|cargador|adaptador/},
         {id:'movilidad',name:'Movilidad',match:/scooter|movilidad/},
         {id:'mochilas',name:'Mochilas',match:/mochila/},
         {id:'auto',name:'Para el auto',match:/auto|vehiculo|carro/}
