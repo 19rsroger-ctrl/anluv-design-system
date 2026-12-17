@@ -124,7 +124,8 @@
         '</span></td><td><div class="row-actions"><button class="secondary" data-edit="' + p.id +
         '">Editar</button><button type="button" class="secondary" data-visibility="' + p.id +
         '" aria-label="' + (p.active ? 'Ocultar ' : 'Publicar ') + esc(p.name) + '">' +
-        (p.active ? 'Ocultar' : 'Publicar') + '</button>' + link + '</div></td>';
+        (p.active ? 'Ocultar' : 'Publicar') + '</button><details class="row-more"><summary aria-label="Más acciones para ' + esc(p.name) + '">Más</summary><div class="row-menu">' +
+        link + '<button type="button" class="danger-action" data-delete="' + p.id + '">Eliminar</button></div></details></div></td>';
   }
   let noticeTimer;
   function notifyVisibility(message) {
@@ -134,9 +135,35 @@
     noticeTimer = setTimeout(() => { notice.textContent = ''; }, 4000);
   }
   $('#products').addEventListener('click', async event => {
-    const button = event.target.closest('button[data-edit], button[data-visibility]');
+    const button = event.target.closest('button[data-edit], button[data-visibility], button[data-delete]');
     if (!button || button.disabled) return;
     const product = products.find(p => p.id === (button.dataset.edit || button.dataset.visibility));
+    if (button.dataset.delete) {
+      const productToDelete = products.find(p => p.id === button.dataset.delete);
+      if (!productToDelete) return;
+      const menu = button.closest('details');
+      menu?.removeAttribute('open');
+      if (!window.confirm('¿Eliminar “' + productToDelete.name + '”? Esta acción quitará el producto del catálogo y no se puede deshacer.')) return;
+      button.disabled = true;
+      try {
+        const [{count:saleCount,error:saleError},{count:orderCount,error:orderError}] = await Promise.all([
+          db.from('sales').select('id',{count:'exact',head:true}).eq('product_id',productToDelete.id),
+          db.from('store_orders').select('id',{count:'exact',head:true}).eq('product_id',productToDelete.id)
+        ]);
+        if (saleError || orderError) throw new Error('No se pudo verificar el historial del producto. Ocúltalo en vez de eliminarlo.');
+        if (saleCount || orderCount) throw new Error('Este producto tiene ventas o pedidos asociados. Ocúltalo para conservar el historial.');
+        const {error} = await db.from('products').delete().eq('id',productToDelete.id);
+        if (error) throw error;
+        products = products.filter(p => p.id !== productToDelete.id);
+        await loadProducts();
+        notifyVisibility('Producto eliminado del catálogo.');
+      } catch (error) {
+        notifyVisibility(error.message || 'No se pudo eliminar el producto.');
+      } finally {
+        button.disabled = false;
+      }
+      return;
+    }
     if (!product) return;
     if (button.dataset.edit) return edit(product);
     const row = button.closest('tr');
