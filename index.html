@@ -71,22 +71,24 @@
   <main id="inicio">
     <section id="licencias" class="wrap" aria-labelledby="guide-title">
       <div class="opening">
-        <h1 id="guide-title">¿Qué <i>necesitas?</i></h1>
-        <button class="ask-guide" data-panel="help">Ayúdame a elegir →</button>
+        <p class="eyebrow">LICENCIAS PRIMERO · ASISTENCIA HUMANA</p>
+        <h1 id="guide-title">Protege lo que <i>importa.</i></h1>
+        <p class="opening-lead">Licencias originales, activación acompañada y una recomendación clara antes de pagar.</p>
+        <button class="ask-guide" data-panel="help">Necesito ayuda para elegir →</button>
       </div>
       <div class="guide">
         <div class="paths" role="group" aria-label="Elige una categoría">
           <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
             <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6"/></svg>
-            Licencias<span aria-hidden="true">→</span>
+            <span><b>Licencias</b><small>Protege tu equipo</small></span><span aria-hidden="true">→</span>
           </button>
           <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
             <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 16V5h16v11M2 16h20l-2 3H4Z"/></svg>
-            Laptops<span aria-hidden="true">→</span>
+            <span><b>Laptops</b><small>Trabajo y estudios</small></span><span aria-hidden="true">→</span>
           </button>
           <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
             <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4Q5 2 7 2Z M11 18h2"/></svg>
-            Celulares<span aria-hidden="true">→</span>
+            <span><b>Celulares</b><small>Elige con confianza</small></span><span aria-hidden="true">→</span>
           </button>
         </div>
         <div class="story" aria-live="polite" id="guide-result"><!-- digital-products --></div>
@@ -495,9 +497,20 @@
               <div><b>${Anluv.precio(p.precio)}</b><span>${annual?'Pago anual · equivale a '+Anluv.precio(p.precio/12)+'/mes':'Incluye IGV'}</span></div>
               <button class="cta" data-buy="${safe(p.id)}">${license?'Comprar licencia':'Comprar ahora'}</button>
             </div>
+            ${license?'<div class="guide-proof"><span>✓ Compatibilidad verificada antes de pagar</span><span>✓ Instalación remota o código</span><span>✓ Atención humana por WhatsApp</span></div>':''}
             <div class="hero-links"><a href="${url}">Ver detalles →</a><button class="ask-fit">${license?'¿Es compatible?':'Cotizar otro modelo'}</button>
               ${p.id==='antivirus-1-ano'?'<button class="renew">Renovar ESET</button>':''}</div>`;
           $('.ask-fit',story).onclick=()=>AnluvAdvice(key,license?p:null);
+          if (license) {
+            const guide = document.createElement('button');
+            guide.type = 'button'; guide.className = 'guide-inline-link';
+            guide.textContent = 'No sé cuál elegir →';
+            guide.onclick = () => {
+              story.innerHTML = '<div class="inline-advisor-head"><b>Te ayudamos a elegir</b><span>3 preguntas · sin compromiso</span></div>';
+              AnluvAdvice(key, null, {container:story});
+            };
+            $('.hero-links',story).append(guide);
+          }
           const renew=$('.renew',story);
           if(renew)renew.onclick=()=>AnluvQuickBuy([{id:p.id,qty:1}],{renew:true});
         }
@@ -512,6 +525,8 @@
       recentProducts();
       window.addEventListener('pageshow',recentProducts);
       const defaultTopic = Math.max(0,topics.findIndex(t=>t.items.length));
+      // La portada debe responder desde el primer segundo: mostrar licencias sin exigir un clic.
+      selectTopic(defaultTopic);
       const comparable = p => PRODUCTOS.some(x=>x.id!==p.id && x.cat===p.cat && x.stock>0);
 
       function tarjeta(p) {
