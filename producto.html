@@ -334,7 +334,7 @@
       const c = CONDICIONES[p.condicion] || {nombre:p.condicion || ''};
       const license = Anluv.isLicense;
       const isLicense = license(p);
-      const anticipado = /^(En tránsito|Próximamente|Producto .*próximamente|Disponible próximamente)\b/i.test(p.resumen || '');
+      const anticipado = [p.resumen,p.envio].some(v => /^(En tránsito|Próximamente|Producto .*próximamente|Disponible próximamente)\b/i.test(v || ''));
       const duration = isLicense && p.nombre.match(/\d+\s*(?:años?|meses|mes|días?)\b/i);
       const clean = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 

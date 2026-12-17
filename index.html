@@ -539,7 +539,7 @@
               ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7Z"/></svg>Digital'
               : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Físico') + '</span>' +
           '</div>';
-        const anticipado = /^(En tránsito|Próximamente|Producto .*próximamente|Disponible próximamente)\b/i.test(p.resumen || '');
+        const anticipado = [p.resumen,p.envio].some(v => /^(En tránsito|Próximamente|Producto .*próximamente|Disponible próximamente)\b/i.test(v || ''));
         const disponibilidad = anticipado
           ? '<div class="card-disponibilidad anticipado">En tránsito · próximamente</div>'
           : p.stock > 0
