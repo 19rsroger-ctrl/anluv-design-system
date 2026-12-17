@@ -17,7 +17,7 @@
   <link rel="icon" href="/assets/brand/favicon.svg?v=4">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
   <link rel="stylesheet" href="/assets/store.css?v=visual1">
-  <link rel="stylesheet" href="/assets/guide.css?v=4">
+  <link rel="stylesheet" href="/assets/guide.css?v=5">
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
@@ -77,7 +77,6 @@
   <main id="inicio">
     <section id="licencias" class="wrap" aria-labelledby="guide-title">
       <div class="opening">
-        <p class="eyebrow">LICENCIAS PRIMERO · ASISTENCIA HUMANA</p>
         <h1 id="guide-title">Protege lo que <i>importa.</i></h1>
         <p class="opening-lead">Licencias originales, activación acompañada y una recomendación clara antes de pagar.</p>
         <button class="ask-guide" data-panel="help">Necesito ayuda para elegir →</button>
@@ -460,13 +459,13 @@
       function refreshTopics() {
         topics.forEach(topic => { topic.items = PRODUCTOS.filter(p => department(p) === topic.key && p.stock > 0); });
       }
-      let guided = false, recommendations = [], currentTopic = 0;
+      let guided = false, recommendations = [], currentTopic = 0, currentProduct = 0, guideTimer = null;
       const paths = $$('.paths button');
       paths.forEach((button,i)=>{
         button.disabled = false;
         button.onclick = ()=>selectTopic(i);
       });
-      function selectTopic(index) {
+      function selectTopic(index, productIndex = 0) {
         resetFilters();
         limpiarBusqueda();
         currentTopic = index;
@@ -475,9 +474,12 @@
           button.setAttribute('aria-pressed',i===index);
         });
         const {items,key} = topics[index];
-        const p = items[0];
-        recommendations = items.slice(1);
+        currentProduct = items.length ? ((productIndex % items.length) + items.length) % items.length : 0;
+        const p = items[currentProduct];
+        recommendations = items.filter((_,i) => i !== currentProduct);
         guided = recommendations.length>0;
+        clearInterval(guideTimer);
+        guideTimer = null;
         const story = $('#guide-result');
         if (!p) {
           story.innerHTML = `<div class="request-art"><svg aria-hidden="true" viewBox="0 0 24 24">${paths[index].querySelector('svg').innerHTML}</svg>
@@ -522,6 +524,15 @@
           }
           const renew=$('.renew',story);
           if(renew)renew.onclick=()=>AnluvQuickBuy([{id:p.id,qty:1}],{renew:true});
+          if (items.length > 1) {
+            const switcher = document.createElement('div');
+            switcher.className = 'guide-switcher';
+            switcher.innerHTML = '<span>Producto ' + (currentProduct + 1) + ' de ' + items.length + '</span><div><button type="button" data-guide-prev aria-label="Producto anterior">←</button><button type="button" data-guide-next aria-label="Siguiente producto">→</button></div>';
+            story.append(switcher);
+            story.querySelector('[data-guide-prev]').onclick = () => selectTopic(index, currentProduct - 1);
+            story.querySelector('[data-guide-next]').onclick = () => selectTopic(index, currentProduct + 1);
+            guideTimer = setInterval(() => selectTopic(index, currentProduct + 1), 8500);
+          }
         }
         aplicar();
       }
