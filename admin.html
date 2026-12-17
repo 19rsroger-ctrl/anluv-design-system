@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>Administración · ANLUV</title>
-  <link rel="stylesheet" href="assets/admin.css?v=trust1">
+  <link rel="stylesheet" href="assets/admin.css?v=trust2">
   <link rel="icon" href="assets/brand/favicon.svg?v=4">
 </head>
 <body>
@@ -101,7 +101,7 @@
 <div id="visibility-notice" role="status"></div><div id="inventory" class="card"><p id="inventory-status" role="status"></p>
 <div class="tools"><label class="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M16 16l6 6"/></svg><input type="search" id="inventory-query" aria-label="Buscar productos" placeholder="Buscar por nombre, marca o SKU"></label>
 <select id="inventory-filter" aria-label="Filtrar inventario">
-<option value="">Todos</option><option value="active">Publicados</option><option value="hidden">Ocultos</option><option value="empty">Sin stock</option><option value="licenses">Licencias</option></select>
+<option value="">Todos</option><option value="active">Publicados</option><option value="hidden">Ocultos</option><option value="transit">En tránsito</option><option value="empty">Agotados</option><option value="licenses">Licencias</option></select>
 <button class="secondary" data-method="categories">Categorías</button></div>
 <p id="product-count" class="muted" aria-live="polite">Cargando inventario…</p>
 <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr></thead><tbody id="products"></tbody></table></div>
@@ -127,6 +127,6 @@
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=care3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=care4"></script>
 </body>
 </html>

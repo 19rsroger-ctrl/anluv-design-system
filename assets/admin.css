@@ -90,6 +90,7 @@ details .preview img,.preview img {width:100%;max-height:155px;object-fit:contai
 #categories-list .category-delete {border:0;border-left:1px solid rgba(70,83,90,.15);background:transparent;color:#65727a;padding:3px 8px;font-size:1rem;line-height:1;cursor:pointer}
 #categories-list .category-delete:hover {color:#b42318;background:rgba(180,35,24,.08)}
 .pill.live {background:#ddf6eb;color:#006644}
+.pill.transit {background:#e5f3ff;color:#075985}
 .pill.empty {background:#fff1db;color:#8e4b04}
 .tools {margin-bottom:16px}
 .tools select {width:auto}

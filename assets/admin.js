@@ -85,6 +85,7 @@
   async function ensureCategory(value){const name=(value||'').trim();if(!name)throw new Error('Indica una categoría.');const slug=slugify(name);const {error}=await db.from('categories').upsert({slug,name},{onConflict:'slug'});if(error)throw error;return slug;}
   function filterInventory() {
     const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const isTransit = p => Number(p.stock) <= 0 && [p.shipping,p.summary].some(value => /^(En tránsito|Próximamente|Producto .*próximamente|Disponible próximamente)\b/i.test(value || ''));
     const terms = normalize($('#inventory-query').value.trim()).split(/\s+/);
     let count = 0;
     document.querySelectorAll('#products tr').forEach((row,index) => {
@@ -92,7 +93,7 @@
       if (!p) return;
       const text = normalize([p.name,p.brand,p.model,p.sku,p.category].join(' '));
       const matches = {
-        active:p.active, hidden:!p.active, empty:p.stock <= 0,
+        active:p.active, hidden:!p.active, transit:isTransit(p), empty:p.stock <= 0 && !isTransit(p),
         licenses:p.type === 'digital' || /^(antivirus|licencias?|software)$/i.test(p.category)
       };
       row.hidden = matches[$('#inventory-filter').value] === false || !terms.every(term => text.includes(term));
@@ -109,8 +110,9 @@
     filterInventory();
   };
   function inventoryCells(p) {
-      const visibility = !p.active ? 'Oculto' : p.stock ? 'Publicado' : 'Agotado';
-      const color = !p.active ? '' : p.stock ? 'live' : 'empty';
+      const transit = Number(p.stock) <= 0 && [p.shipping,p.summary].some(value => /^(En tránsito|Próximamente|Producto .*próximamente|Disponible próximamente)\b/i.test(value || ''));
+      const visibility = !p.active ? 'Oculto' : p.stock ? 'Publicado' : transit ? 'En tránsito · próximamente' : 'Agotado';
+      const color = !p.active ? '' : p.stock ? 'live' : transit ? 'transit' : 'empty';
       const photo = p.image_url ? '<img loading="lazy" alt="" src="' + esc(p.image_url) + '">' : '';
       const info = [p.brand, p.sku || (p.category || '').replaceAll('-', ' ')].filter(Boolean).join(' · ');
       const link = p.active ? '<a href="producto.html?id=' + encodeURIComponent(p.slug) +
