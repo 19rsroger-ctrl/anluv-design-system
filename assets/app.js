@@ -132,7 +132,7 @@
   window.addEventListener('storage',e=>{ if(e.key==='anluv:carrito') syncCart(); });
 
   function thumbHTML(p, cls) {
-    if (p.img) return '<img class="' + (cls || '') + '" src="' + p.img + '" alt="' + p.nombre + '" loading="lazy">';
+    if (p.img) return '<img class="' + (cls || '') + '" src="' + p.img + '" alt="' + p.nombre + '" width="48" height="48" loading="lazy" decoding="async">';
     const ini = p.marca.slice(0, 1);
     return '<div class="thumb-digital ' + (cls || '') + '" role="img" aria-label="' + p.nombre + '">' + ini + '</div>';
   }

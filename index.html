@@ -4,9 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Licencias, electrónica y accesorios en Perú | ANLUV</title>
-  <meta name="description" content="Tienda de tecnología en Ate, Lima. Laptops, componentes, accesorios y licencias originales con garantía escrita y trato humano de verdad.">
+  <meta name="description" content="Licencias originales, laptops y celulares en Lima. Compra con precio claro, compatibilidad verificada, entrega coordinada y atención humana de ANLUV.">
   <link rel="canonical" href="https://anluv.com/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"ANLUV","url":"https://anluv.com/","logo":"https://anluv.com/assets/brand/logo-mark.svg?v=4"},{"@type":"WebSite","name":"ANLUV","url":"https://anluv.com/","inLanguage":"es-PE"}]}</script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ANLUV">
+  <meta property="og:title" content="Licencias, laptops y celulares con ayuda clara | ANLUV">
+  <meta property="og:description" content="Compra tecnología con precio claro, compatibilidad verificada y atención humana en Lima.">
+  <meta property="og:image" content="https://anluv.com/assets/brand/logo-mark.svg?v=4">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"ANLUV E.I.R.L.","url":"https://anluv.com/","logo":"https://anluv.com/assets/brand/logo-mark.svg?v=4","contactPoint":{"@type":"ContactPoint","contactType":"customer service","telephone":"+51-906-186-548","areaServed":"PE","availableLanguage":"es"}},{"@type":"WebSite","name":"ANLUV","url":"https://anluv.com/","inLanguage":"es-PE","potentialAction":{"@type":"SearchAction","target":"https://anluv.com/?q={search_term_string}#catalogo","query-input":"required name=search_term_string"}}]}</script>
+  <link rel="preconnect" href="https://dyjbzcvoueudyglcgrpx.supabase.co" crossorigin>
   <link rel="preload" href="/assets/brand/security.webp" as="image">
   <link rel="icon" href="/assets/brand/favicon.svg?v=4">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
@@ -337,8 +343,8 @@
 
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
-  <script src="assets/catalogo-supabase.js?v=trust1"></script>
-  <script src="assets/app.js?v=care3"></script>
+  <script src="assets/catalogo-supabase.js?v=trust2"></script>
+  <script src="assets/app.js?v=care4"></script>
   <script src="/assets/aftercare.js?v=care2"></script>
   <script src="/assets/navigation.js?v=web1"></script>
   <script>
@@ -356,7 +362,7 @@
       visualCategoryHost.innerHTML = groupedCategories.map((group, index) => {
         const categoryIds = group.categories.map(category => category.id);
         return '<a class="visual-category" data-family="' + group.id + '" href="#catalogo" data-browse-categories="' + safe(categoryIds.join('|')) + '">' +
-          '<img src="' + (group.id==='celulares'?safe(PRODUCTOS.find(p=>Anluv.department(p)==='celulares')?.img || '/assets/brand/logo-mark.svg'):'/assets/brand/'+group.id+'.webp') + '" alt="" width="144" height="144">' +
+          '<img src="' + (group.id==='celulares'?safe(PRODUCTOS.find(p=>Anluv.department(p)==='celulares')?.img || '/assets/brand/logo-mark.svg'):'/assets/brand/'+group.id+'.webp') + '" alt="Productos de ' + safe(group.name) + '" width="144" height="144" loading="lazy" decoding="async">' +
           '<b>' + safe(group.name) + '</b></a>';
       }).join('');
       $('#seleccion').hidden = !groupedCategories.length;
@@ -451,6 +457,9 @@
       const topics = departments.map(key=>({
         key,heading:'Más '+key,items:PRODUCTOS.filter(p=>department(p)===key && p.stock>0)
       }));
+      function refreshTopics() {
+        topics.forEach(topic => { topic.items = PRODUCTOS.filter(p => department(p) === topic.key && p.stock > 0); });
+      }
       let guided = false, recommendations = [], currentTopic = 0;
       const paths = $$('.paths button');
       paths.forEach((button,i)=>{
@@ -532,7 +541,7 @@
 
         const media = esDigital
           ? '<div class="card-media digital-art"><svg class="circuito" viewBox="0 0 200 150" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1"><path d="M20 30h40v30h40M20 120h50V80h60m-90-20v-20m140 50h-40v40m60-90h-30v50"/></svg><span class="lic-logo" aria-hidden="true">' + p.marca.slice(0, 1) + '</span></div>'
-          : '<div class="card-media"><img src="' + safe(p.img || '/assets/brand/logo-mark.svg?v=4') + '" alt="' + safe(p.nombre) + '" loading="lazy"></div>';
+          : '<div class="card-media"><img src="' + safe(p.img || '/assets/brand/logo-mark.svg?v=4') + '" alt="' + safe(p.nombre) + '" width="640" height="640" loading="lazy" decoding="async"></div>';
         const badges =
           '<div class="card-badges">' +
             '<span class="badge badge-tipo">' + (p.tipo==='digital'
@@ -757,6 +766,14 @@
         brandQuery.value=''; brandQuery.oninput();
       }
       $('#f-limpiar').onclick = () => { resetFilters(); aplicar(); };
+
+      /* Si llega una copia más nueva desde Supabase, actualiza el listado sin
+         bloquear el primer render ni obligar al cliente a recargar la página. */
+      document.addEventListener('anluv:catalogo-listo', event => {
+        if (event.detail?.source !== 'supabase') return;
+        refreshTopics();
+        aplicar();
+      });
 
       /* Búsqueda desde cualquier buscador */
       document.addEventListener('anluv:buscar', e => {

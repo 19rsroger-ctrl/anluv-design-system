@@ -31,6 +31,8 @@ jobs:
           SUPABASE_URL: https://dyjbzcvoueudyglcgrpx.supabase.co
           SUPABASE_ANON_KEY: sb_publishable_d26CU_mC23U0Ry3jZdrA7A_tHT5YkI_
         run: node scripts/generate-seo-pages.mjs
+      - name: Audit catalog visibility and Merchant coverage
+        run: node scripts/catalog-audit.mjs assets/catalog-snapshot.json
       - name: Build visual search from published product photos
         env:
           SUPABASE_URL: https://dyjbzcvoueudyglcgrpx.supabase.co

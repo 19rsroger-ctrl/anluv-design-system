@@ -32,15 +32,18 @@ for (const product of products) {
   if (!slug) continue;
   const displayName = product.category==='antivirus' && product.brand && !product.name.toLowerCase().includes(product.brand.toLowerCase()) ? product.brand+' '+product.name : product.name;
   const title = product.seo_title || `${displayName} | ANLUV Perú`;
-  const description = product.seo_description || product.summary || (product.slug==='antivirus-1-ano'?'ESET Antivirus por un año en Perú. Elige instalación remota con asistencia o recibe el código de activación.':'') || `Compra ${displayName} en ANLUV. Consulta disponibilidad y entrega antes de pagar.`;
+  const honestSummary = Number(product.stock) <= 0 && /\b(disponible|en stock)\b/i.test(product.summary || '')
+    ? 'Agotado temporalmente. Consulta reposición o una alternativa con ANLUV.'
+    : product.summary;
+  const description = (product.seo_description || honestSummary || (product.slug==='antivirus-1-ano'?'ESET Antivirus por un año en Perú. Elige instalación remota con asistencia o recibe el código de activación.':'') || `Compra ${displayName} en ANLUV. Consulta disponibilidad y entrega antes de pagar.`).replace(/\s+/g,' ').trim().slice(0,155);
   const url = productUrl(product);
   const image = absolute(product.image_url || product.gallery_urls?.[0]);
-  const condition = product.condition === 'nuevo' ? 'NewCondition' : product.condition === 'usado' ? 'UsedCondition' : 'RefurbishedCondition';
+  const condition = product.condition === 'nuevo' || product.condition === 'openbox' ? 'NewCondition' : product.condition === 'usado' ? 'UsedCondition' : 'RefurbishedCondition';
   const specs = Object.entries(product.specs || {});
   const jsonLd = {
     '@context':'https://schema.org', '@type':'Product', name:displayName, description, image:[...new Set([image,...(product.gallery_urls||[]).map(absolute)])], sku:product.sku || slug,
     brand:{ '@type':'Brand', name:product.brand || 'ANLUV' },
-    offers:{ '@type':'Offer', url, priceCurrency:'PEN', price:Number(product.price), availability:Number(product.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition:`https://schema.org/${condition}`, seller:{ '@type':'Organization', name:'ANLUV' } },
+    offers:{ '@type':'Offer', url, priceCurrency:'PEN', price:Number(product.price), availability:Number(product.stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition:`https://schema.org/${condition}`, seller:{ '@type':'Organization', name:'ANLUV E.I.R.L.', url:siteUrl }, hasMerchantReturnPolicy:{ '@type':'MerchantReturnPolicy', applicableCountry:'PE', returnPolicyCategory:'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays:7 } },
     ...(product.model ? { model:product.model } : {}), ...(product.gtin ? { gtin:product.gtin } : {}), ...(product.mpn ? { mpn:product.mpn } : {}), ...(product.category ? { category:product.category } : {}),
     ...(specs.length ? { additionalProperty:specs.map(([name,value]) => ({ '@type':'PropertyValue', name, value:String(value) })) } : {})
   };
@@ -64,7 +67,7 @@ for (const product of products) {
     .replace('id="ficha-nombre">', () => 'id="ficha-nombre">'+escapeHtml(displayName))
     .replace('id="ficha-precio">', () => 'id="ficha-precio">'+escapeHtml(money(product.price)))
     .replace('id="qty-stock" aria-live="polite">', () => 'id="qty-stock" aria-live="polite">'+(product.stock>0?'Disponible':'Agotado'))
-    .replace('id="ficha-resumen">', () => 'id="ficha-resumen">'+escapeHtml(product.summary || (product.slug==='antivirus-1-ano' ? 'Un año de protección con instalación remota o envío del código.' : 'Pago por Yape, Plin o transferencia previa confirmación de disponibilidad.')))
+    .replace('id="ficha-resumen">', () => 'id="ficha-resumen">'+escapeHtml(honestSummary || (product.slug==='antivirus-1-ano' ? 'Un año de protección con instalación remota o envío del código.' : 'Pago por Yape, Plin o transferencia previa confirmación de disponibilidad.')))
     .replace('id="specs-body">', () => 'id="specs-body">'+rows);
   const directory = join(outputDir, slug);
   await mkdir(directory, { recursive:true });

@@ -7,7 +7,10 @@ export async function discovery({products,licenses,siteUrl,productUrl,escapeHtml
   const eset=licenses.find(p=>p.slug==='antivirus-1-ano');
   const xml=(key,value)=>value?'<'+key+'>'+esc(value)+'</'+key+'>':'';
   const ids=new Set();
-  const feed=products.filter(p=>!licenses.includes(p)&&p.image_url&&p.price>0&&p.stock>0&&/^(mouse-|cable-|cubierta-de-plastico-|pila-)/.test(p.slug)&&!p.parcel_g&&!p.parcel_l&&!p.parcel_w&&!p.parcel_h&&['nuevo','usado','reacondicionado'].includes(p.condition)).map(p=>{
+  /* Merchant Center debe recibir el inventario físico elegible, no una lista
+     accidental basada en prefijos de slug. El filtro anterior dejaba fuera
+     laptops, celulares, audio y la mayoría de accesorios. */
+  const feed=products.filter(p=>!licenses.includes(p)&&p.image_url&&p.price>0&&p.stock>0&&!p.parcel_g&&!p.parcel_l&&!p.parcel_w&&!p.parcel_h&&['nuevo','usado','reacondicionado','openbox'].includes(p.condition)).map(p=>{
     const id=p.slug.length<=50?p.slug:'anluv-'+createHash('sha256').update(p.slug).digest('hex').slice(0,32);
     if(ids.has(id))throw Error('Identificador de producto duplicado');
     ids.add(id);
@@ -17,7 +20,8 @@ export async function discovery({products,licenses,siteUrl,productUrl,escapeHtml
       xml('link',productUrl(p))+xml('g:image_link',absolute(p.image_url))+(p.gallery_urls||[]).filter(Boolean).slice(0,10).map(url=>xml('g:additional_image_link',absolute(url))).join('')+
       xml('g:price',Number(p.price).toFixed(2)+' PEN')+xml('g:availability',p.stock>0?'in_stock':'out_of_stock')+
       xml('g:condition',condition)+xml('g:product_type',p.category.replaceAll('-',' '))+
-      xml('g:brand',/^gen[eé]ric/i.test(p.brand)?null:p.brand)+xml('g:gtin',p.gtin)+xml('g:mpn',p.mpn)+'</item>';
+      xml('g:brand',/^gen[eé]ric/i.test(p.brand)?null:p.brand)+xml('g:gtin',p.gtin)+xml('g:mpn',p.mpn)+
+      (p.sku?xml('g:custom_label_0',p.sku):'')+'</item>';
   });
   await writeFile('merchant.xml','<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>ANLUV Perú</title>'+xml('link',siteUrl+'/')+'<description>Productos físicos de ANLUV en Perú</description>\n'+feed.join('\n')+'\n</channel></rss>');
   const pages=[];
@@ -36,7 +40,7 @@ export async function discovery({products,licenses,siteUrl,productUrl,escapeHtml
     await writeFile(path+'/index.html',html);
     pages.push({loc:url,priority:'0.8',changefreq:'daily'});
   }
-  const card=p=>`<a class="item" href="${esc(productUrl(p))}"><img src="${esc(absolute(p.image_url||p.gallery_urls?.[0]||"/assets/brand/logo-mark.svg"))}" alt="" loading="lazy" width="72" height="72"><span>${esc(name(p))}<small>${p.stock>0?esc(money(p.price)):'Agotado'}</small></span></a>`;
+  const card=p=>`<a class="item" href="${esc(productUrl(p))}"><img src="${esc(absolute(p.image_url||p.gallery_urls?.[0]||"/assets/brand/logo-mark.svg"))}" alt="${esc(name(p))}" loading="lazy" decoding="async" width="72" height="72"><span>${esc(name(p))}<small>${p.stock>0?esc(money(p.price)):'Agotado'}</small></span></a>`;
   const groups=new Map();
   for(const p of products){
     const group=licenses.includes(p)?'Licencias':p.category.replaceAll('-',' ');

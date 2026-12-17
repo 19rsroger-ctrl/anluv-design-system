@@ -1,26 +1,16 @@
-/* Carga el catálogo publicado desde Supabase sin romper la demostración local. */
+/* Catálogo con pintura inmediata. El snapshot/demo aparece primero y Supabase
+   reconcilia en segundo plano para que una red lenta nunca deje la tienda vacía. */
 window.AnluvCatalogReady = (async function () {
   'use strict';
   const config = window.ANLUV_SUPABASE || {};
-  if (!config.url || !config.anonKey) return;
-  window.PRODUCTOS.length = 0;
-  async function read(path) {
-    const response = await fetch(config.url + '/rest/v1/' + path, {
-      headers: {apikey: config.anonKey}, signal: AbortSignal.timeout(6000)
-    });
-    if (!response.ok) throw new Error('Error de catálogo ' + response.status);
-    return response.json();
-  }
-  const [data, categoryRows] = await Promise.all([
-    read('products?select=*&active=eq.true&order=created_at.desc')
-      .catch(() => fetch('/assets/catalog-snapshot.json').then(r => r.json()).catch(() => null)),
-    read('categories?select=slug,name').catch(() => [])
-  ]);
-  if (!data) return;
-
-  window.ANLUV_CATEGORY_NAMES = Object.fromEntries((categoryRows || []).map(c => [c.slug, c.name]));
-
-  const productos = data.map(p => ({
+  const snapshot = () => fetch('/assets/catalog-snapshot.json', {cache:'force-cache'})
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  const mapProducts = data => (data || []).map(p => {
+    const rawSummary = p.summary || '';
+    const summary = Number(p.stock) <= 0 && /\b(disponible|en stock)\b/i.test(rawSummary)
+      ? 'Agotado temporalmente. Escríbenos para confirmar reposición o una alternativa.'
+      : rawSummary;
+    return ({
     id: p.slug || p.id,
     nombre: p.name,
     marca: p.brand || 'ANLUV',
@@ -34,10 +24,39 @@ window.AnluvCatalogReady = (async function () {
     gallery: p.gallery_urls || [],
     envio: p.slug==='antivirus-1-ano' ? 'Instalación remota o envío del código' : p.shipping || (p.type === 'digital' ? 'Entrega digital por coordinar' : 'Envío por coordinar'),
     vendidos: 0,
-    resumen: p.summary || '',
+    resumen: summary,
     specs: p.specs || {},
     model3d: p.model_3d_url || '', model3dIos: p.model_3d_ios_url || '', model: p.model || '', sku: p.sku || '', gtin: p.gtin || '', mpn: p.mpn || '', warranty: p.warranty || '', imageAlt: p.image_alt || '', seoTitle: p.seo_title || '', seoDescription: p.seo_description || '',
-  }));
-  window.PRODUCTOS.splice(0, window.PRODUCTOS.length, ...productos);
-  document.dispatchEvent(new CustomEvent('anluv:catalogo-listo'));
+    });
+  });
+
+  /* El snapshot se genera en el deploy. En local, data.js ya contiene un
+     catálogo usable y se conserva hasta que haya una respuesta más reciente. */
+  const localData = await snapshot();
+  if (localData?.length) {
+    window.PRODUCTOS.splice(0, window.PRODUCTOS.length, ...mapProducts(localData));
+  }
+  document.dispatchEvent(new CustomEvent('anluv:catalogo-listo', {detail:{source: localData?.length ? 'snapshot' : 'demo'}}));
+
+  async function read(path) {
+    const response = await fetch(config.url + '/rest/v1/' + path, {
+      headers: {apikey: config.anonKey, Authorization: 'Bearer ' + config.anonKey},
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!response.ok) throw new Error('Error de catálogo ' + response.status);
+    return response.json();
+  }
+  if (!config.url || !config.anonKey) return;
+  try {
+    const [data, categoryRows] = await Promise.all([
+      read('products?select=*&active=eq.true&order=created_at.desc'),
+      read('categories?select=slug,name')
+    ]);
+    if (!data?.length) return;
+    window.ANLUV_CATEGORY_NAMES = Object.fromEntries((categoryRows || []).map(c => [c.slug, c.name]));
+    window.PRODUCTOS.splice(0, window.PRODUCTOS.length, ...mapProducts(data));
+    document.dispatchEvent(new CustomEvent('anluv:catalogo-listo', {detail:{source:'supabase'}}));
+  } catch (error) {
+    console.warn('[ANLUV] catálogo remoto no disponible; se conserva la copia local.', error);
+  }
 })();

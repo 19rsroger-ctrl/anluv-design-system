@@ -464,6 +464,9 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
 .chip-activo button:hover { color: var(--accent); }
 
 .grid-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+/* Reduce el coste de renderizar un catálogo largo sin ocultar contenido a
+   lectores de pantalla ni a buscadores. */
+#catalogo, #customer-voices, #recent, #ayuda { content-visibility: auto; contain-intrinsic-size: 720px; }
 @media (max-width: 560px) { .grid-productos { grid-template-columns: 1fr; } }
 
 /* — Tarjeta de producto — */
