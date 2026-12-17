@@ -525,8 +525,6 @@
       recentProducts();
       window.addEventListener('pageshow',recentProducts);
       const defaultTopic = Math.max(0,topics.findIndex(t=>t.items.length));
-      // La portada debe responder desde el primer segundo: mostrar licencias sin exigir un clic.
-      selectTopic(defaultTopic);
       const comparable = p => PRODUCTOS.some(x=>x.id!==p.id && x.cat===p.cat && x.stock>0);
 
       function tarjeta(p) {
