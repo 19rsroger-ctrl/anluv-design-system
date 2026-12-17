@@ -121,10 +121,11 @@ td button {min-height:40px}
 .row-actions > button,.row-more summary {white-space:nowrap}
 .row-actions a {display:grid;place-items:center;width:40px;height:40px;color:var(--muted);border-radius:10px}
 .row-actions a:hover {color:var(--accent);background:#e6f9f6}
-.row-more {position:relative}
+.row-more {position:relative;padding:0;background:transparent;border-radius:0}
 .row-more summary {list-style:none;display:grid;place-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-weight:650;cursor:pointer;background:#fff}
 .row-more summary::-webkit-details-marker {display:none}
 .row-more summary:hover,.row-more[open] summary {color:var(--accent);border-color:#b8e8e1;background:#f4fffd}
+.row-more[open] summary {margin-bottom:0}
 .row-menu {position:absolute;right:0;top:calc(100% + 6px);z-index:4;display:grid;min-width:150px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(16,30,34,.14)}
 .row-menu a,.row-menu button {width:100%;height:38px;min-height:38px;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
 .row-menu a::after {content:"Ver ficha"}
