@@ -35,7 +35,11 @@ for (const product of products) {
   const honestSummary = Number(product.stock) <= 0 && /\b(disponible|en stock)\b/i.test(product.summary || '')
     ? 'Agotado temporalmente. Consulta reposición o una alternativa con ANLUV.'
     : product.summary;
-  const description = (product.seo_description || honestSummary || (product.slug==='antivirus-1-ano'?'ESET Antivirus por un año en Perú. Elige instalación remota con asistencia o recibe el código de activación.':'') || `Compra ${displayName} en ANLUV. Consulta disponibilidad y entrega antes de pagar.`).replace(/\s+/g,' ').trim().slice(0,155);
+  const suppliedDescription = String(product.seo_description || '').replace(/\s+/g,' ').trim();
+  const usableDescription = suppliedDescription.length >= 60 && !/^(env[ií]o gratis|disponible|producto)$/i.test(suppliedDescription)
+    ? suppliedDescription
+    : honestSummary;
+  const description = (usableDescription || (product.slug==='antivirus-1-ano'?'ESET Antivirus por un año en Perú. Elige instalación remota con asistencia o recibe el código de activación.':'') || `Compra ${displayName} en ANLUV. Consulta disponibilidad y entrega antes de pagar.`).replace(/\s+/g,' ').trim().slice(0,155);
   const url = productUrl(product);
   const image = absolute(product.image_url || product.gallery_urls?.[0]);
   const condition = product.condition === 'nuevo' || product.condition === 'openbox' ? 'NewCondition' : product.condition === 'usado' ? 'UsedCondition' : 'RefurbishedCondition';
