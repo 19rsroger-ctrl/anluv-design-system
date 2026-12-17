@@ -539,9 +539,12 @@
               ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7Z"/></svg>Digital'
               : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Físico') + '</span>' +
           '</div>';
-        const disponibilidad = p.stock > 0
-          ? '<div class="card-disponibilidad">Disponible</div>'
-          : '<div class="card-disponibilidad agotado">Agotado</div>';
+        const anticipado = /^(En tránsito|Próximamente|Producto .*próximamente|Disponible próximamente)\b/i.test(p.resumen || '');
+        const disponibilidad = anticipado
+          ? '<div class="card-disponibilidad anticipado">En tránsito · próximamente</div>'
+          : p.stock > 0
+            ? '<div class="card-disponibilidad">Disponible</div>'
+            : '<div class="card-disponibilidad agotado">Agotado</div>';
         return (
           '<article class="card' + (esDigital ? ' es-digital' : '') + '" data-od-id="card-' + p.id + '">' +
             '<a href="' + productPath(p.id) + '" tabindex="-1" aria-hidden="true">' + media + '</a>' + badges +
@@ -554,7 +557,7 @@
               '<div class="card-precio"><span class="precio" data-precio="' + p.precio + '">' + Anluv.precio(p.precio) + '</span></div>' +
               '<div class="card-acciones">' +
                 (p.stock>0 ? '<button class="btn btn-primary" type="button" data-buy="'+safe(p.id)+'">'+(isLicense(p)?'Comprar licencia':'Comprar ahora')+'</button>' :
-                '<a class="btn" href="'+productPath(p.id)+'">Consultar stock</a>') +
+                '<a class="btn" href="'+productPath(p.id)+'">'+(anticipado?'Avisarme cuando llegue':'Consultar stock')+'</a>') +
               '</div>' +
               '<div class="card-secondary">'+(p.stock>0?'<button type="button" data-add="'+safe(p.id)+'">+ Carrito</button>':'')+
               (p.stock>0 && comparable(p)?'<button type="button" data-compare="'+safe(p.id)+'">Comparar</button>':'')+'</div>'+

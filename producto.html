@@ -334,6 +334,7 @@
       const c = CONDICIONES[p.condicion] || {nombre:p.condicion || ''};
       const license = Anluv.isLicense;
       const isLicense = license(p);
+      const anticipado = /^(En tránsito|Próximamente|Producto .*próximamente|Disponible próximamente)\b/i.test(p.resumen || '');
       const duration = isLicense && p.nombre.match(/\d+\s*(?:años?|meses|mes|días?)\b/i);
       const clean = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
@@ -553,14 +554,14 @@
           $('#ficha-anadir'), $('#cta-movil-comprar')]) {
           button.disabled = true;
         }
-        $('#ficha-comprar').textContent = 'Agotado';
-        $('#cta-movil-comprar').textContent = 'Agotado';
+        $('#ficha-comprar').textContent = anticipado ? 'Avisarme cuando llegue' : 'Agotado';
+        $('#cta-movil-comprar').textContent = anticipado ? 'Avisarme cuando llegue' : 'Agotado';
       }
-      $('#qty-stock').textContent = p.stock > 0 ? p.stock + (p.stock === 1 ? ' unidad disponible' : ' unidades disponibles') : 'Agotado';
+      $('#qty-stock').textContent = p.stock > 0 ? p.stock + (p.stock === 1 ? ' unidad disponible' : ' unidades disponibles') : (anticipado ? 'En tránsito · próximamente' : 'Agotado');
       if (p.stock <= 1) qty.closest('.campo').hidden = true;
       if (p.stock <= 0) {
         $('#qty-stock').classList.add('sold');
-        $('#ficha-wa').textContent = 'Consultar disponibilidad';
+        $('#ficha-wa').textContent = anticipado ? 'Avisarme cuando llegue' : 'Consultar disponibilidad';
         $('#ficha-anadir').hidden = true;
       }
       const qtyValida = () => Math.max(1, Math.min(Math.floor(+qty.value) || 1, p.stock));

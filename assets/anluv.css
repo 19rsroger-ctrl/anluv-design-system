@@ -518,6 +518,8 @@ html[data-theme='dark'] .wish { background: oklch(0.22 0.04 245 / 0.9); color: o
 .card-disponibilidad { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:12.5px; }
 .card-disponibilidad::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--success); }
 .card-disponibilidad.agotado::before { background:var(--muted); }
+.card-disponibilidad.anticipado { color:#0b7285; }
+.card-disponibilidad.anticipado::before { background:#0b7285; }
 .card-acciones { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 2px; }
 .card-acciones .btn { min-height: 42px; padding: 0 12px; font-size: 13.5px; }
 .card-secondary { display:flex; justify-content:flex-end; min-height:18px; }
