@@ -593,7 +593,7 @@
         const {words, max} = interpretar(estado.q);
         const maxEfectivo = Math.min(estado.max, max);
         const focus = words.length===1 && ['celular','laptop','licencia'].includes(words[0]) ? words[0] : '';
-        const candidates = (guided ? recommendations : PRODUCTOS).filter(p => {
+        const candidates = (guided ? topics[currentTopic].items : PRODUCTOS).filter(p => {
           if (focus) return department(p)===focus+(focus==='celular'?'es':'s');
           if (!words.length) return true;
           const haystack = normalize([department(p),p.nombre,p.marca,p.cat,p.model,p.sku,p.resumen,p.tipo,
