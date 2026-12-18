@@ -830,7 +830,7 @@
         AnluvQuickBuy(AnluvCart.items.slice(),{cart:true});
       });
 
-      const selected=departments.indexOf(new URLSearchParams(location.search).get('seccion'));
+      const selected=topics.findIndex(topic => topic.key === new URLSearchParams(location.search).get('seccion'));
       selectTopic(selected<0?defaultTopic:selected);
       if (location.hash === '#catalogo') { guided=false; aplicar(); }
       window.addEventListener('hashchange', () => {
