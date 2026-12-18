@@ -15,6 +15,11 @@
   const normalize=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
   const baseZones=["ate — hasta puruchuco", "santa anita", "el agustino", "la molina", "san luis", "la victoria", "san borja", "barranco", "breña", "cercado de lima", "jesús maría", "lince", "magdalena del mar", "miraflores", "pueblo libre", "rímac", "san isidro", "san juan de lurigancho — hasta bayóvar", "san miguel", "santiago de surco", "surquillo", "bellavista", "carmen de la legua reynoso", "la perla", "chorrillos", "comas", "independencia", "los olivos", "san juan de miraflores", "san martín de porres", "villa el salvador", "villa maría del triunfo", "ate — vitarte", "ate — santa clara", "callao", "carabayllo", "puente piedra", "lurín", "pachacámac — manchay", "ate — huaycán", "la punta", "ventanilla — hasta la municipalidad", "chaclacayo", "lurigancho — chosica", "lurigancho — ñaña", "mi perú", "ancón", "cieneguilla", "pachacámac — otros sectores", "pucusana", "punta hermosa", "punta negra", "san bartolo", "santa maría del mar", "santa rosa", "ate — gloria grande", "ate — otros sectores", "san juan de lurigancho — otros sectores", "ventanilla — otros sectores", "lurigancho — otros sectores"];
   const pen=n=>'S/ '+n.toFixed(2);
+  const pickupLocation = value => ({
+    'pickup-gloria':'Gloria Grande, Ate',
+    'pickup-computelectronic':'Computelectronic, Vitarte',
+    'pickup-cyberplaza':'Cyberplaza, Cercado de Lima'
+  }[value] || 'Gloria Grande, Ate');
   function special(lines){
     // Insured delivery takes precedence in a mixed cart.
     if(lines.some(({p})=>/^(laptops?|celulares?|smartphones?|iphone|macbook|notebook|telefono-movil)(-|$)/.test(p.cat)||/^(iphone|macbook|laptop|smartphone|celular)-/.test(p.id))) return 'Envío asegurado por cotizar';
@@ -55,7 +60,7 @@
     function show(text,zone='Cotización',fee=null){
       delivery={zone,fee};
       if(!prefix){
-        document.querySelector('#street-field').hidden=fee===null||method.value==='pickup'||root.hidden;
+        document.querySelector('#street-field').hidden=fee===null||method.value.startsWith('pickup')||root.hidden;
         document.querySelector('#qb-confirmar').textContent=fee===null?'Solicitar cotización':'Registrar pedido';
       }
       summary=text;
@@ -63,7 +68,7 @@
     }
     async function calculate(reset){
       const token=++revision;
-      const pickup=method.value==='pickup';
+      const pickup=method.value.startsWith('pickup');
       $('#qb-district').hidden=pickup;
       const name=district.value.trim();
       const matches=zones.filter(z=>normalize(z.split(' — ')[0])===normalize(name));
@@ -73,7 +78,7 @@
         sectors.replaceChildren(new Option('Selecciona tu sector',''));
         for(const z of matches) sectors.add(new Option((z.split(' — ')[1]||'General').replace(/(^| )\p{L}/gu,c=>c.toUpperCase()),z));
       }
-      if(pickup)return show('Recojo gratis en Gloria Grande, Ate · Coordina el horario por WhatsApp.\nTotal: '+pen(total),'Recojo',0);
+      if(pickup)return show('Recojo gratis en '+pickupLocation(method.value)+' · Coordina el horario por WhatsApp.\nTotal: '+pen(total),'Recojo · '+pickupLocation(method.value),0);
       if(!name)return show(reason?reason+' por WhatsApp antes de pagar.':'Escribe tu distrito para estimar el envío desde Gloria Grande, Ate.');
       if(split&&!sectors.value)return show('Elige tu sector para calcular el envío.');
       const zone=split?sectors.value:name;
@@ -106,7 +111,7 @@
     function remember(){
       const known=zones.find(z=>normalize(z.split(' — ')[0])===normalize(district.value));
       // Only keep a catalog district, never free-form address text.
-      const selection={pickup:method.value==='pickup',district:known?district.value.trim():'',sector:sectors.value};
+      const selection={pickup:method.value.startsWith('pickup')?method.value:false,district:known?district.value.trim():'',sector:sectors.value};
       try{sessionStorage.setItem('anluv.delivery',JSON.stringify(selection));}catch{}
       fallback=selection;
     }
@@ -119,7 +124,7 @@
         root.hidden=$('#method-label').hidden=quote.hidden=$('#sector-label').hidden=!physical;
         if(!physical){delivery={zone:'Digital',fee:0};return;}
         const savedChoice=choice();
-        method.value=savedChoice.pickup?'pickup':'ship';
+        method.value=savedChoice.pickup ? (savedChoice.pickup===true?'pickup-gloria':savedChoice.pickup) : 'ship';
         district.value=savedChoice.district||'';
         total=amount;
         const parcels=lines.filter(({p})=>p.tipo!=='digital');
@@ -140,7 +145,7 @@
       },
       current(){return delivery;},
       message(){
-        if(method.value==='pickup')return summary;
+        if(method.value.startsWith('pickup'))return summary;
         const zone=sectors.value||district.value.trim();
         return 'Destino: '+(zone||'por coordinar')+'\n'+(!zone||(!$('#sector-label').hidden&&!sectors.value)||summary.includes('…')?'Envío por cotizar en WhatsApp.':summary);
       }
