@@ -464,7 +464,7 @@
         {key:'licencias', label:'licencia', heading:'Licencias', match:p=>department(p)==='licencias'},
         {key:'laptops', label:'laptop', heading:'Laptops', match:p=>department(p)==='laptops'},
         {key:'celulares', label:'celular', heading:'Celulares', match:p=>department(p)==='celulares'},
-        {key:'perifericos', label:'periférico', heading:'Periféricos', match:p=>/^(accesorios|componentes|perifericos?|almacenamiento|herramientas|microfonos?)$/i.test(p.cat || '')},
+        {key:'perifericos', label:'periférico', heading:'Periféricos', match:p=>/^(accesorios|componentes|perifericos?|almacenamiento|herramientas)$/i.test(p.cat || '')},
         {key:'audio', label:'producto de audio', heading:'Audio', match:p=>/^(audio|audifonos?|parlantes?|microfonos?)$/i.test(p.cat || '')},
         {key:'accesorios', label:'accesorio', heading:'Accesorios', match:p=>/^(movilidad|movilidad-y-transporte|mochilas|para-el-auto|auto|hogar|otros)$/i.test(p.cat || '')}
       ];
