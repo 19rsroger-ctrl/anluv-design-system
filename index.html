@@ -76,13 +76,7 @@
     <div id="menu-body"></div>
   </dialog>
   <main id="inicio">
-    <section id="licencias" class="wrap" aria-labelledby="guide-title">
-      <div class="opening">
-        <div class="opening-trust"><strong>Compra acompañado</strong><span>Te ayudamos a elegir antes de pagar.</span></div>
-        <h1 id="guide-title">Protege lo que <i>importa.</i></h1>
-        <p class="opening-lead">Licencias originales, activación acompañada y una recomendación clara antes de pagar.</p>
-        <button class="ask-guide" data-panel="help">Necesito ayuda para elegir →</button>
-      </div>
+    <section id="licencias" class="wrap" aria-label="Compra por categoría">
       <div class="guide">
         <div class="paths" role="group" aria-label="Elige una categoría">
           <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
@@ -97,7 +91,18 @@
             <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4Q5 2 7 2Z M11 18h2"/></svg>
             <span><b>Celulares</b><small>Elige con confianza</small></span><span aria-hidden="true">→</span>
           </button>
-          <div class="guide-note"><strong>Compra con tranquilidad</strong><span>✓ Compatibilidad verificada</span><span>✓ Instalación remota o código</span><span>✓ Atención por WhatsApp</span></div>
+          <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
+            <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>
+            <span><b>Periféricos</b><small>Completa tu equipo</small></span><span aria-hidden="true">→</span>
+          </button>
+          <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
+            <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 9v6m14-6v6M3 11h2m14 0h2M7 7h10v10H7z"/></svg>
+            <span><b>Audio</b><small>Escucha mejor</small></span><span aria-hidden="true">→</span>
+          </button>
+          <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
+            <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="m5 17 3-3 3 2 4-6 4 3"/><path d="M4 20h16"/></svg>
+            <span><b>Accesorios</b><small>Soluciones para tu día</small></span><span aria-hidden="true">→</span>
+          </button>
         </div>
         <div class="story" aria-live="polite" id="guide-result"></div>
       </div>
@@ -212,7 +217,7 @@
       <div class="footer-grid">
         <div class="footer-marca">
           <a class="logo" href="#inicio" aria-label="ANLUV, inicio"><img src="/assets/brand/anluv-light.svg?v=4" alt="ANLUV" width="134" height="31"></a>
-          <p>Seguridad a través de la ayuda con amor.</p>
+          <p>Seguridad en tu compra a través de nuestra ayuda con amor.</p>
         </div>
         <div>
           <h4>Contacto</h4>
@@ -455,12 +460,19 @@
 
       const productPath = id => window.staticProductIds?.includes(id) ? '/p/' + encodeURIComponent(id) + '/' : 'producto.html?id=' + encodeURIComponent(id);
       const {isLicense,department} = Anluv;
-      const departments = ['licencias','laptops','celulares'];
-      const topics = departments.map(key=>({
-        key,heading:'Más '+key,items:PRODUCTOS.filter(p=>department(p)===key && p.stock>0)
+      const topicGroups = [
+        {key:'licencias', label:'licencia', heading:'Licencias', match:p=>department(p)==='licencias'},
+        {key:'laptops', label:'laptop', heading:'Laptops', match:p=>department(p)==='laptops'},
+        {key:'celulares', label:'celular', heading:'Celulares', match:p=>department(p)==='celulares'},
+        {key:'perifericos', label:'periférico', heading:'Periféricos', match:p=>/^(accesorios|componentes|perifericos?|almacenamiento|herramientas|microfonos?)$/i.test(p.cat || '')},
+        {key:'audio', label:'producto de audio', heading:'Audio', match:p=>/^(audio|audifonos?|parlantes?|microfonos?)$/i.test(p.cat || '')},
+        {key:'accesorios', label:'accesorio', heading:'Accesorios', match:p=>/^(movilidad|movilidad-y-transporte|mochilas|para-el-auto|auto|hogar|otros)$/i.test(p.cat || '')}
+      ];
+      const topics = topicGroups.map(topic=>({
+        ...topic, items:PRODUCTOS.filter(p=>topic.match(p) && p.stock>0)
       }));
       function refreshTopics() {
-        topics.forEach(topic => { topic.items = PRODUCTOS.filter(p => department(p) === topic.key && p.stock > 0); });
+        topics.forEach(topic => { topic.items = PRODUCTOS.filter(p => topic.match(p) && p.stock > 0); });
       }
       let guided = false, recommendations = [], currentTopic = 0, currentProduct = 0, guideTimer = null;
       const paths = $$('.paths button');
@@ -486,7 +498,7 @@
         const story = $('#guide-result');
         if (!p) {
           story.innerHTML = `<div class="request-art"><svg aria-hidden="true" viewBox="0 0 24 24">${paths[index].querySelector('svg').innerHTML}</svg>
-            <h2>¿Qué ${['licencia','laptop','celular'][index]} buscas?</h2>
+            <h2>¿Qué ${topics[index].label} buscas?</h2>
             <p>Sin stock publicado. Te confirmamos disponibilidad y precio por WhatsApp.</p>
             ${index===0?'<button class="cta">Consultar licencias →</button>':''}</div>`;
           if(index===0)$('button',story).onclick=()=>AnluvAdvice(key);
