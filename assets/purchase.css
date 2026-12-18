@@ -41,6 +41,17 @@ body.no-scroll #cta-movil {visibility:hidden}
   .assurances {font-size:12px;gap:5px 12px;padding-top:16px}
 }
 @media(max-width:380px){.guide .purchase{gap:4px}.guide .cta{font-size:12px;padding-inline:9px}.guide .paths button{font-size:13px}}
+/* Six categories stay readable and reachable on narrow screens. */
+@media(max-width:800px){
+  .guide .paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;padding:0;min-width:0}
+  .guide .paths button{width:100%;min-width:0;min-height:80px;padding:10px 4px;gap:7px;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.25;letter-spacing:0;border:1px solid var(--border);border-radius:12px;color:var(--fg);background:transparent}
+  .guide .paths button>svg{width:24px;height:24px;flex-shrink:0;color:var(--accent)}
+  .guide .paths button>span:first-of-type{display:block;min-width:0;margin:0}
+  .guide .paths button b{font-size:inherit;white-space:normal;overflow-wrap:anywhere}
+  .guide .paths button small,.guide .paths button>span:last-child{display:none}
+  .guide .paths button.on{background:#dcf3e8;border-color:#8dbcae;color:#103e40}
+  .guide .paths button.on :is(span,b,svg){color:#103e40}
+}
 .activation:not([hidden]) {display:grid;gap:6px;font-weight:700;font-size:15px}
 .activation small {font-weight:400;line-height:1.45;color:var(--muted)}
 .activation select {width:100%;min-height:44px;padding:8px;border:1px solid var(--border);border-radius:12px;color:var(--fg);background:var(--surface);font:inherit}
