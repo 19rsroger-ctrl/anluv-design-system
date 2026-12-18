@@ -13,6 +13,8 @@ const escapeXml = escapeHtml;
 const slugify = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const absolute = value => value ? new URL(value, `${siteUrl}/`).href : `${siteUrl}/assets/hero-oceano.jpg`;
 const money = value => new Intl.NumberFormat('es-PE', { style:'currency', currency:'PEN' }).format(Number(value || 0));
+const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
+const truncate = (value, max) => { const text = clean(value); return text.length <= max ? text : text.slice(0, max - 1).replace(/\s+\S*$/, '') + '…'; };
 const productUrl = product => `${siteUrl}/p/${encodeURIComponent(slugify(product.slug || product.name))}/`;
 
 const response = await fetch(`${supabaseUrl}/rest/v1/products?select=slug,name,brand,category,type,condition,price,stock,shipping,parcel_g,parcel_l,parcel_w,parcel_h,summary,specs,image_url,gallery_urls,model,sku,gtin,mpn,warranty,image_alt,seo_title,seo_description,updated_at&active=eq.true`, {
@@ -31,7 +33,7 @@ for (const product of products) {
   const slug = slugify(product.slug || product.name);
   if (!slug) continue;
   const displayName = product.category==='antivirus' && product.brand && !product.name.toLowerCase().includes(product.brand.toLowerCase()) ? product.brand+' '+product.name : product.name;
-  const title = product.seo_title || `${displayName} | ANLUV Perú`;
+  const title = truncate(product.seo_title || `${displayName} | ANLUV Perú`, 60);
   const honestSummary = Number(product.stock) <= 0 && /\b(disponible|en stock)\b/i.test(product.summary || '')
     ? 'Agotado temporalmente. Consulta reposición o una alternativa con ANLUV.'
     : product.summary;
@@ -39,7 +41,12 @@ for (const product of products) {
   const usableDescription = suppliedDescription.length >= 60 && !/^(env[ií]o gratis|disponible|producto)$/i.test(suppliedDescription)
     ? suppliedDescription
     : honestSummary;
-  const description = (usableDescription || (product.slug==='antivirus-1-ano'?'ESET Antivirus por un año en Perú. Elige instalación remota con asistencia o recibe el código de activación.':'') || `Compra ${displayName} en ANLUV. Consulta disponibilidad y entrega antes de pagar.`).replace(/\s+/g,' ').trim().slice(0,155);
+  const category = {antivirus:'licencia',licencias:'licencia',software:'software',laptops:'laptop',celulares:'celular',audio:'audio',accesorios:'accesorio',perifericos:'periférico',almacenamiento:'almacenamiento'}[product.category] || 'producto tecnológico';
+  const conditionLabel = {nuevo:'nuevo',usado:'usado',reacondicionado:'reacondicionado',openbox:'open box',repuestos:'para repuestos'}[product.condition] || 'seleccionado';
+  const generatedDescription = product.slug==='antivirus-1-ano'
+    ? 'ESET Antivirus por un año en Perú con instalación remota o código de activación.'
+    : `${displayName}. Producto ${category} en condición ${conditionLabel}. Compra en ANLUV Perú con atención humana, pagos por Yape, Plin o transferencia y entrega coordinada.`;
+  const description = truncate(usableDescription || generatedDescription, 155);
   const url = productUrl(product);
   const image = absolute(product.image_url || product.gallery_urls?.[0]);
   const condition = product.condition === 'nuevo' || product.condition === 'openbox' ? 'NewCondition' : product.condition === 'usado' ? 'UsedCondition' : 'RefurbishedCondition';
