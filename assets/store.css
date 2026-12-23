@@ -53,7 +53,7 @@ html[data-theme=dark] {
 .browse-title a {color:var(--accent);font-size:.92rem;font-weight:550;white-space:nowrap}
 .visual-categories {padding:0;gap:12px;min-height:155px}
 .visual-category,.visual-category:hover {display:flex;flex-direction:column;align-items:center;gap:12px;flex:1 0 116px;border:0;background:transparent;border-radius:0;box-shadow:none;transform:none}
-.visual-category img {width:100%;height:clamp(110px,10vw,144px);padding:10px;object-fit:contain;background:#fff;border-radius:18px}
+.visual-category img {width:100%;height:clamp(110px,10vw,144px);padding:10px;object-fit:contain;background:var(--surface-2);border-radius:18px;mix-blend-mode:multiply}
 .visual-category:hover img {transform:scale(1.04)}
 .visual-category b {font-size:.93rem;letter-spacing:-.018em;font-weight:550}
 .family-arrow {top:32%;width:38px;height:38px;background:var(--surface-2);color:var(--fg);box-shadow:none}
@@ -63,7 +63,9 @@ html[data-theme=dark] {
 .filtros,.card,.card:hover {box-shadow:none;background:var(--bg);border:none}
 .filtros {padding:0 16px 0 0}
 .catalogo-layout {grid-template-columns:220px minmax(0,1fr)}
-.card-media {background:#fff;border-radius:18px;border:1px solid #e9ecee}
+.card-media {background:var(--surface-2);border-radius:18px;border:0}
+.card-media img {border-radius:16px;mix-blend-mode:multiply}
+html[data-theme='dark'] .visual-category img,html[data-theme='dark'] .card-media img {mix-blend-mode:normal}
 .card-cuerpo {padding:15px 3px;gap:10px;grid-template-rows:1fr auto auto auto auto}
 .card h3 {font:550 1rem/1.35 var(--font-body)}
 .card .precio {font-size:1.15rem}
