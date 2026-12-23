@@ -676,7 +676,10 @@
           const bs = /en transito|proximamente/.test(normalize(b.textContent || '')) ? 1 : /agotado/.test(normalize(b.textContent || '')) ? 2 : 0;
           return ar - br || ak - bk || as - bs || an.localeCompare(bn, 'es');
         });
-        cards.forEach(card => grid.appendChild(card));
+        cards.forEach((card, index) => {
+          card.style.order = String(index);
+          grid.appendChild(card);
+        });
       };
 
       function aplicar() {
