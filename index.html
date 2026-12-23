@@ -644,6 +644,35 @@
         );
       }
 
+      /* Última capa de orden visible: algunos productos históricos conservan
+         una categoría genérica en Supabase. Ordenamos las tarjetas ya pintadas
+         por el nombre que ve el cliente para que las variantes relacionadas
+         nunca queden separadas por esos datos antiguos. */
+      const visibleFamilyRank = name => {
+        if (/\b(eset|antivirus|office|windows)\b/.test(name)) return 0;
+        if (/\b(laptop|macbook|notebook|thinkpad|chromebook|ultrabook)\b/.test(name)) return 1;
+        if (/\b(iphone|galaxy|redmi|poco|pixel|celular|smartphone)\b/.test(name)) return 2;
+        if (/soporte.*tarjeta.*grafica|\b(ssd|nvme|memoria usb|gpu)\b/.test(name)) return 3;
+        if (/\b(mouse|teclado|cable|adaptador|hub|webcam|control|gamepad|periferico)\b/.test(name)) return 4;
+        if (/\b(auricular|audifono|microfono|parlante|guitarra)\b/.test(name)) return 5;
+        if (/\b(scooter|mochila|auto|coche|bicicleta|voleibol)\b/.test(name)) return 6;
+        return 7;
+      };
+      const reorderVisibleCards = () => {
+        const grid = $('#grid-productos');
+        if (!grid) return;
+        const cards = $$(':scope > article.card', grid);
+        cards.sort((a, b) => {
+          const an = normalize($('h3', a)?.textContent || '');
+          const bn = normalize($('h3', b)?.textContent || '');
+          const ar = visibleFamilyRank(an), br = visibleFamilyRank(bn);
+          const as = /en transito|proximamente/.test(normalize(a.textContent || '')) ? 1 : /agotado/.test(normalize(a.textContent || '')) ? 2 : 0;
+          const bs = /en transito|proximamente/.test(normalize(b.textContent || '')) ? 1 : /agotado/.test(normalize(b.textContent || '')) ? 2 : 0;
+          return ar - br || as - bs || an.localeCompare(bn, 'es');
+        });
+        cards.forEach(card => grid.appendChild(card));
+      };
+
       function aplicar() {
         const {words, max} = interpretar(estado.q);
         const maxEfectivo = Math.min(estado.max, max);
@@ -674,6 +703,7 @@
         $('#catalogo').classList.toggle('guided',guided);
         if (guided) $('#catalog-title').textContent = topics[currentTopic].heading;
         $('#grid-productos').innerHTML = lista.map(tarjeta).join('');
+        reorderVisibleCards();
         document.dispatchEvent(new CustomEvent('anluv:render', { detail: { root: $('#grid-productos') } }));
         $('#contador').textContent = lista.length + (lista.length === 1 ? ' producto' : ' productos') + (estado.q ? ' para «' + estado.q + '»' : '');
         const vacio = $('#vacio');
