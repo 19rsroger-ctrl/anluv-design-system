@@ -658,6 +658,11 @@
         if (/\b(scooter|mochila|auto|coche|bicicleta|voleibol)\b/.test(name)) return 6;
         return 7;
       };
+      const visibleKindRank = name => {
+        if (/\b(laptop|macbook|notebook|thinkpad|chromebook|ultrabook|iphone|galaxy|redmi|poco|pixel|celular|smartphone)\b/.test(name)) return 0;
+        if (/soporte.*tarjeta.*grafica/.test(name)) return 2;
+        return 1;
+      };
       const reorderVisibleCards = () => {
         const grid = $('#grid-productos');
         if (!grid) return;
@@ -666,9 +671,10 @@
           const an = normalize($('h3', a)?.textContent || '');
           const bn = normalize($('h3', b)?.textContent || '');
           const ar = visibleFamilyRank(an), br = visibleFamilyRank(bn);
+          const ak = visibleKindRank(an), bk = visibleKindRank(bn);
           const as = /en transito|proximamente/.test(normalize(a.textContent || '')) ? 1 : /agotado/.test(normalize(a.textContent || '')) ? 2 : 0;
           const bs = /en transito|proximamente/.test(normalize(b.textContent || '')) ? 1 : /agotado/.test(normalize(b.textContent || '')) ? 2 : 0;
-          return ar - br || as - bs || an.localeCompare(bn, 'es');
+          return ar - br || ak - bk || as - bs || an.localeCompare(bn, 'es');
         });
         cards.forEach(card => grid.appendChild(card));
       };
