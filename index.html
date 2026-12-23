@@ -16,7 +16,7 @@
   <link rel="preload" href="/assets/brand/security.webp" as="image">
   <link rel="icon" href="/assets/brand/favicon.svg?v=4">
   <link rel="stylesheet" href="/assets/anluv.css?v=studio">
-  <link rel="stylesheet" href="/assets/store.css?v=visual1">
+  <link rel="stylesheet" href="/assets/store.css?v=visual2">
   <link rel="stylesheet" href="/assets/guide.css?v=6">
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
@@ -627,8 +627,11 @@
                 (p.stock>0 ? '<button class="btn btn-primary" type="button" data-buy="'+safe(p.id)+'">'+(isLicense(p)?'Comprar licencia':'Comprar ahora')+'</button>' :
                 '<a class="btn" href="'+productPath(p.id)+'">'+(anticipado?'Avisarme cuando llegue':'Consultar stock')+'</a>') +
               '</div>' +
-              '<div class="card-secondary">'+(p.stock>0?'<button type="button" data-add="'+safe(p.id)+'">+ Carrito</button>':'')+
-              (p.stock>0 && comparable(p)?'<button type="button" data-compare="'+safe(p.id)+'">Comparar</button>':'')+'</div>'+
+              '<div class="card-secondary">'+
+              (p.stock>0
+                ? '<button type="button" data-add="'+safe(p.id)+'">+ Carrito</button>'
+                : '<button type="button" class="is-disabled" data-stock-query="'+safe(p.id)+'" aria-label="Producto agotado, consultar stock">+ Carrito</button>')+
+              '<button type="button" data-compare="'+safe(p.id)+'">Comparar</button></div>'+
             '</div>' +
           '</article>'
         );

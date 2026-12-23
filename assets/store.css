@@ -66,6 +66,7 @@ html[data-theme=dark] {
 .card-media {background:var(--surface-2);border-radius:18px;border:0}
 .card-media img {border-radius:16px;mix-blend-mode:multiply}
 html[data-theme='dark'] .visual-category img,html[data-theme='dark'] .card-media img {mix-blend-mode:normal}
+.card-secondary .is-disabled {color:var(--muted);cursor:not-allowed;text-decoration:none}
 .card-cuerpo {padding:15px 3px;gap:10px;grid-template-rows:1fr auto auto auto auto}
 .card h3 {font:550 1rem/1.35 var(--font-body)}
 .card .precio {font-size:1.15rem}

@@ -526,6 +526,8 @@
     if (buy) { abrirQuickBuy([{ id: buy.dataset.buy, qty: 1 }]); return; }
     const add = e.target.closest('[data-add]');
     if (add) { Cart.add(add.dataset.add, 1); return; }
+    const stockQuery = e.target.closest('[data-stock-query]');
+    if (stockQuery) { toast('Producto agotado. Consulta el stock para confirmar reposición.'); return; }
     const wish = e.target.closest('[data-wish]');
     if (wish) {
       const guardado = Wish.toggle(wish.dataset.wish);
