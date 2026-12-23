@@ -659,7 +659,8 @@
         return 7;
       };
       const visibleKindRank = name => {
-        if (/\b(laptop|macbook|notebook|thinkpad|chromebook|ultrabook|iphone|galaxy|redmi|poco|pixel|celular|smartphone)\b/.test(name)) return 0;
+        const accessory = /\b(cooler|soporte|refrigeracion|base|cubierta|mouse|funda|protector|pelicula|bateria|cargador|mando)\b/.test(name);
+        if (!accessory && /\b(laptop|macbook|notebook|thinkpad|chromebook|ultrabook|iphone|galaxy|redmi|poco|pixel|celular|smartphone)\b/.test(name)) return 0;
         if (/soporte.*tarjeta.*grafica/.test(name)) return 2;
         return 1;
       };
