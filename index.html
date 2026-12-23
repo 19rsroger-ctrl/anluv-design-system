@@ -467,7 +467,7 @@
         if (department(p) === 'laptops') return 1;
         if (department(p) === 'celulares') return 2;
         const category = normalize(p.cat || '');
-        if (/^(componentes|almacenamiento|computacion|gpu|refrigeracion)$/.test(category)) return 3;
+        if (/^(componentes|almacenamiento|computacion|gpu|refrigeracion|soportes?)$/.test(category)) return 3;
         if (/^(accesorios|perifericos?|herramientas)$/.test(category)) return 4;
         if (/^(audio|audifonos?|parlantes?|microfonos?)$/.test(category)) return 5;
         if (/^(movilidad|movilidad-y-transporte|mochilas|para-el-auto|auto)$/.test(category)) return 6;
@@ -491,7 +491,7 @@
         }
         return 1;
       };
-      const catalogOrder = (a, b) => familyRank(a) - familyRank(b) || availabilityRank(a) - availabilityRank(b) || productKindRank(a) - productKindRank(b);
+      const catalogOrder = (a, b) => familyRank(a) - familyRank(b) || availabilityRank(a) - availabilityRank(b) || productKindRank(a) - productKindRank(b) || String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es');
       const orderedProducts = products => products.slice().sort(catalogOrder);
       const topicGroups = [
         {key:'licencias', label:'licencia', heading:'Licencias', match:p=>department(p)==='licencias'},
