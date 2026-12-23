@@ -460,6 +460,27 @@
 
       const productPath = id => window.staticProductIds?.includes(id) ? '/p/' + encodeURIComponent(id) + '/' : 'producto.html?id=' + encodeURIComponent(id);
       const {isLicense,department} = Anluv;
+      /* Orden comercial estable: primero lo que queremos que el cliente
+         encuentre al entrar y, al final, lo que requiere reposición. */
+      const familyRank = p => {
+        if (department(p) === 'licencias') return 0;
+        if (department(p) === 'laptops') return 1;
+        if (department(p) === 'celulares') return 2;
+        const category = normalize(p.cat || '');
+        if (/^(componentes|almacenamiento|computacion|gpu|refrigeracion)$/.test(category)) return 3;
+        if (/^(accesorios|perifericos?|herramientas)$/.test(category)) return 4;
+        if (/^(audio|audifonos?|parlantes?|microfonos?)$/.test(category)) return 5;
+        if (/^(movilidad|movilidad-y-transporte|mochilas|para-el-auto|auto)$/.test(category)) return 6;
+        return 7;
+      };
+      const availabilityRank = p => {
+        const state = normalize([p.resumen, p.envio].filter(Boolean).join(' '));
+        if (p.stock > 0 && !/transito|proximamente|proximamente/.test(state)) return 0;
+        if (/transito|proximamente/.test(state)) return 1;
+        return 2;
+      };
+      const catalogOrder = (a, b) => familyRank(a) - familyRank(b) || availabilityRank(a) - availabilityRank(b);
+      const orderedProducts = products => products.slice().sort(catalogOrder);
       const topicGroups = [
         {key:'licencias', label:'licencia', heading:'Licencias', match:p=>department(p)==='licencias'},
         {key:'laptops', label:'laptop', heading:'Laptops', match:p=>department(p)==='laptops'},
@@ -469,10 +490,10 @@
         {key:'accesorios', label:'accesorio', heading:'Accesorios', match:p=>/^(movilidad|movilidad-y-transporte|mochilas|para-el-auto|auto|hogar|otros)$/i.test(p.cat || '')}
       ];
       const topics = topicGroups.map(topic=>({
-        ...topic, items:PRODUCTOS.filter(p=>topic.match(p) && p.stock>0)
+        ...topic, items:orderedProducts(PRODUCTOS.filter(p=>topic.match(p) && p.stock>0))
       }));
       function refreshTopics() {
-        topics.forEach(topic => { topic.items = PRODUCTOS.filter(p => topic.match(p) && p.stock > 0); });
+        topics.forEach(topic => { topic.items = orderedProducts(PRODUCTOS.filter(p => topic.match(p) && p.stock > 0)); });
       }
       let guided = false, recommendations = [], currentTopic = 0, currentProduct = 0, guideTimer = null;
       const paths = $$('.paths button');
@@ -621,14 +642,11 @@
           if (estado.stock && p.stock <= 0) return false;
           return true;
         };
-        const lista = candidates.filter(p => matches(p));
+        const lista = orderedProducts(candidates.filter(p => matches(p)));
         renderFilters(matches, lista.length, candidates);
         if (estado.orden === 'precio-asc') lista.sort((a, b) => a.precio - b.precio);
         else if (estado.orden === 'precio-desc') lista.sort((a, b) => b.precio - a.precio);
-        else if (estado.orden === 'relevancia') {
-          const rank = p => p.stock<=0 ? 5 : ({licencias:0,laptops:1,celulares:2,otros:3})[department(p)];
-          lista.sort((a,b) => rank(a) - rank(b));
-        }
+        else if (estado.orden === 'relevancia') lista.sort(catalogOrder);
 
         $('#show-all').hidden = !guided;
         $('#catalogo').classList.toggle('guided',guided);
