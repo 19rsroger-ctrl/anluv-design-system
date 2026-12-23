@@ -650,7 +650,7 @@
          nunca queden separadas por esos datos antiguos. */
       const visibleFamilyRank = name => {
         if (/\b(eset|antivirus|office|windows)\b/.test(name)) return 0;
-        if (/\b(laptop|macbook|notebook|thinkpad|chromebook|ultrabook)\b/.test(name)) return 1;
+        if (/\b(laptop|macbook|notebook|thinkpad|chromebook|ultrabook)\b/.test(name) || /soporte.*(enfriador|portatil|tableta)|refrigeracion|base.*laptop|cubierta.*camara/.test(name)) return 1;
         if (/\b(iphone|galaxy|redmi|poco|pixel|celular|smartphone)\b/.test(name)) return 2;
         if (/soporte.*tarjeta.*grafica|\b(ssd|nvme|memoria usb|gpu)\b/.test(name)) return 3;
         if (/\b(mouse|teclado|cable|adaptador|hub|webcam|control|gamepad|periferico)\b/.test(name)) return 4;
