@@ -463,10 +463,17 @@
       /* Orden comercial estable: primero lo que queremos que el cliente
          encuentre al entrar y, al final, lo que requiere reposición. */
       const familyRank = p => {
-        if (department(p) === 'licencias') return 0;
-        if (department(p) === 'laptops') return 1;
-        if (department(p) === 'celulares') return 2;
+        const name = normalize(p.nombre || '');
         const category = normalize(p.cat || '');
+        /* Algunos pedidos antiguos llegaron con una categoría genérica.
+           Estos patrones mantienen la familia visible aun cuando el dato
+           interno de categoría no sea consistente. */
+        if (department(p) === 'licencias' || /\b(eset|antivirus|office|windows)\b/.test(name)) return 0;
+        if (department(p) === 'laptops' || /\b(laptop|macbook|notebook|thinkpad|chromebook|ultrabook)\b/.test(name)) return 1;
+        if (department(p) === 'celulares' || /\b(iphone|galaxy|redmi|poco|pixel|celular|smartphone)\b/.test(name)) return 2;
+        /* Las variantes del soporte de tarjeta gráfica forman un solo grupo,
+           aunque una importación antigua las haya guardado con otra categoría. */
+        if (/soporte.*tarjeta.*grafica/.test(name)) return 3;
         if (/^(componentes|almacenamiento|computacion|gpu|refrigeracion|soportes?)$/.test(category)) return 3;
         if (/^(accesorios|perifericos?|herramientas)$/.test(category)) return 4;
         if (/^(audio|audifonos?|parlantes?|microfonos?)$/.test(category)) return 5;
