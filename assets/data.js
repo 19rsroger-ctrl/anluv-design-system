@@ -16,9 +16,11 @@ const ANLUV = {
   tipoCambio: 3.75, // S/ por $ 1 — editable desde el panel
   igv: 0.18,
   pago: {
-    celular: '+51 906 186 548',
-    soles: { titular: 'ANLUV', cuenta: '898 3255748345', cci: '00389801325574834541' },
-    dolares: { titular: 'ANLUV', cuenta: '898 3497563772', cci: '00389801349756377246' },
+    titular: 'Roger Rojas',
+    plin: '919025353',
+    yape: '906186548',
+    soles: { cuenta: '8983255748345', cci: '00389801325574834541' },
+    dolares: { cuenta: '8983497563772', cci: '00389801349756377246' },
   },
   links: {
     instagram: '#', facebook: '#', tiktok: '#',

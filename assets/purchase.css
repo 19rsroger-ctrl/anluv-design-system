@@ -238,6 +238,15 @@ body.no-scroll #cta-movil {visibility:hidden}
 #qb-success {margin-top:10px}
 #qb-next {font-size:16px;color:var(--fg)}
 #payment-options summary {line-height:1.45;padding:12px 0}
+#payment-options strong {color:var(--fg)}
+#payment-options .copiar-btn {min-height:44px}
+#payment-options .copiar-btn svg {width:16px;height:16px}
+#payment-options .c-valor {font-variant-numeric:tabular-nums;user-select:all}
+@media(max-width:440px){
+  #payment-options .copiable {grid-template-columns:minmax(0,1fr);gap:5px}
+  #payment-options .c-valor {overflow-wrap:anywhere}
+  #payment-options .copiar-btn {justify-content:center;border-radius:10px}
+}
 @media(max-width:640px){
   .drawer.qb {width:100%;height:94dvh;max-height:94dvh}
   .drawer .drawer-head {padding:8px 14px;gap:8px}

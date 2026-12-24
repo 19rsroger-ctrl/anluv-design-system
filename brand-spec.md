@@ -35,6 +35,7 @@ Sistema en una frase: **calma oceánica premium** — superficies Foam White con
 ## Constantes de negocio
 
 - WhatsApp: +51 906 186 548 · Ate, Lima, Perú
+- Titular de los pagos: Roger Rojas · Plin `919025353` · Yape `906186548`
 - Interbank Soles `898 3255748345` · CCI `00389801325574834541`
 - Interbank USD `898 3497563772` · CCI `00389801349756377246`
 - Moneda: `S/ 1,234.56` / `$ 1,234.56` · Fecha `DD/MM/YYYY` · IGV 18 %

@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
-  <link rel="stylesheet" href="/assets/purchase.css?v=compra1">
+  <link rel="stylesheet" href="/assets/purchase.css?v=pagos2">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -292,28 +292,12 @@
         <strong id="qb-code"></strong>
         <p id="qb-next"></p>
         <a id="qb-track" class="btn btn-accent" target="_blank" rel="noopener">Coordinar por WhatsApp ↗</a>
-      <details id="payment-options">
-        <summary>Ver datos de pago</summary>
-        <p>Espera la confirmación del importe y la entrega antes de transferir.</p>
-      <div class="copiables">
-        <div class="copiable">
-          <div><span class="c-label">Plin / Yape</span><div class="c-valor">+51 906 186 548</div></div>
-          <button class="copiar-btn" type="button" data-copiar="906186548"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
-        </div>
-        <div class="copiable">
-          <div><span class="c-label">Cuenta Simple Soles · Interbank</span><div class="c-valor">898 3255748345</div></div>
-          <button class="copiar-btn" type="button" data-copiar="8983255748345"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
-        </div>
-        <div class="copiable">
-          <div><span class="c-label">CCI Soles · Interbank</span><div class="c-valor">003 898 013255748345 41</div></div>
-          <button class="copiar-btn" type="button" data-copiar="00389801325574834541"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
-        </div>
-        <div class="copiable">
-          <div><span class="c-label">Cuenta Dólares · Interbank</span><div class="c-valor">898 3497563772</div></div>
-          <button class="copiar-btn" type="button" data-copiar="8983497563772"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copiar</span></button>
-        </div>
-      </div>
-      </details>
+        <details id="payment-options">
+          <summary>Ver datos de pago</summary>
+          <p>Titular · <strong></strong></p>
+          <p>Espera la confirmación del importe y la entrega por WhatsApp. Antes de pagar, verifica el nombre del titular.</p>
+          <div class="copiables"></div>
+        </details>
       </div>
       <a id="qb-help" target="_blank" rel="noopener">Necesito ayuda por WhatsApp ↗</a>
     </div>
@@ -327,9 +311,9 @@
 
 
   <script src="/assets/supabase-config.js"></script>
-  <script src="/assets/data.js"></script>
+  <script src="/assets/data.js?v=pagos2"></script>
   <script src="/assets/catalogo-supabase.js?v=trust2"></script>
-  <script src="/assets/app.js?v=compra1"></script>
+  <script src="/assets/app.js?v=pagos2"></script>
   <script src="/assets/aftercare.js?v=compra1"></script>
   <script src="/assets/navigation.js?v=compra1"></script>
   <script>

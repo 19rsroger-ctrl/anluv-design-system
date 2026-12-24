@@ -469,6 +469,7 @@
     abrirDrawer('#drawer-carrito',trigger);
   };
   function showSuccess(code,fee,payment,renewal){
+    renderPaymentOptions(payment);
     order=null;
     lastAttempt=null;
     back.hidden=true;
@@ -565,18 +566,56 @@
   };
   $('#cart-checkout').onclick=()=>abrirQuickBuy(Cart.items.slice(),{cart:true});
 
+  // Una sola fuente para los datos visibles y los botones de copia.
+  function renderPaymentOptions(payment){
+    const {titular, plin, yape, soles, dolares}=A.pago;
+    const panel=$('#payment-options');
+    $('strong',panel).textContent=titular;
+    const list=$('.copiables',panel);
+    list.replaceChildren();
+    const methods=[
+      ['Plin',plin],
+      ['Yape',yape],
+      ['Cuenta Simple Soles · Interbank',soles.cuenta],
+      ['CCI Soles · Interbank',soles.cci],
+      ['Cuenta Simple Dólares · Interbank',dolares.cuenta],
+      ['CCI Dólares · Interbank',dolares.cci]
+    ];
+    // Mostrar primero el método elegido al hacer el pedido.
+    const selected=payment==='Transferencia'?methods.slice(2):methods.filter(([name])=>name===payment);
+    for(const [name,value] of [...selected,...methods.filter(row=>!selected.includes(row))]){
+      const row=document.createElement('div');
+      row.className='copiable';
+      row.innerHTML='<div><span class="c-label"></span><div class="c-valor"></div></div>'+
+        '<button class="copiar-btn" type="button">'+I.copy+'<span>Copiar</span></button>';
+      $('.c-label',row).textContent=name;
+      $('.c-valor',row).textContent=value;
+      const button=$('button',row);
+      button.dataset.copiar=value;
+      button.setAttribute('aria-label','Copiar '+name);
+      list.append(row);
+    }
+    enlazarCopiables(list);
+  }
+
   /* Copiar al portapapeles con feedback */
   function enlazarCopiables(ctx) {
     $$('[data-copiar]', ctx).forEach(btn => {
       if (btn.dataset.bound) return;
       btn.dataset.bound = '1';
       btn.addEventListener('click', async () => {
+        if(btn.classList.contains('ok'))return;
         const valor = btn.dataset.copiar;
         try { await navigator.clipboard.writeText(valor.replace(/\s/g, '')); }
         catch (_) {
           const ta = document.createElement('textarea');
           ta.value = valor; document.body.appendChild(ta); ta.select();
-          document.execCommand('copy'); ta.remove();
+          try {
+            if(!document.execCommand('copy'))throw new Error();
+          } catch {
+            toast('Selecciona el número y cópialo manualmente.');
+            return;
+          } finally { ta.remove(); }
         }
         const original = btn.innerHTML;
         btn.classList.add('ok');
@@ -585,7 +624,6 @@
       });
     });
   }
-  enlazarCopiables(document);
 
   /* ---------- Favoritos (wishlist) — persisten en localStorage ---------- */
   const Wish = {
