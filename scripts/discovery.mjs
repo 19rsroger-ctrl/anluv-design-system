@@ -65,7 +65,7 @@ export async function discovery({products,licenses,siteUrl,productUrl,escapeHtml
     <section><h2>Ten a mano estos datos</h2><ol><li>Nombre de la edición de ESET y fecha de vencimiento.</li><li>Sistema operativo y cantidad de equipos que quieres proteger.</li><li>Si prefieres recibir el código o contar con asistencia remota.</li></ol>
     <p>No compartas contraseñas ni claves de activación en el chat.</p>
     ${request('Hola ANLUV, quisiera renovar ESET. ¿Pueden verificar mi edición, fecha de inicio, cobertura y precio antes de pagar?','Consultar renovación por WhatsApp')}</section>
-    <section><h2>¿Cuánto cuesta renovar?</h2><p>Depende de la edición y la cobertura. Te confirmamos el importe y desde qué fecha se cuenta el nuevo periodo antes de pagar por Yape, Plin o transferencia.</p>
+    <section><h2>¿Cuánto cuesta renovar?</h2><p>Depende de la edición y la cobertura. Te confirmamos el importe y desde qué fecha se cuenta el nuevo periodo antes de pagar por Plin o transferencia.</p>
     <a href="${esc(productUrl(eset))}">Ver la oferta de ESET por un año →</a></section>`);
   await policies(page);
   return pages;

@@ -18,7 +18,6 @@ const ANLUV = {
   pago: {
     titular: 'Roger Rojas',
     plin: '919025353',
-    yape: '906186548',
     soles: { cuenta: '8983255748345', cci: '00389801325574834541' },
     dolares: { cuenta: '8983497563772', cci: '00389801349756377246' },
   },

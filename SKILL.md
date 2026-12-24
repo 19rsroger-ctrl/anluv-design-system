@@ -68,7 +68,7 @@ Extraído del proyecto fuente **«Plataforma e-commerce ANLUV»** (`222896c0-9af
 - Tuteo calmado; el cliente es el héroe, ANLUV la guía: «Cuéntanos tu reto», «Te guiamos al equipo exacto».
 - Metáfora marina: «Tu orilla segura en el mar digital». Úsala con moderación (hero, estados vacíos).
 - Villanos nombrados con honestidad: jerga, precios ocultos, abandono post-venta — y su resolución en calma.
-- Datos peruanos reales: DNI (8)/RUC (11), Boleta/Factura/Nota de Venta, SUNAT, Plin/Yape, WhatsApp +51 906 186 548, Ate, Lima.
+- Datos peruanos reales: DNI (8)/RUC (11), Boleta/Factura/Nota de Venta, SUNAT, Plin, WhatsApp +51 906 186 548, Ate, Lima.
 
 ## Accesibilidad mínima
 

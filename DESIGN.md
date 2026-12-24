@@ -36,7 +36,7 @@ ANLUV es una **plataforma e-commerce de tecnología** que opera en Ate, Lima (Pe
 
 ### Reglas de negocio es-PE que el diseño debe respetar
 
-Moneda `S/ 1,234.56` / `$ 1,234.56` (Intl `es-PE`, 2 decimales) · IGV 18 % siempre visible · fecha `DD/MM/YYYY` · DNI 8 / RUC 11 · comprobantes SUNAT · pago por Plin/Yape/Interbank · WhatsApp +51 906 186 548 · Ate, Lima · Lun a Sáb 9:00–19:00.
+Moneda `S/ 1,234.56` / `$ 1,234.56` (Intl `es-PE`, 2 decimales) · IGV 18 % siempre visible · fecha `DD/MM/YYYY` · DNI 8 / RUC 11 · comprobantes SUNAT · pago por Plin/Interbank · WhatsApp +51 906 186 548 · Ate, Lima · Lun a Sáb 9:00–19:00.
 
 ---
 
@@ -250,7 +250,7 @@ Monolínea 24×24, `stroke="currentColor"`, grosor 1.7–2, extremos redondos (e
 - **Metáfora marina constante**: «Tu orilla segura en el mar digital», «nosotros navegamos contigo», «Tu carrito está tranquilo, como el mar en calma».
 - **Honestidad radical**: «Aquí no hay reseñas inventadas», «El precio que ves es el precio que pagas», condiciones explícitas («Usado — Funcional, probado, con garantía»). Los estados vacíos se redactan con orgullo y ofrecen salida por WhatsApp.
 - **Cliente héroe**: se nombran villanos («Tecnicismos para confundirte») y se responde con la guía («Te explicamos en tu idioma»).
-- **Datos concretos peruanos**: precios `S/ 1,234.56` / `$ 1,234.56` (Intl es-PE, 2 decimales), IGV 18 % siempre visible, DNI (8) / RUC (11), Boleta/Factura/Nota de Venta, SUNAT, Plin/Yape, Interbank, fecha `DD/MM/YYYY`.
+- **Datos concretos peruanos**: precios `S/ 1,234.56` / `$ 1,234.56` (Intl es-PE, 2 decimales), IGV 18 % siempre visible, DNI (8) / RUC (11), Boleta/Factura/Nota de Venta, SUNAT, Plin, Interbank, fecha `DD/MM/YYYY`.
 - **Capitalización**: oraciones (no Title Case). Eyebrows y badges en ALL CAPS con tracking amplio.
 - **Contacto canónico**: WhatsApp +51 906 186 548 · hola@anluv.pe · Ate, Lima · Lun a Sáb 9:00–19:00.
 

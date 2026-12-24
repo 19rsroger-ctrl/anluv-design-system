@@ -279,8 +279,7 @@
         </label>
         <fieldset class="choices" id="web-payment">
           <legend>¿Cómo prefieres pagar?</legend>
-          <label><input type="radio" name="payment" value="Yape" checked>Yape</label>
-          <label><input type="radio" name="payment" value="Plin">Plin</label>
+          <label><input type="radio" name="payment" value="Plin" checked>Plin</label>
           <label><input type="radio" name="payment" value="Transferencia">Transferencia</label>
         </fieldset>
         <label>Comprobante
@@ -311,11 +310,11 @@
 
 
   <script src="/assets/supabase-config.js"></script>
-  <script src="/assets/data.js?v=pagos2"></script>
+  <script src="/assets/data.js?v=pagos3"></script>
   <script src="/assets/catalogo-supabase.js?v=trust2"></script>
-  <script src="/assets/app.js?v=pagos2"></script>
+  <script src="/assets/app.js?v=pagos3"></script>
   <script src="/assets/aftercare.js?v=compra1"></script>
-  <script src="/assets/navigation.js?v=compra1"></script>
+  <script src="/assets/navigation.js?v=pagos3"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {
       const $ = (s, c) => (c || document).querySelector(s);
@@ -362,7 +361,7 @@
         if (window.AnluvWish) window.AnluvWish.restaurar($('#galeria-principal'));
       }
       $('#ficha-nombre').textContent = Anluv.label(p);
-      $('#ficha-resumen').textContent = p.resumen || (p.id==='antivirus-1-ano'?'Un año de protección con instalación remota o envío del código.':'Pago por Yape, Plin o transferencia previa confirmación de disponibilidad.');
+      $('#ficha-resumen').textContent = p.resumen || (p.id==='antivirus-1-ano'?'Un año de protección con instalación remota o envío del código.':'Pago por Plin o transferencia previa confirmación de disponibilidad.');
 
       /* SEO social — OG + Twitter + Schema.org se hidratan por producto (brief §7) */
       const abs = rel => new URL(rel, location.origin).href;
@@ -534,7 +533,7 @@
       document.addEventListener('anluv:moneda', pintarPrecio);
 
       /* Datos clave */
-      const payment = 'Yape, Plin o transferencia';
+      const payment = 'Plin o transferencia';
       const delivery = eset ? 'Instalación remota o envío del código' : isLicense && p.envio === 'Envío por coordinar' ? 'Entrega por coordinar' : p.envio;
       if(!p.warranty && !isLicense){
         if(p.condicion==='usado')p.warranty='3 meses';

@@ -108,7 +108,7 @@
       ['Elige tu producto','Toca «Comprar ahora» o «Comprar licencia». Para llevar varios, usa «+ Carrito» y luego «Continuar con la compra».'],
       ['Elige la entrega','Puedes pedir envío a domicilio o recojo gratis. Para ESET, elige instalación remota o envío del código.'],
       ['Envía tu pedido','Indica tu WhatsApp y toca «Enviar pedido». Si falta calcular el envío, toca «Solicitar cotización». Guarda el código que aparece.'],
-      ['Espera nuestra confirmación','Te escribiremos por WhatsApp para confirmar la entrega y el total. Después podrás pagar por Yape, Plin o transferencia.']
+      ['Espera nuestra confirmación','Te escribiremos por WhatsApp para confirmar la entrega y el total. Después podrás pagar por Plin o transferencia.']
     ]){
       const row=add(steps,'li');
       add(row,'strong',title);

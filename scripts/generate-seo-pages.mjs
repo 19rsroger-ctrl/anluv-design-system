@@ -45,7 +45,7 @@ for (const product of products) {
   const conditionLabel = {nuevo:'nuevo',usado:'usado',reacondicionado:'reacondicionado',openbox:'open box',repuestos:'para repuestos'}[product.condition] || 'seleccionado';
   const generatedDescription = product.slug==='antivirus-1-ano'
     ? 'ESET Antivirus por un año en Perú con instalación remota o código de activación.'
-    : `${displayName}. Producto ${category} en condición ${conditionLabel}. Compra en ANLUV Perú con atención humana, pagos por Yape, Plin o transferencia y entrega coordinada.`;
+    : `${displayName}. Producto ${category} en condición ${conditionLabel}. Compra en ANLUV Perú con atención humana, pagos por Plin o transferencia y entrega coordinada.`;
   const description = truncate(usableDescription || generatedDescription, 155);
   const url = productUrl(product);
   const image = absolute(product.image_url || product.gallery_urls?.[0]);
@@ -78,7 +78,7 @@ for (const product of products) {
     .replace('id="ficha-nombre">', () => 'id="ficha-nombre">'+escapeHtml(displayName))
     .replace('id="ficha-precio">', () => 'id="ficha-precio">'+escapeHtml(money(product.price)))
     .replace('id="qty-stock" aria-live="polite">', () => 'id="qty-stock" aria-live="polite">'+(product.stock>0?'Disponible':'Agotado'))
-    .replace('id="ficha-resumen">', () => 'id="ficha-resumen">'+escapeHtml(honestSummary || (product.slug==='antivirus-1-ano' ? 'Un año de protección con instalación remota o envío del código.' : 'Pago por Yape, Plin o transferencia previa confirmación de disponibilidad.')))
+    .replace('id="ficha-resumen">', () => 'id="ficha-resumen">'+escapeHtml(honestSummary || (product.slug==='antivirus-1-ano' ? 'Un año de protección con instalación remota o envío del código.' : 'Pago por Plin o transferencia previa confirmación de disponibilidad.')))
     .replace('id="specs-body">', () => 'id="specs-body">'+rows);
   const directory = join(outputDir, slug);
   await mkdir(directory, { recursive:true });

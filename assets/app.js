@@ -568,22 +568,21 @@
 
   // Una sola fuente para los datos visibles y los botones de copia.
   function renderPaymentOptions(payment){
-    const {titular, plin, yape, soles, dolares}=A.pago;
+    const {titular, plin, soles, dolares}=A.pago;
     const panel=$('#payment-options');
     $('strong',panel).textContent=titular;
     const list=$('.copiables',panel);
     list.replaceChildren();
-    const methods=[
-      ['Plin',plin],
-      ['Yape',yape],
+    const mobile=['Plin',plin];
+    const accounts=[
       ['Cuenta Simple Soles · Interbank',soles.cuenta],
       ['CCI Soles · Interbank',soles.cci],
       ['Cuenta Simple Dólares · Interbank',dolares.cuenta],
       ['CCI Dólares · Interbank',dolares.cci]
     ];
     // Mostrar primero el método elegido al hacer el pedido.
-    const selected=payment==='Transferencia'?methods.slice(2):methods.filter(([name])=>name===payment);
-    for(const [name,value] of [...selected,...methods.filter(row=>!selected.includes(row))]){
+    const methods=payment==='Transferencia'?[...accounts,mobile]:[mobile,...accounts];
+    for(const [name,value] of methods){
       const row=document.createElement('div');
       row.className='copiable';
       row.innerHTML='<div><span class="c-label"></span><div class="c-valor"></div></div>'+
