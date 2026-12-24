@@ -4,7 +4,7 @@
   const menu = $('#shop-menu');
   const body = $('#menu-body');
   const triggers = document.querySelectorAll('[data-panel]');
-  const titles = {tech:'Explora por categoría', licenses:'Licencias', saved:'Favoritos', help:'¿En qué te ayudamos?'};
+  const titles = {how:'¿Cómo comprar?', tech:'Explora por categoría', licenses:'Licencias', saved:'Favoritos', help:'¿En qué te ayudamos?'};
   let ready = false;
   function add(parent, tag, text, className) {
     const node = document.createElement(tag);
@@ -102,7 +102,29 @@
     menu.scrollTop=0;
     $('.menu-head button').focus();
   };
+  function howToBuy() {
+    const steps=add(body,'ol','','how-steps');
+    for(const [title,description] of [
+      ['Elige tu producto','Toca «Comprar ahora» o «Comprar licencia». Para llevar varios, usa «+ Carrito» y luego «Continuar con la compra».'],
+      ['Elige la entrega','Puedes pedir envío a domicilio o recojo gratis. Para ESET, elige instalación remota o envío del código.'],
+      ['Envía tu pedido','Indica tu WhatsApp y toca «Enviar pedido». Si falta calcular el envío, toca «Solicitar cotización». Guarda el código que aparece.'],
+      ['Espera nuestra confirmación','Te escribiremos por WhatsApp para confirmar la entrega y el total. Después podrás pagar por Yape, Plin o transferencia.']
+    ]){
+      const row=add(steps,'li');
+      add(row,'strong',title);
+      add(row,'span',description);
+    }
+    if(AnluvCart.items.length)action('Ver mi carrito →',()=>{menu.close();$('.topbar [data-open-cart]').click();});
+    if($('#ficha-comprar') && !$('#ficha-comprar').disabled){
+      action('Comprar este producto →',()=>{menu.close();$('#ficha-comprar').click();});
+    }else catalog(body,'Ver catálogo →');
+    const link=add(body,'a','Pedir ayuda por WhatsApp ↗','menu-action');
+    link.href=Anluv.waLink('Hola ANLUV, necesito ayuda para hacer un pedido.');
+    link.target='_blank';
+    link.rel='noopener';
+  }
   function assist() {
+    action('¿Cómo comprar? →',()=>open('how'));
     action('Elegir o renovar una licencia →',()=>AnluvAdvice('licencias'));
     action('Encontrar una laptop →',()=>AnluvAdvice('laptops'));
     action('Encontrar un celular →',()=>AnluvAdvice('celulares'));
@@ -125,6 +147,7 @@
   }
   function render(panel) {
     body.replaceChildren();
+    if (panel==='how') return howToBuy();
     if (panel==='help') return assist();
     if (!ready) return add(body,'p','Cargando productos…');
     if (panel==='tech') {
@@ -207,9 +230,10 @@
       explore.classList.toggle('current',browsing);
     }
     if (Math.abs(y-last)<8 && y>140) return;
-    header.classList.toggle('away',y>140 && y>last && !menu.open && !$('.search-panel.open'));
+    header.classList.toggle('away',!AnluvCart.items.length && y>140 && y>last && !menu.open && !$('.search-panel.open'));
     last = y;
   }
+  document.addEventListener('anluv:cart',()=>header.classList.remove('away'));
   header.addEventListener('focusin',()=>header.classList.remove('away'));
   addEventListener('scroll',sync,{passive:true});
   sync();

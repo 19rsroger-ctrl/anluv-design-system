@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=2">
-  <link rel="stylesheet" href="/assets/purchase.css?v=care2">
+  <link rel="stylesheet" href="/assets/purchase.css?v=compra1">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -131,6 +131,7 @@
           <summary>Calcular envío o recojo gratis <span aria-hidden="true">+</span></summary>
         </details>
         <a class="care-link" href="/devoluciones/" id="rights">Cambios y devoluciones · Ver condiciones →</a>
+        <div class="buy-note"><span>Paga tras la confirmación por WhatsApp.</span> <button type="button" data-panel="how">¿Cómo comprar?</button></div>
         <div class="ficha-acciones">
           <button class="btn btn-accent btn-block" type="button" id="ficha-comprar">
             Comprar ahora
@@ -208,9 +209,9 @@
 
   <!-- ============ Overlay + Carrito pop-up ============ -->
   <div class="overlay" id="overlay"></div>
-  <aside class="drawer" id="drawer-carrito" role="dialog" aria-modal="true" aria-label="Tu carrito" aria-hidden="true" data-od-id="carrito-popup">
+  <aside inert class="drawer" id="drawer-carrito" role="dialog" aria-modal="true" aria-label="Tu carrito" aria-hidden="true" data-od-id="carrito-popup">
     <div class="drawer-head">
-      <h3>Tu carrito</h3>
+      <h3>Tu carrito <span class="contador-pill" id="cart-pill"></span></h3>
       <button class="icon-btn" type="button" data-close aria-label="Cerrar carrito">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
@@ -221,33 +222,41 @@
         <div class="fila"><span>IGV incluido (18%)</span><span id="cart-igv">S/ 0.00</span></div>
         <div class="fila total"><span>Productos con IGV</span><span id="cart-total">S/ 0.00</span></div>
       </div>
-      <button class="btn btn-accent btn-block" type="button" id="cart-checkout">Revisar pedido</button>
-      <p class="nota">Confirma la entrega y el importe final antes de pagar.</p>
+      <button class="btn btn-accent btn-block" type="button" id="cart-checkout">Continuar con la compra →</button>
+      <button type="button" data-close class="keep-shopping">Seguir comprando</button>
     </div>
   </aside>
 
-  <aside class="drawer qb" id="drawer-quickbuy" role="dialog" aria-modal="true" aria-label="Compra rápida" aria-hidden="true" data-od-id="quickbuy">
+  <aside inert class="drawer qb" id="drawer-quickbuy" role="dialog" aria-modal="true" aria-label="Compra rápida" aria-hidden="true" data-od-id="quickbuy">
     <div class="drawer-head">
-      <div>
-        <h3>Revisa tu pedido</h3>
-      </div>
+      <button type="button" id="qb-back" hidden>← Atrás</button>
+      <div><small id="qb-step"></small><h3 tabindex="-1">Entrega</h3></div>
       <button class="icon-btn" type="button" data-close aria-label="Cerrar compra rápida">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
     <div class="qb-body">
       <div id="qb-resumen"></div>
-      <p id="qb-delivery"></p>
+      <div id="qb-options" class="qb-section">
       <div class="delivery-fields" hidden>
-      <label id="method-label" hidden>Entrega
-        <select id="delivery-method"><option value="ship">Envío a domicilio</option><option value="pickup">Recojo gratis · Gloria Grande, Ate</option></select>
-      </label>
-      <label id="qb-district">Distrito o ciudad
-        <input list="district-list" maxlength="70" placeholder="Ej. Ate o Miraflores" autocomplete="address-level2">
+        <fieldset class="choices">
+          <legend>¿Cómo quieres recibir tu compra?</legend>
+          <label><input type="radio" name="delivery" value="ship" checked>Envío a domicilio</label>
+          <label><input type="radio" name="delivery" value="pickup">Recojo gratis</label>
+        </fieldset>
+        <label id="pickup-label" hidden>Punto de recojo
+          <select id="pickup-point">
+            <option>Gloria Grande, Ate</option>
+            <option>Computelectronic, Vitarte</option>
+            <option>Cyberplaza, Cercado de Lima</option>
+          </select>
+        </label>
+        <label id="qb-district">Distrito o ciudad
+        <input list="district-list" maxlength="70" placeholder="Ej. Ate o Miraflores" required autocomplete="address-level2">
       </label>
       <datalist id="district-list"></datalist>
       <label id="sector-label" hidden>Sector<select id="delivery-sector"></select></label>
-      <label id="street-field" hidden>Dirección de entrega<input autocomplete="street-address" maxlength="180" placeholder="Calle, número e interior"></label>
+      <label id="street-field" hidden>Dirección de entrega<input autocomplete="street-address" maxlength="180" required placeholder="Calle, número e interior"></label>
       <p id="delivery-quote" role="status" hidden></p>
       </div>
       <label id="qb-intent" hidden>¿Qué necesitas?
@@ -259,20 +268,32 @@
       <label id="qb-system">Equipo o sistema (opcional)
         <input maxlength="70" placeholder="Ej. Windows 11, 1 equipo">
       </label>
-      <label>Comprobante
-        <select id="qb-receipt"><option>Boleta</option><option>Factura</option><option>Lo decido después</option></select>
-      </label>
-      <label>WhatsApp para coordinar
-        <input id="web-phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Ej. 987 654 321" maxlength="18">
-      </label>
-      <label>¿Cómo prefieres pagar?
-        <select id="web-payment"><option>Yape</option><option>Plin</option><option>Transferencia</option></select>
-      </label>
-      <small>Usaremos tu número para coordinar este pedido. Te confirmaremos el stock, la entrega y el importe antes de pagar.</small>
-      <label id="lic-accept" hidden><input type="checkbox">Confirmo la compatibilidad de mi equipo. Una vez revelado el código o activada la licencia, no procede la devolución por cambio de opinión. Mantengo mis derechos ante fallas o incumplimientos.</label>
+      <p id="qb-delivery"></p>
+      <label id="lic-accept" hidden><input type="checkbox" required>Confirmo la compatibilidad de mi equipo. Una vez revelado el código o activada la licencia, no procede la devolución por cambio de opinión. Mantengo mis derechos ante fallas o incumplimientos.</label>
+      </div>
+      <div id="qb-contact" class="qb-section" hidden>
+        <div class="qb-review"><span id="qb-summary"></span><button id="qb-edit" type="button">Editar</button></div>
+        <label>Tu número de WhatsApp
+          <input id="web-phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Ej. 987 654 321" maxlength="18">
+          <small>Te escribiremos para confirmar disponibilidad, entrega y total antes de que pagues.</small>
+        </label>
+        <fieldset class="choices" id="web-payment">
+          <legend>¿Cómo prefieres pagar?</legend>
+          <label><input type="radio" name="payment" value="Yape" checked>Yape</label>
+          <label><input type="radio" name="payment" value="Plin">Plin</label>
+          <label><input type="radio" name="payment" value="Transferencia">Transferencia</label>
+        </fieldset>
+        <label>Comprobante
+          <select id="qb-receipt"><option>Nota de venta</option><option>Boleta</option><option>Factura</option><option>Lo decido después</option></select>
+        </label>
       <small><a href="/devoluciones/" target="_blank">Cambios y devoluciones</a> · <a href="/terminos/" target="_blank">Términos</a> · <a href="/privacidad/" target="_blank">Privacidad</a></small>
+      </div>
+      <div id="qb-success" class="qb-section" hidden>
+        <strong id="qb-code"></strong>
+        <p id="qb-next"></p>
+        <a id="qb-track" class="btn btn-accent" target="_blank" rel="noopener">Coordinar por WhatsApp ↗</a>
       <details id="payment-options">
-        <summary>Yape, Plin o transferencia</summary>
+        <summary>Ver datos de pago</summary>
         <p>Espera la confirmación del importe y la entrega antes de transferir.</p>
       <div class="copiables">
         <div class="copiable">
@@ -293,11 +314,14 @@
         </div>
       </div>
       </details>
+      </div>
+      <a id="qb-help" target="_blank" rel="noopener">Necesito ayuda por WhatsApp ↗</a>
     </div>
     <div class="drawer-foot">
+      <div id="qb-total"><span></span><strong></strong></div>
       <p id="web-status" role="status"></p>
-      <button class="btn btn-accent btn-block" type="button" id="qb-confirmar">Registrar pedido</button>
-      <p class="nota">Sin cobro ni reserva automática.</p>
+      <button class="btn btn-accent btn-block" type="button" id="qb-confirmar">Continuar →</button>
+      <p class="nota">No se realizará ningún cobro.</p>
     </div>
   </aside>
 
@@ -305,9 +329,9 @@
   <script src="/assets/supabase-config.js"></script>
   <script src="/assets/data.js"></script>
   <script src="/assets/catalogo-supabase.js?v=trust2"></script>
-  <script src="/assets/app.js?v=care4"></script>
-  <script src="/assets/aftercare.js?v=care2"></script>
-  <script src="/assets/navigation.js?v=web1"></script>
+  <script src="/assets/app.js?v=compra1"></script>
+  <script src="/assets/aftercare.js?v=compra1"></script>
+  <script src="/assets/navigation.js?v=compra1"></script>
   <script>
     window.AnluvCatalogReady.then(() => (function () {
       const $ = (s, c) => (c || document).querySelector(s);
@@ -563,6 +587,11 @@
         $('#qty-stock').classList.add('sold');
         $('#ficha-wa').textContent = anticipado ? 'Avisarme cuando llegue' : 'Consultar disponibilidad';
         $('#ficha-anadir').hidden = true;
+        $('.buy-note').hidden = true;
+        $('#ficha-comprar').hidden = true;
+        $('#cta-movil-comprar').disabled = false;
+        $('#cta-movil-comprar').textContent = anticipado ? 'Avisarme' : 'Consultar stock';
+        $('#ficha-wa').onclick = null;
       }
       const qtyValida = () => Math.max(1, Math.min(Math.floor(+qty.value) || 1, p.stock));
       function setQty(n) { qty.value = Math.max(1, Math.min(n, p.stock)); }
@@ -592,7 +621,7 @@
       const question = p.stock <= 0 ? '¿Cuándo volverá a estar disponible?' : isLicense
         ? '¿Me ayudan a verificar la compatibilidad y cómo se activa?' : '¿Me ayudan con una consulta?';
       $('#ficha-wa').href = Anluv.waLink('Hola ANLUV, me interesa '+p.nombre+'. '+question+' '+canonicalUrl);
-      if(['laptops','celulares'].includes(Anluv.department(p)) && p.condicion!=='nuevo'){
+      if(p.stock>0 && ['laptops','celulares'].includes(Anluv.department(p)) && p.condicion!=='nuevo'){
         $('#ficha-wa').textContent='Consultar estado y pedir fotos';
         $('#ficha-wa').href=Anluv.waLink('Hola ANLUV, me interesa '+p.nombre+'. ¿Podrían confirmar disponibilidad, estado de batería, detalles de uso y garantía, y enviarme fotos actuales? '+canonicalUrl);
       }
@@ -622,11 +651,6 @@
         if (e.detail.q) location.href = '/?q=' + encodeURIComponent(e.detail.q) + '#catalogo';
       });
 
-      /* Carrito → compra rápida */
-      $('#cart-checkout').addEventListener('click', () => {
-        if (!AnluvCart.items.length) { Anluv.toast('Tu carrito está vacío'); return; }
-        AnluvQuickBuy(AnluvCart.items.slice(),{cart:true});
-      });
 
       /* — Cross-sell: relacionados del mismo mundo — */
       const groups = [/laptop|macbook|mochila|cooler|camara|mouse|teclado|antivirus|limpieza/, /auricular|audio|parlante|microfono/, /cargador|bateria|cable-de-carga/];
@@ -690,7 +714,7 @@
       }
       pintarCtaMovil();
       document.addEventListener('anluv:moneda', pintarCtaMovil);
-      $('#cta-movil-comprar').addEventListener('click', () => AnluvQuickBuy([{ id: p.id, qty: qtyValida() }]));
+      $('#cta-movil-comprar').addEventListener('click', () => p.stock<=0 ? $('#ficha-wa').click() : AnluvQuickBuy([{ id: p.id, qty: qtyValida() }]));
       qty.addEventListener('input', pintarCtaMovil);
       $$('.qty-stepper button').forEach(b => b.addEventListener('click', pintarCtaMovil));
       document.body.classList.remove('pending');

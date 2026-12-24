@@ -21,7 +21,7 @@
   <link rel="apple-touch-icon" href="/assets/brand/touch.png?v=4">
   <link rel="stylesheet" href="/assets/identity.css?v=2">
   <link rel="stylesheet" href="/assets/navigation.css?v=4">
-  <link rel="stylesheet" href="/assets/purchase.css?v=mobile-categories3">
+  <link rel="stylesheet" href="/assets/purchase.css?v=compra1">
   <script>
     const preference = localStorage.getItem('anluv:tema');
     document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
@@ -77,6 +77,11 @@
   </dialog>
   <main id="inicio">
     <section id="licencias" class="wrap" aria-label="Compra por categoría">
+      <div class="shop-start">
+        <a href="#catalogo">Ver catálogo <span aria-hidden="true">↓</span></a>
+        <span>Elige productos y haz tu pedido sin crear una cuenta.</span>
+        <button type="button" data-panel="how">¿Cómo comprar? <span aria-hidden="true">→</span></button>
+      </div>
       <div class="guide">
         <div class="paths" role="group" aria-label="Elige una categoría">
           <button type="button" aria-pressed="false" aria-controls="guide-result" disabled>
@@ -130,7 +135,7 @@
     <!-- ============ Catálogo ============ -->
     <section class="poster" id="catalogo" data-od-id="seccion-catalogo" style="padding-top:24px">
       <div class="wrap">
-        <div class="poster-head"><h2 id="catalog-title">Todos los productos</h2><button id="show-all" type="button">Ver catálogo →</button></div>
+        <div class="poster-head"><h2 id="catalog-title">Todos los productos</h2><div class="catalog-actions"><button type="button" data-panel="how">¿Cómo comprar?</button><button id="show-all" type="button">Ver catálogo →</button></div></div>
         <div class="catalogo-layout">
           <!-- Filtros -->
           <aside class="filtros" id="filtros" aria-label="Filtros del catálogo">
@@ -246,12 +251,13 @@
     <button data-panel="tech"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20ZM16 8l-2.5 5.5L8 16l2.5-5.5Z"/></svg>Explorar</button>
     <button data-panel="licenses"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5ZM8.5 11.5l2.5 2.5 5-5"/></svg>Licencias</button>
     <button data-panel="help"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12q3 0 3 3v8q0 3-3 3h-7l-6 4v-4q-2 0-2-3V7q0-3 3-3ZM8 9h8m-8 4h5"/></svg>Ayuda</button>
+    <button type="button" class="cart-btn" data-open-cart aria-label="Abrir carrito"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg>Carrito<span class="cart-count">0</span></button>
   </nav>
 
   <!-- ============ Overlay + Carrito pop-up ============ -->
   <div class="overlay" id="overlay"></div>
 
-  <aside class="drawer" id="drawer-carrito" role="dialog" aria-modal="true" aria-label="Tu carrito" aria-hidden="true" data-od-id="carrito-popup">
+  <aside inert class="drawer" id="drawer-carrito" role="dialog" aria-modal="true" aria-label="Tu carrito" aria-hidden="true" data-od-id="carrito-popup">
     <div class="drawer-handle" data-sheet-handle aria-hidden="true"></div>
     <div class="drawer-head">
       <h3>Tu carrito <span class="contador-pill" id="cart-pill"></span></h3>
@@ -265,36 +271,42 @@
         <div class="fila"><span>IGV incluido (18%)</span><span id="cart-igv">S/ 0.00</span></div>
         <div class="fila total"><span>Productos con IGV</span><span id="cart-total">S/ 0.00</span></div>
       </div>
-      <button class="btn btn-accent btn-block" type="button" id="cart-checkout">Revisar pedido</button>
-      <p class="nota">Confirma la entrega y el importe final antes de pagar.</p>
+      <button class="btn btn-accent btn-block" type="button" id="cart-checkout">Continuar con la compra →</button>
+      <button type="button" data-close class="keep-shopping">Seguir comprando</button>
     </div>
   </aside>
 
-  <aside class="drawer qb" id="drawer-quickbuy" role="dialog" aria-modal="true" aria-label="Compra rápida" aria-hidden="true" data-od-id="quickbuy">
+  <aside inert class="drawer qb" id="drawer-quickbuy" role="dialog" aria-modal="true" aria-label="Compra rápida" aria-hidden="true" data-od-id="quickbuy">
     <div class="drawer-handle" data-sheet-handle aria-hidden="true"></div>
     <div class="drawer-head">
-      <div>
-        <h3>Revisa tu pedido</h3>
-      </div>
+      <button type="button" id="qb-back" hidden>← Atrás</button>
+      <div><small id="qb-step"></small><h3 tabindex="-1">Entrega</h3></div>
       <button class="icon-btn" type="button" data-close aria-label="Cerrar compra rápida">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
-
-    <!-- Pantalla 1: datos mínimos -->
     <div class="qb-body">
       <div id="qb-resumen"></div>
-      <p id="qb-delivery"></p>
+      <div id="qb-options" class="qb-section">
       <div class="delivery-fields" hidden>
-      <label id="method-label" hidden>Entrega
-        <select id="delivery-method"><option value="ship">Envío a domicilio</option><option value="pickup-gloria">Recojo gratis · Gloria Grande, Ate</option><option value="pickup-computelectronic">Recojo gratis · Computelectronic, Vitarte</option><option value="pickup-cyberplaza">Recojo gratis · Cyberplaza, Cercado de Lima</option></select>
-      </label>
-      <label id="qb-district">Distrito o ciudad
-        <input list="district-list" maxlength="70" placeholder="Ej. Ate o Miraflores" autocomplete="address-level2">
+        <fieldset class="choices">
+          <legend>¿Cómo quieres recibir tu compra?</legend>
+          <label><input type="radio" name="delivery" value="ship" checked>Envío a domicilio</label>
+          <label><input type="radio" name="delivery" value="pickup">Recojo gratis</label>
+        </fieldset>
+        <label id="pickup-label" hidden>Punto de recojo
+          <select id="pickup-point">
+            <option>Gloria Grande, Ate</option>
+            <option>Computelectronic, Vitarte</option>
+            <option>Cyberplaza, Cercado de Lima</option>
+          </select>
+        </label>
+        <label id="qb-district">Distrito o ciudad
+        <input list="district-list" maxlength="70" placeholder="Ej. Ate o Miraflores" required autocomplete="address-level2">
       </label>
       <datalist id="district-list"></datalist>
       <label id="sector-label" hidden>Sector<select id="delivery-sector"></select></label>
-      <label id="street-field" hidden>Dirección de entrega<input autocomplete="street-address" maxlength="180" placeholder="Calle, número e interior"></label>
+      <label id="street-field" hidden>Dirección de entrega<input autocomplete="street-address" maxlength="180" required placeholder="Calle, número e interior"></label>
       <p id="delivery-quote" role="status" hidden></p>
       </div>
       <label id="qb-intent" hidden>¿Qué necesitas?
@@ -306,20 +318,32 @@
       <label id="qb-system">Equipo o sistema (opcional)
         <input maxlength="70" placeholder="Ej. Windows 11, 1 equipo">
       </label>
-      <label>Comprobante
-        <select id="qb-receipt"><option>Nota de venta</option><option>Boleta</option><option>Factura</option><option>Lo decido después</option></select>
-      </label>
-      <label>WhatsApp para coordinar
-        <input id="web-phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Ej. 987 654 321" maxlength="18">
-      </label>
-      <label>¿Cómo prefieres pagar?
-        <select id="web-payment"><option>Yape</option><option>Plin</option><option>Transferencia</option></select>
-      </label>
-      <small>Usaremos tu número para coordinar este pedido. Te confirmaremos el stock, la entrega y el importe antes de pagar.</small>
-      <label id="lic-accept" hidden><input type="checkbox">Confirmo la compatibilidad de mi equipo. Una vez revelado el código o activada la licencia, no procede la devolución por cambio de opinión. Mantengo mis derechos ante fallas o incumplimientos.</label>
+      <p id="qb-delivery"></p>
+      <label id="lic-accept" hidden><input type="checkbox" required>Confirmo la compatibilidad de mi equipo. Una vez revelado el código o activada la licencia, no procede la devolución por cambio de opinión. Mantengo mis derechos ante fallas o incumplimientos.</label>
+      </div>
+      <div id="qb-contact" class="qb-section" hidden>
+        <div class="qb-review"><span id="qb-summary"></span><button id="qb-edit" type="button">Editar</button></div>
+        <label>Tu número de WhatsApp
+          <input id="web-phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Ej. 987 654 321" maxlength="18">
+          <small>Te escribiremos para confirmar disponibilidad, entrega y total antes de que pagues.</small>
+        </label>
+        <fieldset class="choices" id="web-payment">
+          <legend>¿Cómo prefieres pagar?</legend>
+          <label><input type="radio" name="payment" value="Yape" checked>Yape</label>
+          <label><input type="radio" name="payment" value="Plin">Plin</label>
+          <label><input type="radio" name="payment" value="Transferencia">Transferencia</label>
+        </fieldset>
+        <label>Comprobante
+          <select id="qb-receipt"><option>Nota de venta</option><option>Boleta</option><option>Factura</option><option>Lo decido después</option></select>
+        </label>
       <small><a href="/devoluciones/" target="_blank">Cambios y devoluciones</a> · <a href="/terminos/" target="_blank">Términos</a> · <a href="/privacidad/" target="_blank">Privacidad</a></small>
+      </div>
+      <div id="qb-success" class="qb-section" hidden>
+        <strong id="qb-code"></strong>
+        <p id="qb-next"></p>
+        <a id="qb-track" class="btn btn-accent" target="_blank" rel="noopener">Coordinar por WhatsApp ↗</a>
       <details id="payment-options">
-        <summary>Yape, Plin o transferencia</summary>
+        <summary>Ver datos de pago</summary>
         <p>Espera la confirmación del importe y la entrega antes de transferir.</p>
       <div class="copiables">
         <div class="copiable">
@@ -340,20 +364,23 @@
         </div>
       </div>
       </details>
+      </div>
+      <a id="qb-help" target="_blank" rel="noopener">Necesito ayuda por WhatsApp ↗</a>
     </div>
     <div class="drawer-foot">
+      <div id="qb-total"><span></span><strong></strong></div>
       <p id="web-status" role="status"></p>
-      <button class="btn btn-accent btn-block" type="button" id="qb-confirmar">Registrar pedido</button>
-      <p class="nota">Sin cobro ni reserva automática.</p>
+      <button class="btn btn-accent btn-block" type="button" id="qb-confirmar">Continuar →</button>
+      <p class="nota">No se realizará ningún cobro.</p>
     </div>
   </aside>
 
   <script src="assets/supabase-config.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/catalogo-supabase.js?v=trust2"></script>
-  <script src="assets/app.js?v=theme2"></script>
-  <script src="/assets/aftercare.js?v=pickup3"></script>
-  <script src="/assets/navigation.js?v=web1"></script>
+  <script src="assets/app.js?v=compra1"></script>
+  <script src="/assets/aftercare.js?v=compra1"></script>
+  <script src="/assets/navigation.js?v=compra1"></script>
   <script>
     /* ============ Portada: licencias + catálogo ============ */
     window.AnluvCatalogReady.then(() => (function () {
@@ -520,9 +547,11 @@
         button.disabled = false;
         button.onclick = ()=>selectTopic(i);
       });
-      function selectTopic(index, productIndex = 0) {
-        resetFilters();
-        limpiarBusqueda();
+      function selectTopic(index, productIndex = 0, rotate = false) {
+        if (!rotate) {
+          resetFilters();
+          limpiarBusqueda();
+        }
         currentTopic = index;
         paths.forEach((button,i)=>{
           button.classList.toggle('on',i===index);
@@ -532,7 +561,7 @@
         currentProduct = items.length ? ((productIndex % items.length) + items.length) % items.length : 0;
         const p = items[currentProduct];
         recommendations = items.filter((_,i) => i !== currentProduct);
-        guided = recommendations.length>0;
+        if (!rotate) guided = recommendations.length>0;
         clearInterval(guideTimer);
         guideTimer = null;
         const story = $('#guide-result');
@@ -560,10 +589,10 @@
             </a>
             ${!license&&highlights.length>2?'<div class="offer-facts">'+highlights.slice(2).map(v=>'<span>'+safe(v)+'</span>').join('')+'</div>':''}
             <div class="purchase">
-              <div><b>${Anluv.precio(p.precio)}</b><span>${annual?'Pago anual · equivale a '+Anluv.precio(p.precio/12)+'/mes':'Incluye IGV'}</span></div>
+              <div><b>${Anluv.precio(p.precio)}</b><span>${annual?'Por 12 meses':'Incluye IGV'}</span></div>
               <button class="cta" data-buy="${safe(p.id)}">${license?'Comprar licencia':'Comprar ahora'}</button>
             </div>
-            ${license?'<div class="guide-proof"><span>✓ Compatibilidad verificada antes de pagar</span><span>✓ Instalación remota o código</span><span>✓ Atención humana por WhatsApp</span></div>':''}
+            <div class="guide-proof">Te confirmamos el total por WhatsApp antes de que pagues.</div>
             <div class="hero-links"><a href="${url}">Ver detalles →</a><button class="ask-fit">${license?'¿Es compatible?':'Cotizar otro modelo'}</button>
               ${p.id==='antivirus-1-ano'?'<button class="renew">Renovar ESET</button>':''}</div>`;
           $('.ask-fit',story).onclick=()=>AnluvAdvice(key,license?p:null);
@@ -584,12 +613,16 @@
             switcher.className = 'guide-switcher';
             switcher.innerHTML = '<span>Producto ' + (currentProduct + 1) + ' de ' + items.length + '</span><div><button type="button" data-guide-prev aria-label="Producto anterior">←</button><button type="button" data-guide-next aria-label="Siguiente producto">→</button></div>';
             story.append(switcher);
-            story.querySelector('[data-guide-prev]').onclick = () => selectTopic(index, currentProduct - 1);
-            story.querySelector('[data-guide-next]').onclick = () => selectTopic(index, currentProduct + 1);
-            guideTimer = setInterval(() => selectTopic(index, currentProduct + 1), 8500);
+            story.querySelector('[data-guide-prev]').onclick = () => selectTopic(index, currentProduct - 1, true);
+            story.querySelector('[data-guide-next]').onclick = () => selectTopic(index, currentProduct + 1, true);
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) guideTimer = setInterval(() => {
+              if (document.hidden || document.body.classList.contains('no-scroll') || $('dialog[open]') ||
+                  story.matches(':focus-within,:hover') || story.getBoundingClientRect().bottom < 100) return;
+              selectTopic(index, currentProduct + 1, true);
+            }, 8500);
           }
         }
-        aplicar();
+        if (!rotate) aplicar();
       }
       $$('a[href="#licencias"],a[href="#inicio"]').forEach(a=>a.addEventListener('click',()=>selectTopic(0)));
       function recentProducts(){
@@ -632,12 +665,12 @@
               '<div class="card-precio"><span class="precio" data-precio="' + p.precio + '">' + Anluv.precio(p.precio) + '</span></div>' +
               '<div class="card-acciones">' +
                 (p.stock>0 ? '<button class="btn btn-primary" type="button" data-buy="'+safe(p.id)+'">'+(isLicense(p)?'Comprar licencia':'Comprar ahora')+'</button>' :
-                '<a class="btn" href="'+productPath(p.id)+'">'+(anticipado?'Avisarme cuando llegue':'Consultar stock')+'</a>') +
+                '<a class="btn" target="_blank" rel="noopener" href="'+safe(Anluv.waLink('Hola ANLUV, ¿me avisan cuando tengan '+Anluv.label(p)+' disponible?'))+'">'+(anticipado?'Avisarme cuando llegue':'Consultar stock')+'</a>') +
               '</div>' +
               '<div class="card-secondary">'+
               (p.stock>0
                 ? '<button type="button" data-add="'+safe(p.id)+'">+ Carrito</button>'
-                : '<button type="button" class="is-disabled" data-stock-query="'+safe(p.id)+'" aria-label="Producto agotado, consultar stock">+ Carrito</button>')+
+                : '<button type="button" class="is-disabled" disabled aria-label="Sin stock para añadir al carrito">+ Carrito</button>')+
               '<button type="button" data-compare="'+safe(p.id)+'">Comparar</button></div>'+
             '</div>' +
           '</article>'
@@ -703,7 +736,7 @@
           if (estado.stock && p.stock <= 0) return false;
           return true;
         };
-        const lista = orderedProducts(candidates.filter(p => matches(p)));
+        const lista = candidates.filter(p => matches(p));
         renderFilters(matches, lista.length, candidates);
         if (estado.orden === 'precio-asc') lista.sort((a, b) => a.precio - b.precio);
         else if (estado.orden === 'precio-desc') lista.sort((a, b) => b.precio - a.precio);
@@ -713,7 +746,7 @@
         $('#catalogo').classList.toggle('guided',guided);
         if (guided) $('#catalog-title').textContent = topics[currentTopic].heading;
         $('#grid-productos').innerHTML = lista.map(tarjeta).join('');
-        reorderVisibleCards();
+        if (estado.orden === 'relevancia') reorderVisibleCards();
         document.dispatchEvent(new CustomEvent('anluv:render', { detail: { root: $('#grid-productos') } }));
         $('#contador').textContent = lista.length + (lista.length === 1 ? ' producto' : ' productos') + (estado.q ? ' para «' + estado.q + '»' : '');
         const vacio = $('#vacio');
@@ -895,7 +928,7 @@
           Anluv.toast('Mostrando resultados para «' + estado.q + '»');
         }
       });
-      $$('.browse-title a, #show-all').forEach(link => {
+      $$('.shop-start a, .browse-title a, #show-all').forEach(link => {
         link.onclick = () => {
           estado.q = '';
           $$('input[type="search"]').forEach(input => input.value = '');
@@ -904,11 +937,6 @@
         };
       });
 
-      /* Carrito → compra rápida con todo el carrito */
-      $('#cart-checkout').addEventListener('click', () => {
-        if (!AnluvCart.items.length) { Anluv.toast('Tu carrito está vacío'); return; }
-        AnluvQuickBuy(AnluvCart.items.slice(),{cart:true});
-      });
 
       const selected=topics.findIndex(topic => topic.key === new URLSearchParams(location.search).get('seccion'));
       selectTopic(selected<0?defaultTopic:selected);
