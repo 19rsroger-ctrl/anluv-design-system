@@ -220,6 +220,13 @@ td button {min-height:40px}
 .order-tools {padding:0 0 16px;color:var(--accent)}
 .order-tools input[type=date] {width:auto}
 #due div {padding:10px 0;border-top:1px solid var(--line)}
+.alerts {display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#f4fffc;border-color:#bde6de}
+.alerts svg {color:var(--accent);width:24px;height:24px}
+.alerts div {flex:1 1 200px}
+.alerts p {font-size:.93rem;margin-top:3px}
+.alerts button {background:#006b60}
+#new-order {position:fixed;z-index:8;top:calc(var(--head) + 10px);right:14px;max-width:calc(100% - 28px);background:#006b60;box-shadow:0 4px 20px #08262530}
+@media(max-width:560px){.alerts button{width:100%}}
 [data-due]:not([data-due=""])::after {content:attr(data-due);background:#fae7bd;color:#573b04;font-size:12px;padding:1px 6px;border-radius:12px}
 #rates select,#rates label,#rates input:not([type=checkbox]){min-width:0;max-width:100%} #rates [hidden]{display:none} #rates details{margin-top:16px;border-top:1px solid var(--border)} #promo-form{grid-template-columns:repeat(2,minmax(0,1fr))} #promo-enabled{width:auto}
 .campaigns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:20px 0}

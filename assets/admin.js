@@ -25,7 +25,7 @@
     button.setAttribute('aria-expanded', String(open));
     button.textContent = open ? 'Cerrar' : (id==='sales-entry' && $('#sale-id').value ? 'Continuar edición' : button.dataset.label);
   }
-  selectPanel('products');
+  selectPanel(location.hash==='#pedidos'?'orders':'products');
   document.querySelectorAll('[data-toggle]').forEach(button => {
     button.dataset.label = button.textContent;
     button.onclick = () => showEntry(button.dataset.toggle, button.getAttribute('aria-expanded') !== 'true');
@@ -66,6 +66,12 @@
     const { data, error } = await db.from('profiles').select('role').eq('id', user.id).single();
     if (error || data.role !== 'admin') { await db.auth.signOut(); status('#login-status', 'Esta cuenta no tiene rol administrador.', true); return false; }
     $('#login-card').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#logout').classList.remove('hidden'); await Promise.all([loadCategories(),loadProducts(),loadOrders(),loadInquiries()]);
+    window.startOrderAlerts?.(db, async () => {
+      selectPanel('orders');
+      $('#order-filter').value='';
+      await loadOrders();
+      $('#order-list').scrollIntoView({block:'start'});
+    });
     await loadProfitability(); return true;
   }
   function showActivation(isRecovery) { $('#login-card').classList.add('hidden'); $('#activate-card').classList.remove('hidden'); if (isRecovery) { $('#activate-card h2').textContent='Crea tu nueva contraseña'; $('#activate-card .muted').textContent='Elige una contraseña nueva y segura para recuperar el acceso al panel.'; } }
@@ -593,6 +599,7 @@
       return;
     }
     if (error) return status('#order-status','No se pudo leer pedidos. Comprueba la conexión y la migración de pedidos.',true);
+    document.dispatchEvent(new CustomEvent('orders-loaded',{detail:data.find(o=>o.web_id)?.web_id||null}));
     const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Lima'}).format(new Date());
     const limit=new Date(Date.parse(today)+30*86400000).toISOString().slice(0,10);
     const due=data.filter(o=>o.stage==='Entregado' && o.expires_on && o.expires_on<=limit).sort((a,b)=>a.expires_on.localeCompare(b.expires_on));

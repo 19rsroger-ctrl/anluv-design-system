@@ -1,0 +1,10 @@
+{
+  "name": "ANLUV Pedidos",
+  "short_name": "ANLUV",
+  "start_url": "/admin.html#pedidos",
+  "scope": "/admin.html",
+  "display": "standalone",
+  "background_color": "#f6f8f9",
+  "theme_color": "#006b60",
+  "icons": [{"src":"/assets/brand/touch.png","sizes":"180x180","type":"image/png"}]
+}

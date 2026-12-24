@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>Administración · ANLUV</title>
-  <link rel="stylesheet" href="assets/admin.css?v=compact7">
+  <link rel="stylesheet" href="assets/admin.css?v=avisos1">
+  <link rel="manifest" href="/admin.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/brand/touch.png">
   <link rel="icon" href="assets/brand/favicon.svg?v=4">
 </head>
 <body>
@@ -24,6 +26,13 @@
         <button data-panel-target="profit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18 M7 16v-4 M12 16V6 M17 16V9"/></svg>Ganancias</button>
       </nav>
       <section class="admin-panel" data-panel="orders"><div class="page-head"><h2>Pedidos</h2><div class="actions"><button id="refresh-orders" class="secondary icon" aria-label="Actualizar" title="Actualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7 M20 4v6h-6"/></svg></button><button data-toggle="order-entry" aria-expanded="false" aria-controls="order-entry">+ Nuevo pedido</button></div></div>
+        <section class="card alerts">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 20a2 2 0 0 0 4 0"/></svg>
+          <div><strong>Avisos de nuevos pedidos</strong>
+            <p class="muted" id="alert-status" role="status">Te avisaremos aquí cuando entre un pedido web.</p>
+          </div>
+          <button type="button" id="toggle-alerts" hidden>Activar avisos</button>
+        </section>
         <section class="card" id="due" hidden></section>
         <details class="card" id="inquiries">
           <summary>Seguimiento de consultas <span id="lead-due"></span></summary>
@@ -127,6 +136,8 @@
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script><script src="assets/admin.js?v=delete1"></script>
+  <div role="status"><button type="button" id="new-order" hidden>Nuevo pedido web · Ver pedido →</button></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script>
+  <script src="assets/order-alerts.js?v=1"></script><script src="assets/admin.js?v=avisos1"></script>
 </body>
 </html>

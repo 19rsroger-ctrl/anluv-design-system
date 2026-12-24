@@ -1,0 +1,3 @@
+# The handler validates admin JWTs or a single-use database event.
+[functions.order-alert]
+verify_jwt = false
