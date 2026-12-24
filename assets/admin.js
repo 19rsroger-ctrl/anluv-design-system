@@ -608,7 +608,11 @@
     host.hidden=!due.length;
     const tab=$('[data-panel-target="orders"]');
     const pending=new Set(data.filter(o=>o.web_id && o.stage==='Pendiente de pago').map(o=>o.web_id));
-    tab.dataset.due=(due.length+pending.size) || '';
+    const count=due.length+pending.size;
+    const badge=$('#orders-count');
+    badge.hidden=!count;
+    badge.textContent=count>99?'99+':String(count);
+    tab.setAttribute('aria-label',count?'Pedidos, '+count+(count===1?' aviso pendiente':' avisos pendientes'):'Pedidos');
     if(pending.size){
       host.hidden=false;
       addNode(host,'strong','Pedidos web pendientes de pago · '+pending.size);

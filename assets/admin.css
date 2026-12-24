@@ -48,6 +48,14 @@ button:disabled {opacity:.48;cursor:default}
 .admin-tabs button {flex:none;justify-content:flex-start;gap:14px;min-height:48px;font-size:1rem;font-weight:500;background:white;color:#4e5a61}
 .admin-tabs button:hover {background:#f5f7f8}
 .admin-tabs button.active {color:#006b60;background:#e1f7f2;font-weight:650}
+.admin-tabs [data-panel-target="orders"] {position:relative}
+.orders-icon {display:flex;flex:none}
+#orders-count {
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;
+  min-width:18px;padding:0 4px;border-radius:999px;text-align:center;
+  background:#a8440b;color:white;font-size:11px;font-weight:700;line-height:18px;
+  font-variant-numeric:tabular-nums;
+}
 #app {margin-left:var(--side);padding:36px clamp(24px,4vw,72px) 80px}
 .admin-panel {max-width:1180px;margin:auto;overflow-wrap:anywhere}
 .page-head {margin-bottom:24px}
@@ -146,6 +154,8 @@ td button {min-height:40px}
   .admin-head {padding:0 20px}
   .admin-tabs {inset:auto 0 0;width:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:0;border-top:1px solid var(--line);border-right:0}
   .admin-tabs button {flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:5px;font-size:.79rem;padding:7px 0}
+  .orders-icon {position:relative}
+  #orders-count {top:-5px;left:15px;right:auto;transform:none;width:max-content;min-width:16px;padding:0 3px;font-size:10px;line-height:16px;box-shadow:0 0 0 1.5px white}
   #app {padding:26px 20px calc(100px + env(safe-area-inset-bottom))}
   html {scroll-padding-bottom:90px}
 }
@@ -227,7 +237,6 @@ td button {min-height:40px}
 .alerts button {background:#006b60}
 #new-order {position:fixed;z-index:8;top:calc(var(--head) + 10px);right:14px;max-width:calc(100% - 28px);background:#006b60;box-shadow:0 4px 20px #08262530}
 @media(max-width:560px){.alerts button{width:100%}}
-[data-due]:not([data-due=""])::after {content:attr(data-due);background:#fae7bd;color:#573b04;font-size:12px;padding:1px 6px;border-radius:12px}
 #rates select,#rates label,#rates input:not([type=checkbox]){min-width:0;max-width:100%} #rates [hidden]{display:none} #rates details{margin-top:16px;border-top:1px solid var(--border)} #promo-form{grid-template-columns:repeat(2,minmax(0,1fr))} #promo-enabled{width:auto}
 .campaigns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:20px 0}
 .campaigns article{border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}

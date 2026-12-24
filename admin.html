@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><title>Administración · ANLUV</title>
-  <link rel="stylesheet" href="assets/admin.css?v=avisos1">
+  <link rel="stylesheet" href="assets/admin.css?v=avisos2">
   <link rel="manifest" href="/admin.webmanifest">
   <link rel="apple-touch-icon" href="/assets/brand/touch.png">
   <link rel="icon" href="assets/brand/favicon.svg?v=4">
@@ -20,7 +20,13 @@
     <section id="app" class="hidden">
       <nav class="admin-tabs" aria-label="Administración">
         <button data-panel-target="products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M8 5l9 5"/></svg>Productos</button>
-        <button data-panel-target="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7z M8 10V6a4 4 0 0 1 8 0v4"/></svg>Pedidos</button>
+        <button data-panel-target="orders">
+          <span class="orders-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7z M8 10V6a4 4 0 0 1 8 0v4"/></svg>
+            <span id="orders-count" hidden></span>
+          </span>
+          Pedidos
+        </button>
         <button data-panel-target="sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v19l-3.5-2-3.5 2-3.5-2L5 22z M9 8h6 M9 12h4 M9 16h6"/></svg>Ventas</button>
         <button data-panel-target="lots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h3l3 11h11l3-8H7 M11 3v6 M8 6l3 3 3-3 M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>Compras</button>
         <button data-panel-target="profit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18 M7 16v-4 M12 16V6 M17 16V9"/></svg>Ganancias</button>
@@ -138,6 +144,6 @@
   </main>
   <div role="status"><button type="button" id="new-order" hidden>Nuevo pedido web · Ver pedido →</button></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/supabase-config.js"></script>
-  <script src="assets/order-alerts.js?v=1"></script><script src="assets/admin.js?v=avisos1"></script>
+  <script src="assets/order-alerts.js?v=1"></script><script src="assets/admin.js?v=avisos2"></script>
 </body>
 </html>
